@@ -61,8 +61,7 @@ run_params_t parse_args(int argc, char **argv);
 #define EQUIVALENCING          (1 << 15)
 #define INDIRECT_ADDRESSING    (1 << 16)
 #define CONTROL_LOOPS          (1 << 17)
-#define SCALAR                 (1 << 18)
-#define TUNED                  (1 << 19)
+#define TUNED                  (1 << 18)
 
 int is_selected(const char *name, unsigned int tags, const run_params_t *p);
 

@@ -3,13 +3,15 @@ include ../makefiles/Makefile.defs
 
 COMMON_FILES=dummy.o common.o
 
+TUNED_OBJS = $(tuned_src:.c=.o)
+
 BIN_DIR=../bin/$(COMPILER)
 
 libs=-lm
 
 all : $(BIN_DIR)/tsvc_vec $(BIN_DIR)/tsvc_novec
 
-$(BIN_DIR)/tsvc_% : tsvc_%.o $(COMMON_FILES)
+$(BIN_DIR)/tsvc_% : tsvc_%.o $(COMMON_FILES) $(TUNED_OBJS)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $^ $(libs) -o $@$(SUFFIX)
 

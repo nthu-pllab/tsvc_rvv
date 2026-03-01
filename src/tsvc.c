@@ -30,6 +30,7 @@
 
 #include "common.h"
 #include "array_defs.h"
+#include "tsvc_tuned.h"
 
 // array definitions
 __attribute__((aligned(ARRAY_ALIGNMENT))) real_t flat_2d_array[LEN_2D*LEN_2D];
@@ -3976,28 +3977,29 @@ int main(int argc, char ** argv){
     #define LOOP(fn, arg, tags)  { fn, arg, #fn, tags }
 
     struct loop_t all_loops[] = {
-        LOOP(s000, NULL, LINEAR_DEPENDENCE|SCALAR),
-        LOOP(s111,  NULL, LINEAR_DEPENDENCE|SCALAR),
-        LOOP(s1111, NULL, 0),
-        LOOP(s112, NULL, 0),
-        LOOP(s1112, NULL, 0),
-        LOOP(s113, NULL, 0),
-        LOOP(s1113, NULL, 0),
-        LOOP(s114, NULL, 0),
-        LOOP(s115, NULL, 0),
-        LOOP(s1115, NULL, 0),
-        LOOP(s116, NULL, 0),
-        LOOP(s118, NULL, 0),
-        LOOP(s119, NULL, 0),
-        LOOP(s1119, NULL, 0),
-        LOOP(s121, NULL, 0),
-        LOOP(s122, (&(struct{int a;int b;}){n1, n3}), 0),
-        LOOP(s123, NULL, 0),
-        LOOP(s124, NULL, 0),
-        LOOP(s125, NULL, 0),
-        LOOP(s126, NULL, 0),
-        LOOP(s127, NULL, 0),
-        LOOP(s128, NULL, 0),
+        LOOP(s000, NULL, LINEAR_DEPENDENCE),
+        LOOP(s000_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
+        LOOP(s111,  NULL, LINEAR_DEPENDENCE),
+        LOOP(s1111, NULL, LINEAR_DEPENDENCE),
+        LOOP(s112, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1112, NULL, LINEAR_DEPENDENCE),
+        LOOP(s113, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1113, NULL, LINEAR_DEPENDENCE),
+        LOOP(s114, NULL, LINEAR_DEPENDENCE),
+        LOOP(s115, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1115, NULL, LINEAR_DEPENDENCE),
+        LOOP(s116, NULL, LINEAR_DEPENDENCE),
+        LOOP(s118, NULL, LINEAR_DEPENDENCE),
+        LOOP(s119, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1119, NULL, LINEAR_DEPENDENCE),
+        LOOP(s121, NULL, INDUCTION_VARIABLE),
+        LOOP(s122, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE),
+        LOOP(s123, NULL, INDUCTION_VARIABLE),
+        LOOP(s124, NULL, INDUCTION_VARIABLE),
+        LOOP(s125, NULL, INDUCTION_VARIABLE),
+        LOOP(s126, NULL, INDUCTION_VARIABLE),
+        LOOP(s127, NULL, INDUCTION_VARIABLE),
+        LOOP(s128, NULL, INDUCTION_VARIABLE),
         LOOP(s131, NULL, 0),
         LOOP(s132, NULL, 0),
         LOOP(s141, NULL, 0),
@@ -4134,10 +4136,12 @@ int main(int argc, char ** argv){
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
     printf("num_loops = %d: \n", num_loops);
-    printf("Loop \tTime(sec) \tChecksum\n");
+    printf("%-12s\tTime(sec) \tChecksum\n", "Loop");
     for (int i = 0; i < num_loops; i++) {
-        if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) 
+        if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
+            printf("  %-12s\t", all_loops[i].name);
             time_function(all_loops[i].func, all_loops[i].arg);
+        }
     }
 
     return EXIT_SUCCESS;

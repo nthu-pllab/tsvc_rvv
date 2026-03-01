@@ -196,8 +196,6 @@ int initialise_arrays(const char* name)
     int frac = SET1D_RECIP_IDX;
     int frac2 = SET1D_RECIP_IDX_SQ;
 
-    printf("%5s\t", name);
-
     if    (!strcmp(name, "s000")) {
       for (int i = 0; i < LEN_1D; i++) {
             a[i] = 1+i;
@@ -1053,7 +1051,6 @@ static const struct { unsigned int flag; const char *name; } tag_names[] = {
     { EQUIVALENCING,        "equivalencing"        },
     { INDIRECT_ADDRESSING,  "indirect_addressing"  },
     { CONTROL_LOOPS,        "control_loops"        },
-    { SCALAR,               "scalar"               },
     { TUNED,                "tuned"                },
 };
 #define NUM_TAGS (int)(sizeof(tag_names) / sizeof(tag_names[0]))

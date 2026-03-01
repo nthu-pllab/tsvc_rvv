@@ -1,0 +1,12 @@
+// tsvc_tuned.h
+#ifndef TSVC_TUNED_H
+#define TSVC_TUNED_H
+
+#include "common.h"
+
+#ifdef __riscv_vector
+real_t s000_tuned(struct args_t *func_args);
+real_t s111_tuned(struct args_t *func_args);
+#endif
+
+#endif

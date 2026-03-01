@@ -1,0 +1,65 @@
+# RISC-V Vector target using LLVM/Clang
+#
+# Required variables (set in environment or on command line):
+#   RVV_CLANG     path to clang binary directory
+#                 e.g. RVV_CLANG=/opt/llvm-rvv/bin/clang
+#   RVV_TOOLCHAIN path to RISC-V GNU toolchain root
+#                 e.g. RVV_TOOLCHAIN=/opt/riscv
+#
+# Example:
+#   make COMPILER=clang_rvv NO_OMP=1 \
+#        RVV_CLANG=/opt/llvm-rvv/bin/clang \
+#        RVV_TOOLCHAIN=/opt/riscv
+#
+# or
+#   export RVV_CLANG=/opt/llvm-rvv/bin/clang
+#   export RVV_TOOLCHAIN=/opt/riscv
+#   make COMPILER=clang_rvv NO_OMP=1
+
+
+ifndef RVV_CLANG
+$(error RVV_CLANG is not set. Point it to your clang binary, e.g. RVV_CLANG=/opt/llvm-rvv/bin/clang)
+endif
+
+ifndef RVV_TOOLCHAIN
+$(error RVV_TOOLCHAIN is not set. Point it to your RISC-V GNU toolchain root, e.g. RVV_TOOLCHAIN=/opt/riscv)
+endif
+
+SYSROOT     = $(RVV_TOOLCHAIN)/riscv64-unknown-elf
+LD          = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-ld
+
+CC  = $(RVV_CLANG) \
+          --target=riscv64-unknown-elf \
+          -march=rv64gcv \
+          --sysroot=$(SYSROOT) \
+          --gcc-toolchain=$(RVV_TOOLCHAIN) \
+          -fuse-ld=$(LD)
+
+CXX = $(RVV_CLANG)++ \
+          --target=riscv64-unknown-elf \
+          -march=rv64gcv \
+          --sysroot=$(SYSROOT) \
+          --gcc-toolchain=$(RVV_TOOLCHAIN) \
+          -fuse-ld=$(LD)
+
+FC =
+
+flags       = -std=c99 -O3 -fstrict-aliasing \
+              -mllvm --riscv-v-vector-bits-min=128
+
+vecflags    = -fvectorize -fslp-vectorize-aggressive
+novecflags  = -fno-vectorize
+omp_flags   =
+
+ifdef VEC_REPORT
+vecflags += -Rpass=loop-vectorize -Rpass-missed=loop-vectorize
+endif
+
+ieee_math_flags =
+fast_math_flags = -ffast-math
+
+ifdef PRECISE_MATH
+$(warning No 'precise' math flags for clang_rvv!)
+endif
+
+tuned_src   = tsvc_tuned.c
