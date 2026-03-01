@@ -1034,7 +1034,7 @@ real_t calc_checksum(const char * name)
     }
 }
 
-static const struct { unsigned int flag; const char *name; } category_names[] = {
+static const struct { unsigned int flag; const char *name; } tag_names[] = {
     { LINEAR_DEPENDENCE,    "linear_dependence"    },
     { INDUCTION_VARIABLE,   "induction_variable"   },
     { GLOBAL_DATA_FLOW,     "global_data_flow"     },
@@ -1053,8 +1053,10 @@ static const struct { unsigned int flag; const char *name; } category_names[] = 
     { EQUIVALENCING,        "equivalencing"        },
     { INDIRECT_ADDRESSING,  "indirect_addressing"  },
     { CONTROL_LOOPS,        "control_loops"        },
+    { SCALAR,               "scalar"               },
+    { TUNED,                "tuned"                },
 };
-#define NUM_CATEGORIES (int)(sizeof(category_names) / sizeof(category_names[0]))
+#define NUM_TAGS (int)(sizeof(tag_names) / sizeof(tag_names[0]))
 
 run_params_t parse_args(int argc, char **argv)
 {
@@ -1064,15 +1066,35 @@ run_params_t parse_args(int argc, char **argv)
         if (strcmp(argv[i], "--list") == 0) {
             p.list_only = 1;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
-            printf("Usage: %s [--list] [--help] [loop ...] [--category=cat,...]\n\n", argv[0]);
+            printf("Usage: %s [--list] [--help] [loop ...] [--tag=tag,...]\n\n", argv[0]);
             printf("  loop                 Run specific loop(s) by name (e.g. s000 s111)\n");
             printf("  --list               List selected loops without running them\n");
-            printf("  --category=cat,...   Run loops matching any of the given categories\n");
+            printf("  --tag=tag,...        Run loops matching any of the given tags\n");
             printf("  --help, -h           Show this help\n\n");
-            printf("Available categories:\n");
-            for (int c = 0; c < NUM_CATEGORIES; c++)
-                printf("  %s\n", category_names[c].name);
+            printf("Available tags:\n");
+            for (int t = 0; t < NUM_TAGS; t++)
+                printf("  %s\n", tag_names[t].name);
             exit(0);
+        } else if (strncmp(argv[i], "--tag=", 6) == 0) {
+            char buf[256];
+            strncpy(buf, argv[i] + 6, sizeof(buf) - 1);
+            buf[sizeof(buf) - 1] = '\0';
+            char *tok = strtok(buf, ",");
+            while (tok) {
+                int found = 0;
+                for (int t = 0; t < NUM_TAGS; t++) {
+                    if (strcmp(tok, tag_names[t].name) == 0) {
+                        p.tag_mask |= tag_names[t].flag;
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    fprintf(stderr, "Unknown tag: %s\n", tok);
+                    exit(1);
+                }
+                tok = strtok(NULL, ",");
+            }
         } else if (argv[i][0] != '-') {
             if (p.loop_count >= MAX_LOOP_SELECTION) {
                 fprintf(stderr, "Too many loops specified (max %d)\n", MAX_LOOP_SELECTION);
@@ -1088,14 +1110,17 @@ run_params_t parse_args(int argc, char **argv)
     return p;
 }
 
-int is_selected(const char *name, const run_params_t *p)
+int is_selected(const char *name, unsigned int tags, const run_params_t *p)
 {
-    if (p->loop_count == 0)
+    if (p->loop_count == 0 && p->tag_mask == 0)
         return 1;
 
     for (int i = 0; i < p->loop_count; i++)
         if (strcmp(name, p->loop_names[i]) == 0)
             return 1;
+
+    if (p->tag_mask && (tags & p->tag_mask))
+        return 1;
 
     return 0;
 }

@@ -4136,7 +4136,7 @@ int main(int argc, char ** argv){
     printf("num_loops = %d: \n", num_loops);
     printf("Loop \tTime(sec) \tChecksum\n");
     for (int i = 0; i < num_loops; i++) {
-        if (is_selected(all_loops[i].name, &params)) 
+        if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) 
             time_function(all_loops[i].func, all_loops[i].arg);
     }
 

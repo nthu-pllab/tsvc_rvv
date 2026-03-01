@@ -37,7 +37,7 @@ real_t calc_checksum(const char * name);
 typedef struct {
     const char  *loop_names[MAX_LOOP_SELECTION];
     int          loop_count;
-    unsigned int category_mask;
+    unsigned int tag_mask;
     int          list_only;
 } run_params_t;
 
@@ -62,7 +62,8 @@ run_params_t parse_args(int argc, char **argv);
 #define INDIRECT_ADDRESSING    (1 << 16)
 #define CONTROL_LOOPS          (1 << 17)
 #define SCALAR                 (1 << 18)
+#define TUNED                  (1 << 19)
 
-int is_selected(const char *name, const run_params_t *p);
+int is_selected(const char *name, unsigned int tags, const run_params_t *p);
 
 #endif
