@@ -1,7 +1,8 @@
 #ifndef TSVC_COMMON_HDR
 #define TSVC_COMMON_HDR
 
-#define iterations 100000
+//#define iterations 100000
+#define iterations 1
 #define LEN_1D 32000
 #define LEN_2D 256
 
@@ -27,5 +28,41 @@ void init(int** ip, real_t* s1, real_t* s2);
 
 int initialise_arrays(const char* name);
 real_t calc_checksum(const char * name);
+
+/* ------------------------------------------------------------------ */
+/* CLI / dispatch                                                     */
+/* ------------------------------------------------------------------ */
+#define MAX_LOOP_SELECTION 64
+
+typedef struct {
+    const char  *loop_names[MAX_LOOP_SELECTION];
+    int          loop_count;
+    unsigned int category_mask;
+    int          list_only;
+} run_params_t;
+
+run_params_t parse_args(int argc, char **argv);
+
+#define LINEAR_DEPENDENCE      (1 << 0)
+#define INDUCTION_VARIABLE     (1 << 1)
+#define GLOBAL_DATA_FLOW       (1 << 2)
+#define CONTROL_FLOW           (1 << 3)
+#define SYMBOLICS              (1 << 4)
+#define STATEMENT_REORDERING   (1 << 5)
+#define LOOP_RESTRUCTURING     (1 << 6)
+#define NODE_SPLITTING         (1 << 7)
+#define EXPANSION              (1 << 8)
+#define CROSSING_THRESHOLDS    (1 << 9)
+#define REDUCTIONS             (1 << 10)
+#define RECURRENCES            (1 << 11)
+#define SEARCHING              (1 << 12)
+#define PACKING                (1 << 13)
+#define LOOP_REROLLING         (1 << 14)
+#define EQUIVALENCING          (1 << 15)
+#define INDIRECT_ADDRESSING    (1 << 16)
+#define CONTROL_LOOPS          (1 << 17)
+#define SCALAR                 (1 << 18)
+
+int is_selected(const char *name, const run_params_t *p);
 
 #endif

@@ -3963,159 +3963,182 @@ int main(int argc, char ** argv){
     int* ip;
     real_t s1,s2;
     init(&ip, &s1, &s2);
-    printf("Loop \tTime(sec) \tChecksum\n");
 
-    time_function(&s000, NULL);
-    time_function(&s111, NULL);
-    time_function(&s1111, NULL);
-    time_function(&s112, NULL);
-    time_function(&s1112, NULL);
-    time_function(&s113, NULL);
-    time_function(&s1113, NULL);
-    time_function(&s114, NULL);
-    time_function(&s115, NULL);
-    time_function(&s1115, NULL);
-    time_function(&s116, NULL);
-    time_function(&s118, NULL);
-    time_function(&s119, NULL);
-    time_function(&s1119, NULL);
-    time_function(&s121, NULL);
-    time_function(&s122, &(struct{int a;int b;}){n1, n3});
-    time_function(&s123, NULL);
-    time_function(&s124, NULL);
-    time_function(&s125, NULL);
-    time_function(&s126, NULL);
-    time_function(&s127, NULL);
-    time_function(&s128, NULL);
-    time_function(&s131, NULL);
-    time_function(&s132, NULL);
-    time_function(&s141, NULL);
-    time_function(&s151, NULL);
-    time_function(&s152, NULL);
-    time_function(&s161, NULL);
-    time_function(&s1161, NULL);
-    time_function(&s162, &n1);
-    time_function(&s171, &n1);
-    time_function(&s172, &(struct{int a;int b;}){n1, n3});
-    time_function(&s173, NULL);
-    time_function(&s174, &(struct{int a;}){LEN_1D/2});
-    time_function(&s175, &n1);
-    time_function(&s176, NULL);
-    time_function(&s211, NULL);
-    time_function(&s212, NULL);
-    time_function(&s1213, NULL);
-    time_function(&s221, NULL);
-    time_function(&s1221, NULL);
-    time_function(&s222, NULL);
-    time_function(&s231, NULL);
-    time_function(&s232, NULL);
-    time_function(&s1232, NULL);
-    time_function(&s233, NULL);
-    time_function(&s2233, NULL);
-    time_function(&s235, NULL);
-    time_function(&s241, NULL);
-    time_function(&s242, &(struct{real_t a;real_t b;}){s1, s2});
-    time_function(&s243, NULL);
-    time_function(&s244, NULL);
-    time_function(&s1244, NULL);
-    time_function(&s2244, NULL);
-    time_function(&s251, NULL);
-    time_function(&s1251, NULL);
-    time_function(&s2251, NULL);
-    time_function(&s3251, NULL);
-    time_function(&s252, NULL);
-    time_function(&s253, NULL);
-    time_function(&s254, NULL);
-    time_function(&s255, NULL);
-    time_function(&s256, NULL);
-    time_function(&s257, NULL);
-    time_function(&s258, NULL);
-    time_function(&s261, NULL);
-    time_function(&s271, NULL);
-    time_function(&s272, &s1);
-    time_function(&s273, NULL);
-    time_function(&s274, NULL);
-    time_function(&s275, NULL);
-    time_function(&s2275, NULL);
-    time_function(&s276, NULL);
-    time_function(&s277, NULL);
-    time_function(&s278, NULL);
-    time_function(&s279, NULL);
-    time_function(&s1279, NULL);
-    time_function(&s2710, &s1);
-    time_function(&s2711, NULL);
-    time_function(&s2712, NULL);
-    time_function(&s281, NULL);
-    time_function(&s1281, NULL);
-    time_function(&s291, NULL);
-    time_function(&s292, NULL);
-    time_function(&s293, NULL);
-    time_function(&s2101, NULL);
-    time_function(&s2102, NULL);
-    time_function(&s2111, NULL);
-    time_function(&s311, NULL);
-    time_function(&s31111, NULL);
-    time_function(&s312, NULL);
-    time_function(&s313, NULL);
-    time_function(&s314, NULL);
-    time_function(&s315, NULL);
-    time_function(&s316, NULL);
-    time_function(&s317, NULL);
-    time_function(&s318, &n1);
-    time_function(&s319, NULL);
-    time_function(&s3110, NULL);
-    time_function(&s13110, NULL);
-    time_function(&s3111, NULL);
-    time_function(&s3112, NULL);
-    time_function(&s3113, NULL);
-    time_function(&s321, NULL);
-    time_function(&s322, NULL);
-    time_function(&s323, NULL);
-    time_function(&s331, NULL);
-    time_function(&s332, &s1);
-    time_function(&s341, NULL);
-    time_function(&s342, NULL);
-    time_function(&s343, NULL);
-    time_function(&s351, NULL);
-    time_function(&s1351, NULL);
-    time_function(&s352, NULL);
-    time_function(&s353, ip);
-    time_function(&s421, NULL);
-    time_function(&s1421, NULL);
-    time_function(&s422, NULL);
-    time_function(&s423, NULL);
-    time_function(&s424, NULL);
-    time_function(&s431, NULL);
-    time_function(&s441, NULL);
-    time_function(&s442, NULL);
-    time_function(&s443, NULL);
-    time_function(&s451, NULL);
-    time_function(&s452, NULL);
-    time_function(&s453, NULL);
-    time_function(&s471, NULL);
-    time_function(&s481, NULL);
-    time_function(&s482, NULL);
-    time_function(&s491, ip);
-    time_function(&s4112, &(struct{int*a;real_t b;}){ip, s1});
-    time_function(&s4113, ip);
-    time_function(&s4114, &(struct{int*a;int b;}){ip, n1});
-    time_function(&s4115, ip);
-    time_function(&s4116, &(struct{int * a; int b; int c;}){ip, LEN_2D/2, n1});
-    time_function(&s4117, NULL);
-    time_function(&s4121, NULL);
-    time_function(&va, NULL);
-    time_function(&vag, ip);
-    time_function(&vas, ip);
-    time_function(&vif, NULL);
-    time_function(&vpv, NULL);
-    time_function(&vtv, NULL);
-    time_function(&vpvtv, NULL);
-    time_function(&vpvts, &s1);
-    time_function(&vpvpv, NULL);
-    time_function(&vtvtv, NULL);
-    time_function(&vsumr, NULL);
-    time_function(&vdotr, NULL);
-    time_function(&vbor, NULL);
+    run_params_t params = parse_args(argc, argv);
+
+    struct loop_t {
+        test_function_t func;
+        void *arg;
+        const char *name;
+        unsigned int tags;
+    };
+
+    #define LOOP(fn, arg, tags)  { fn, arg, #fn, tags }
+
+    struct loop_t all_loops[] = {
+        LOOP(s000, NULL, LINEAR_DEPENDENCE|SCALAR),
+        LOOP(s111,  NULL, LINEAR_DEPENDENCE|SCALAR),
+        LOOP(s1111, NULL, 0),
+        LOOP(s112, NULL, 0),
+        LOOP(s1112, NULL, 0),
+        LOOP(s113, NULL, 0),
+        LOOP(s1113, NULL, 0),
+        LOOP(s114, NULL, 0),
+        LOOP(s115, NULL, 0),
+        LOOP(s1115, NULL, 0),
+        LOOP(s116, NULL, 0),
+        LOOP(s118, NULL, 0),
+        LOOP(s119, NULL, 0),
+        LOOP(s1119, NULL, 0),
+        LOOP(s121, NULL, 0),
+        LOOP(s122, (&(struct{int a;int b;}){n1, n3}), 0),
+        LOOP(s123, NULL, 0),
+        LOOP(s124, NULL, 0),
+        LOOP(s125, NULL, 0),
+        LOOP(s126, NULL, 0),
+        LOOP(s127, NULL, 0),
+        LOOP(s128, NULL, 0),
+        LOOP(s131, NULL, 0),
+        LOOP(s132, NULL, 0),
+        LOOP(s141, NULL, 0),
+        LOOP(s151, NULL, 0),
+        LOOP(s152, NULL, 0),
+        LOOP(s161, NULL, 0),
+        LOOP(s1161, NULL, 0),
+        LOOP(s162, &n1, 0),
+        LOOP(s171, &n1, 0),
+        LOOP(s172, (&(struct{int a;int b;}){n1, n3}), 0),
+        LOOP(s173, NULL, 0),
+        LOOP(s174, (&(struct{int a;}){LEN_1D/2}), 0),
+        LOOP(s175, &n1, 0),
+        LOOP(s176, NULL, 0),
+        LOOP(s211, NULL, 0),
+        LOOP(s212, NULL, 0),
+        LOOP(s1213, NULL, 0),
+        LOOP(s221, NULL, 0),
+        LOOP(s1221, NULL, 0),
+        LOOP(s222, NULL, 0),
+        LOOP(s231, NULL, 0),
+        LOOP(s232, NULL, 0),
+        LOOP(s1232, NULL, 0),
+        LOOP(s233, NULL, 0),
+        LOOP(s2233, NULL, 0),
+        LOOP(s235, NULL, 0),
+        LOOP(s241, NULL, 0),
+        LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), 0),
+        LOOP(s243, NULL, 0),
+        LOOP(s244, NULL, 0),
+        LOOP(s1244, NULL, 0),
+        LOOP(s2244, NULL, 0),
+        LOOP(s251, NULL, 0),
+        LOOP(s1251, NULL, 0),
+        LOOP(s2251, NULL, 0),
+        LOOP(s3251, NULL, 0),
+        LOOP(s252, NULL, 0),
+        LOOP(s253, NULL, 0),
+        LOOP(s254, NULL, 0),
+        LOOP(s255, NULL, 0),
+        LOOP(s256, NULL, 0),
+        LOOP(s257, NULL, 0),
+        LOOP(s258, NULL, 0),
+        LOOP(s261, NULL, 0),
+        LOOP(s271, NULL, 0),
+        LOOP(s272, &s1, 0),
+        LOOP(s273, NULL, 0),
+        LOOP(s274, NULL, 0),
+        LOOP(s275, NULL, 0),
+        LOOP(s2275, NULL, 0),
+        LOOP(s276, NULL, 0),
+        LOOP(s277, NULL, 0),
+        LOOP(s278, NULL, 0),
+        LOOP(s279, NULL, 0),
+        LOOP(s1279, NULL, 0),
+        LOOP(s2710, &s1, 0),
+        LOOP(s2711, NULL, 0),
+        LOOP(s2712, NULL, 0),
+        LOOP(s281, NULL, 0),
+        LOOP(s1281, NULL, 0),
+        LOOP(s291, NULL, 0),
+        LOOP(s292, NULL, 0),
+        LOOP(s293, NULL, 0),
+        LOOP(s2101, NULL, 0),
+        LOOP(s2102, NULL, 0),
+        LOOP(s2111, NULL, 0),
+        LOOP(s311, NULL, 0),
+        LOOP(s31111, NULL, 0),
+        LOOP(s312, NULL, 0),
+        LOOP(s313, NULL, 0),
+        LOOP(s314, NULL, 0),
+        LOOP(s315, NULL, 0),
+        LOOP(s316, NULL, 0),
+        LOOP(s317, NULL, 0),
+        LOOP(s318, &n1, 0),
+        LOOP(s319, NULL, 0),
+        LOOP(s3110, NULL, 0),
+        LOOP(s13110, NULL, 0),
+        LOOP(s3111, NULL, 0),
+        LOOP(s3112, NULL, 0),
+        LOOP(s3113, NULL, 0),
+        LOOP(s321, NULL, 0),
+        LOOP(s322, NULL, 0),
+        LOOP(s323, NULL, 0),
+        LOOP(s331, NULL, 0),
+        LOOP(s332, &s1, 0),
+        LOOP(s341, NULL, 0),
+        LOOP(s342, NULL, 0),
+        LOOP(s343, NULL, 0),
+        LOOP(s351, NULL, 0),
+        LOOP(s1351, NULL, 0),
+        LOOP(s352, NULL, 0),
+        LOOP(s353, ip, 0),
+        LOOP(s421, NULL, 0),
+        LOOP(s1421, NULL, 0),
+        LOOP(s422, NULL, 0),
+        LOOP(s423, NULL, 0),
+        LOOP(s424, NULL, 0),
+        LOOP(s431, NULL, 0),
+        LOOP(s441, NULL, 0),
+        LOOP(s442, NULL, 0),
+        LOOP(s443, NULL, 0),
+        LOOP(s451, NULL, 0),
+        LOOP(s452, NULL, 0),
+        LOOP(s453, NULL, 0),
+        LOOP(s471, NULL, 0),
+        LOOP(s481, NULL, 0),
+        LOOP(s482, NULL, 0),
+        LOOP(s491, ip, 0),
+        LOOP(s4112, (&(struct{int*a;real_t b;}){ip, s1}), 0),
+        LOOP(s4113, ip, 0),
+        LOOP(s4114, (&(struct{int*a;int b;}){ip, n1}), 0),
+        LOOP(s4115, ip, 0),
+        LOOP(s4116, (&(struct{int * a; int b; int c;}){ip, LEN_2D/2, n1}), 0),
+        LOOP(s4117, NULL, 0),
+        LOOP(s4121, NULL, 0),
+        LOOP(va, NULL, 0),
+        LOOP(vag, ip, 0),
+        LOOP(vas, ip, 0),
+        LOOP(vif, NULL, 0),
+        LOOP(vpv, NULL, 0),
+        LOOP(vtv, NULL, 0),
+        LOOP(vpvtv, NULL, 0),
+        LOOP(vpvts, &s1, 0),
+        LOOP(vpvpv, NULL, 0),
+        LOOP(vtvtv, NULL, 0),
+        LOOP(vsumr, NULL, 0),
+        LOOP(vdotr, NULL, 0),
+        LOOP(vbor, NULL, 0)
+    };
+
+    #undef LOOP
+
+    int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
+
+    printf("num_loops = %d: \n", num_loops);
+    printf("Loop \tTime(sec) \tChecksum\n");
+    for (int i = 0; i < num_loops; i++) {
+        if (is_selected(all_loops[i].name, &params)) 
+            time_function(all_loops[i].func, all_loops[i].arg);
+    }
 
     return EXIT_SUCCESS;
 }

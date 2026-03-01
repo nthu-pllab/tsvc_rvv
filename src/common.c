@@ -1034,3 +1034,68 @@ real_t calc_checksum(const char * name)
     }
 }
 
+static const struct { unsigned int flag; const char *name; } category_names[] = {
+    { LINEAR_DEPENDENCE,    "linear_dependence"    },
+    { INDUCTION_VARIABLE,   "induction_variable"   },
+    { GLOBAL_DATA_FLOW,     "global_data_flow"     },
+    { CONTROL_FLOW,         "control_flow"         },
+    { SYMBOLICS,            "symbolics"            },
+    { STATEMENT_REORDERING, "statement_reordering" },
+    { LOOP_RESTRUCTURING,   "loop_restructuring"   },
+    { NODE_SPLITTING,       "node_splitting"       },
+    { EXPANSION,            "expansion"            },
+    { CROSSING_THRESHOLDS,  "crossing_thresholds"  },
+    { REDUCTIONS,           "reductions"           },
+    { RECURRENCES,          "recurrences"          },
+    { SEARCHING,            "searching"            },
+    { PACKING,              "packing"              },
+    { LOOP_REROLLING,       "loop_rerolling"       },
+    { EQUIVALENCING,        "equivalencing"        },
+    { INDIRECT_ADDRESSING,  "indirect_addressing"  },
+    { CONTROL_LOOPS,        "control_loops"        },
+};
+#define NUM_CATEGORIES (int)(sizeof(category_names) / sizeof(category_names[0]))
+
+run_params_t parse_args(int argc, char **argv)
+{
+    run_params_t p = {0};
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--list") == 0) {
+            p.list_only = 1;
+        } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+            printf("Usage: %s [--list] [--help] [loop ...] [--category=cat,...]\n\n", argv[0]);
+            printf("  loop                 Run specific loop(s) by name (e.g. s000 s111)\n");
+            printf("  --list               List selected loops without running them\n");
+            printf("  --category=cat,...   Run loops matching any of the given categories\n");
+            printf("  --help, -h           Show this help\n\n");
+            printf("Available categories:\n");
+            for (int c = 0; c < NUM_CATEGORIES; c++)
+                printf("  %s\n", category_names[c].name);
+            exit(0);
+        } else if (argv[i][0] != '-') {
+            if (p.loop_count >= MAX_LOOP_SELECTION) {
+                fprintf(stderr, "Too many loops specified (max %d)\n", MAX_LOOP_SELECTION);
+                exit(1);
+            }
+            p.loop_names[p.loop_count++] = argv[i];
+        } else {
+            fprintf(stderr, "Unknown option: %s\n", argv[i]);
+            exit(1);
+        }
+    }
+
+    return p;
+}
+
+int is_selected(const char *name, const run_params_t *p)
+{
+    if (p->loop_count == 0)
+        return 1;
+
+    for (int i = 0; i < p->loop_count; i++)
+        if (strcmp(name, p->loop_names[i]) == 0)
+            return 1;
+
+    return 0;
+}
