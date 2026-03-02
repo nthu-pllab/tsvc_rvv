@@ -45,7 +45,8 @@ CXX = $(RVV_CLANG)++ \
 FC =
 
 flags       = -std=c99 -O3 -fstrict-aliasing \
-              -mllvm --riscv-v-vector-bits-min=128
+              -mllvm --riscv-v-vector-bits-min=128 \
+              -DSIMULATOR
 
 vecflags    = -fvectorize -fslp-vectorize-aggressive
 novecflags  = -fno-vectorize

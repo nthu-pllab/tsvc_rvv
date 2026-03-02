@@ -12,7 +12,7 @@ real_t s000_tuned(struct args_t *func_args)
 //    no dependence - vectorizable (RVV tuned)
 
     initialise_arrays("s000");
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         int i = 0;
@@ -27,7 +27,7 @@ real_t s000_tuned(struct args_t *func_args)
         dummy((real_t*)a, (real_t*)b, (real_t*)c, (real_t*)d, (real_t*)e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum("s000");
 
 }
