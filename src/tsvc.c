@@ -52,7 +52,7 @@ real_t s000(struct args_t * func_args)
 //    no dependence - vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -61,7 +61,7 @@ real_t s000(struct args_t * func_args)
         dummy((real_t*)a, (real_t*)b, (real_t*)c, (real_t*)d, (real_t*)e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3950,12 +3950,17 @@ void time_function(test_function_t vector_func, void * arg_info)
 
     double result = vector_func(&func_args);
 
+#ifdef SIMULATOR
+    uint64_t count = func_args.c2 - func_args.c1;
+    printf("%12lu\t%f\n", count, result);
+#else
     double tic=func_args.t1.tv_sec+(func_args.t1.tv_usec/1000000.0);
     double toc=func_args.t2.tv_sec+(func_args.t2.tv_usec/1000000.0);
 
     double taken = toc-tic;
 
     printf("%10.3f\t%f\n", taken, result);
+#endif
 }
 
 int main(int argc, char ** argv){

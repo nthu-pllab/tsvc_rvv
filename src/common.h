@@ -6,6 +6,29 @@
 #define LEN_1D 32000
 #define LEN_2D 256
 
+#ifdef SIMULATOR
+#include <stdint.h>
+#include <sys/time.h> // should remove after migration
+
+struct args_t {
+    uint64_t c1;
+    uint64_t c2;
+    struct timeval t1; // should remove after migration
+    struct timeval t2; // should remove after migration
+    void * __restrict__ arg_info;
+};
+
+static inline uint64_t read_instret(void) {
+    uint64_t val;
+    __asm__ volatile("csrr %0, instret" : "=r"(val));
+    return val;
+}
+
+#define BENCH_START(args) ((args)->c1 = read_instret())
+#define BENCH_STOP(args)  ((args)->c2 = read_instret())
+
+#else /* !SIMULATOR */
+
 #include <sys/time.h>
 
 struct args_t {
@@ -13,6 +36,11 @@ struct args_t {
     struct timeval t2;
     void * __restrict__ arg_info;
 };
+
+#define BENCH_START(args) gettimeofday(&(args)->t1, NULL)
+#define BENCH_STOP(args) gettimeofday(&(args)->t2, NULL)
+
+#endif /* SIMULATOR */
 
 #if 0
 typedef double real_t;
