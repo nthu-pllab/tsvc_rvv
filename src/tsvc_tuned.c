@@ -56,7 +56,6 @@ real_t s121_tuned(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum("s221");
     return calc_checksum("s121");
 }
 
@@ -202,4 +201,40 @@ real_t s293_tuned(struct args_t * func_args)
     
     BENCH_STOP(func_args);
     return calc_checksum("s293");
+}
+
+real_t s331_tuned(struct args_t * func_args)
+{
+
+//    search loops
+//    if to last-1
+
+    initialise_arrays("s331");
+    BENCH_START(func_args);
+
+    int j;
+    real_t chksum;
+    for (int nl = 0; nl < iterations; nl++) {
+        j = -1;
+        size_t vl;
+        for (int i = LEN_1D; i > 0;) {
+            vl = __riscv_vsetvl_e32m8(i);
+            i -= vl;
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vbool4_t mask = __riscv_vmflt_vf_f32m8_b4(va, 0.0, vl);
+            if (__riscv_vcpop_m_b4(mask, vl) > 0) {
+                for (int k = i + vl - 1; k >= i; k--) {
+                    if (a[k] < (real_t)0.) {
+                        j = k; break;
+                    }
+                }
+            }
+            if (j != -1) break;
+        }
+        chksum = (real_t) j;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+
+    BENCH_STOP(func_args);
+    return j+1;
 }
