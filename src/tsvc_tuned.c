@@ -92,6 +92,8 @@ real_t s161_tuned(struct args_t * func_args)
             cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
             temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
             __riscv_vse32_v_f32m8_m(mask2, ptr_a, temp, vl);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
     BENCH_STOP(func_args);
@@ -123,6 +125,7 @@ real_t s221_tuned(struct args_t * func_args)
         for (int i = 1; i < LEN_1D; i++) {
             b[i] = b[i - 1] + a[i] + d[i];
         }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
     BENCH_STOP(func_args);
@@ -174,4 +177,29 @@ real_t s281_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return calc_checksum("s281");
+}
+
+real_t s293_tuned(struct args_t * func_args)
+{
+
+//    loop peeling
+//    a(i)=a(0) with actual dependence cycle, loop is vectorizable
+
+    initialise_arrays("s293");
+    BENCH_START(func_args);
+
+    for (int nl = 0; nl < 4*iterations; nl++) {
+        size_t n = LEN_1D;
+        float a0 = a[0];
+        float *ptr_a = a + 1;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t a0vec = __riscv_vfmv_v_f_f32m8(a0, vl);
+            __riscv_vse32_v_f32m8(ptr_a, a0vec, vl);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+    
+    BENCH_STOP(func_args);
+    return calc_checksum("s293");
 }
