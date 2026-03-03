@@ -31,3 +31,28 @@ real_t s000_tuned(struct args_t *func_args)
     return calc_checksum("s000");
 
 }
+
+real_t s293_tuned(struct args_t * func_args)
+{
+
+//    loop peeling
+//    a(i)=a(0) with actual dependence cycle, loop is vectorizable
+
+    initialise_arrays("s293");
+    BENCH_START(func_args);
+
+    for (int nl = 0; nl < 4*iterations; nl++) {
+        size_t n = LEN_1D;
+        float a0 = a[0];
+        float *ptr_a = a + 1;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t a0vec = __riscv_vfmv_v_f_f32m8(a0, vl);
+            __riscv_vse32_v_f32m8(ptr_a, a0vec, vl);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    BENCH_STOP(func_args);
+    return calc_checksum("s293");
+}
