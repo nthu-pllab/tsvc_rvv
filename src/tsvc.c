@@ -3998,6 +3998,7 @@ int main(int argc, char ** argv){
         LOOP(s119, NULL, LINEAR_DEPENDENCE),
         LOOP(s1119, NULL, LINEAR_DEPENDENCE),
         LOOP(s121, NULL, INDUCTION_VARIABLE),
+        LOOP(s121_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s122, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE),
         LOOP(s123, NULL, INDUCTION_VARIABLE),
         LOOP(s124, NULL, INDUCTION_VARIABLE),
