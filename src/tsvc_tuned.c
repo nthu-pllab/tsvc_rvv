@@ -31,3 +31,43 @@ real_t s000_tuned(struct args_t *func_args)
     return calc_checksum("s000");
 
 }
+
+real_t s161_tuned(struct args_t * func_args)
+{
+
+//    control flow
+//    tests for recognition of loop independent dependences
+//    between statements in mutually exclusive regions.
+
+    initialise_arrays("s161");
+    BENCH_START(func_args);
+
+    for (int nl = 0; nl < iterations/2; nl++) {
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c + 1;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
+            mask2 = __riscv_vmnot_m_b4(mask1, vl);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, dvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_c + 1, temp, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_a, temp, vl);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+
+    BENCH_STOP(func_args);
+    return calc_checksum("s161");
+}
