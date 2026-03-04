@@ -73,7 +73,7 @@ real_t s111(struct args_t * func_args)
 //    no dependence - vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 1; i < LEN_1D; i += 2) {
@@ -82,7 +82,7 @@ real_t s111(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -93,7 +93,7 @@ real_t s1111(struct args_t * func_args)
 //    jump in data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
@@ -102,7 +102,7 @@ real_t s1111(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -115,7 +115,7 @@ real_t s112(struct args_t * func_args)
 //    loop reversal
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 3*iterations; nl++) {
         for (int i = LEN_1D - 2; i >= 0; i--) {
@@ -124,7 +124,7 @@ real_t s112(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -135,7 +135,7 @@ real_t s1112(struct args_t * func_args)
 //    loop reversal
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*3; nl++) {
         for (int i = LEN_1D - 1; i >= 0; i--) {
@@ -144,7 +144,7 @@ real_t s1112(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -157,7 +157,7 @@ real_t s113(struct args_t * func_args)
 //    a(i)=a(1) but no actual dependence cycle
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 1; i < LEN_1D; i++) {
@@ -166,7 +166,7 @@ real_t s113(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -200,7 +200,7 @@ real_t s114(struct args_t * func_args)
 //    Jump in data access - not vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -211,7 +211,7 @@ real_t s114(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -224,7 +224,7 @@ real_t s115(struct args_t * func_args)
 //    triangular saxpy loop
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 1000*(iterations/LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
@@ -235,7 +235,7 @@ real_t s115(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -246,7 +246,7 @@ real_t s1115(struct args_t * func_args)
 //    triangular saxpy loop
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -257,7 +257,7 @@ real_t s1115(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -269,7 +269,7 @@ real_t s116(struct args_t * func_args)
 //    linear dependence testing
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*10; nl++) {
         for (int i = 0; i < LEN_1D - 5; i += 5) {
@@ -282,7 +282,7 @@ real_t s116(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -295,7 +295,7 @@ real_t s118(struct args_t * func_args)
 //    potential dot product recursion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -306,7 +306,7 @@ real_t s118(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -319,7 +319,7 @@ real_t s119(struct args_t * func_args)
 //    no dependence - vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -330,7 +330,7 @@ real_t s119(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -341,7 +341,7 @@ real_t s1119(struct args_t * func_args)
 //    no dependence - vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -352,7 +352,7 @@ real_t s1119(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -365,7 +365,7 @@ real_t s121(struct args_t * func_args)
 //    loop with possible ambiguity because of scalar store
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     for (int nl = 0; nl < 3*iterations; nl++) {
@@ -376,7 +376,7 @@ real_t s121(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -394,7 +394,7 @@ real_t s122(struct args_t * func_args)
     int n3 = x->b;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j, k;
     for (int nl = 0; nl < iterations; nl++) {
@@ -407,7 +407,7 @@ real_t s122(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -421,7 +421,7 @@ real_t s123(struct args_t * func_args)
 //    not vectorizable, the condition cannot be speculated
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     for (int nl = 0; nl < iterations; nl++) {
@@ -437,7 +437,7 @@ real_t s123(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -450,7 +450,7 @@ real_t s124(struct args_t * func_args)
 //    induction variable under both sides of if (same value)
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     for (int nl = 0; nl < iterations; nl++) {
@@ -467,7 +467,7 @@ real_t s124(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -479,7 +479,7 @@ real_t s125(struct args_t * func_args)
 //    induction variable in two loops; collapsing possible
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k;
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
@@ -493,7 +493,7 @@ real_t s125(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -505,7 +505,7 @@ real_t s126(struct args_t * func_args)
 //    induction variable in two loops; recurrence in inner loop
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k;
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
@@ -520,7 +520,7 @@ real_t s126(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -533,7 +533,7 @@ real_t s127(struct args_t * func_args)
 //    induction variable with multiple increments
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     for (int nl = 0; nl < 2*iterations; nl++) {
@@ -547,7 +547,7 @@ real_t s127(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -561,7 +561,7 @@ real_t s128(struct args_t * func_args)
 //    jump in data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j, k;
     for (int nl = 0; nl < 2*iterations; nl++) {
@@ -575,7 +575,7 @@ real_t s128(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -587,7 +587,7 @@ real_t s131(struct args_t * func_args)
 //    forward substitution
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int m  = 1;
     for (int nl = 0; nl < 5*iterations; nl++) {
@@ -597,7 +597,7 @@ real_t s131(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -609,7 +609,7 @@ real_t s132(struct args_t * func_args)
 //    loop with multiple dimension ambiguous subscripts
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int m = 0;
     int j = m;
@@ -621,7 +621,7 @@ real_t s132(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -635,7 +635,7 @@ real_t s141(struct args_t * func_args)
 //    element a(i,j) for (int j>i) stored in location j*(j-1)/2+i
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k;
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
@@ -649,7 +649,7 @@ real_t s141(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -669,14 +669,14 @@ real_t s151(struct args_t * func_args)
 //    passing parameter information into a subroutine
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 5*iterations; nl++) {
         s151s(a, b,  1);
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -694,7 +694,7 @@ real_t s152(struct args_t * func_args)
 //    collecting information from a subroutine
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -704,7 +704,7 @@ real_t s152(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -718,7 +718,7 @@ real_t s161(struct args_t * func_args)
 //    between statements in mutually exclusive regions.
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
@@ -735,7 +735,7 @@ L10:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -747,7 +747,7 @@ real_t s1161(struct args_t * func_args)
 //    between statements in mutually exclusive regions.
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
@@ -764,7 +764,7 @@ L10:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -779,7 +779,7 @@ real_t s162(struct args_t * func_args)
     int k = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         if (k > 0) {
@@ -790,7 +790,7 @@ real_t s162(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -806,7 +806,7 @@ real_t s171(struct args_t * func_args)
     int inc = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -815,7 +815,7 @@ real_t s171(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -832,7 +832,7 @@ real_t s172(struct args_t * func_args)
     int n3 = x->b;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = n1-1; i < LEN_1D; i += n3) {
@@ -841,7 +841,7 @@ real_t s172(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -853,7 +853,7 @@ real_t s173(struct args_t * func_args)
 //    expression in loop bounds and subscripts
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k = LEN_1D/2;
     for (int nl = 0; nl < 10*iterations; nl++) {
@@ -863,7 +863,7 @@ real_t s173(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -879,7 +879,7 @@ real_t s174(struct args_t * func_args)
     int M = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*iterations; nl++) {
         for (int i = 0; i < M; i++) {
@@ -888,7 +888,7 @@ real_t s174(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -904,7 +904,7 @@ real_t s175(struct args_t * func_args)
     int inc = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i += inc) {
@@ -913,7 +913,7 @@ real_t s175(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -926,7 +926,7 @@ real_t s176(struct args_t * func_args)
 //    convolution
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int m = LEN_1D/2;
     for (int nl = 0; nl < 4*(iterations/LEN_1D); nl++) {
@@ -938,7 +938,7 @@ real_t s176(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -957,7 +957,7 @@ real_t s211(struct args_t * func_args)
 //    statement reordering allows vectorization
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 1; i < LEN_1D-1; i++) {
@@ -967,7 +967,7 @@ real_t s211(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -980,7 +980,7 @@ real_t s212(struct args_t * func_args)
 //    dependency needing temporary
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -990,7 +990,7 @@ real_t s212(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1001,7 +1001,7 @@ real_t s1213(struct args_t * func_args)
 //    dependency needing temporary
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 1; i < LEN_1D-1; i++) {
@@ -1011,7 +1011,7 @@ real_t s1213(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1024,7 +1024,7 @@ real_t s221(struct args_t * func_args)
 //    loop that is partially recursive
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 1; i < LEN_1D; i++) {
@@ -1034,7 +1034,7 @@ real_t s221(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1044,7 +1044,7 @@ real_t s1221(struct args_t * func_args)
 //    run-time symbolic resolution
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 4; i < LEN_1D; i++) {
@@ -1053,7 +1053,7 @@ real_t s1221(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1066,7 +1066,7 @@ real_t s222(struct args_t * func_args)
 //    partial loop vectorizatio recurrence in middle
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 1; i < LEN_1D; i++) {
@@ -1077,7 +1077,7 @@ real_t s222(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1089,7 +1089,7 @@ real_t s231(struct args_t * func_args)
 //    loop with data dependency
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; ++i) {
@@ -1100,7 +1100,7 @@ real_t s231(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1113,7 +1113,7 @@ real_t s232(struct args_t * func_args)
 //    interchanging of triangular loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -1124,7 +1124,7 @@ real_t s232(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1135,7 +1135,7 @@ real_t s1232(struct args_t * func_args)
 //    interchanging of triangular loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
@@ -1146,7 +1146,7 @@ real_t s1232(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1159,7 +1159,7 @@ real_t s233(struct args_t * func_args)
 //    interchanging with one of two inner loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -1173,7 +1173,7 @@ real_t s233(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1184,7 +1184,7 @@ real_t s2233(struct args_t * func_args)
 //    interchanging with one of two inner loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -1198,7 +1198,7 @@ real_t s2233(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1210,7 +1210,7 @@ real_t s235(struct args_t * func_args)
 //    imperfectly nested loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -1222,7 +1222,7 @@ real_t s235(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1235,7 +1235,7 @@ real_t s241(struct args_t * func_args)
 //    preloading necessary to allow vectorization
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -1245,7 +1245,7 @@ real_t s241(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1262,7 +1262,7 @@ real_t s242(struct args_t * func_args)
     real_t s2 = x->b;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/5; nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
@@ -1271,7 +1271,7 @@ real_t s242(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1284,7 +1284,7 @@ real_t s243(struct args_t * func_args)
 //    false dependence cycle breaking
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -1295,7 +1295,7 @@ real_t s243(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1308,7 +1308,7 @@ real_t s244(struct args_t * func_args)
 //    false dependence cycle breaking
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
@@ -1319,7 +1319,7 @@ real_t s244(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1330,7 +1330,7 @@ real_t s1244(struct args_t * func_args)
 //    cycle with ture and anti dependency
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -1340,7 +1340,7 @@ real_t s1244(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1351,7 +1351,7 @@ real_t s2244(struct args_t * func_args)
 //    cycle with ture and anti dependency
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -1361,7 +1361,7 @@ real_t s2244(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1374,7 +1374,7 @@ real_t s251(struct args_t * func_args)
 //    scalar expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t s;
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -1385,7 +1385,7 @@ real_t s251(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1396,7 +1396,7 @@ real_t s1251(struct args_t * func_args)
 //    scalar expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t s;
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -1408,7 +1408,7 @@ real_t s1251(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1419,7 +1419,7 @@ real_t s2251(struct args_t * func_args)
 //    scalar expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         real_t s = (real_t)0.0;
@@ -1431,7 +1431,7 @@ real_t s2251(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1442,7 +1442,7 @@ real_t s3251(struct args_t * func_args)
 //    scalar expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++){
@@ -1453,7 +1453,7 @@ real_t s3251(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1466,7 +1466,7 @@ real_t s252(struct args_t * func_args)
 //    loop with ambiguous scalar temporary
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t t, s;
     for (int nl = 0; nl < iterations; nl++) {
@@ -1479,7 +1479,7 @@ real_t s252(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1492,7 +1492,7 @@ real_t s253(struct args_t * func_args)
 //    scalar expansio assigned under if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t s;
     for (int nl = 0; nl < iterations; nl++) {
@@ -1506,7 +1506,7 @@ real_t s253(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1519,7 +1519,7 @@ real_t s254(struct args_t * func_args)
 //    carry around variable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -1531,7 +1531,7 @@ real_t s254(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1544,7 +1544,7 @@ real_t s255(struct args_t * func_args)
 //    carry around variables, 2 levels
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x, y;
     for (int nl = 0; nl < iterations; nl++) {
@@ -1558,7 +1558,7 @@ real_t s255(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1571,7 +1571,7 @@ real_t s256(struct args_t * func_args)
 //    array expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -1583,7 +1583,7 @@ real_t s256(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1596,7 +1596,7 @@ real_t s257(struct args_t * func_args)
 //    array expansion
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -1608,7 +1608,7 @@ real_t s257(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1619,7 +1619,7 @@ real_t s258(struct args_t * func_args)
 //    wrap-around scalar under an if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t s;
     for (int nl = 0; nl < iterations; nl++) {
@@ -1634,7 +1634,7 @@ real_t s258(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1647,7 +1647,7 @@ real_t s261(struct args_t * func_args)
 //    wrap-around scalar under an if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t t;
     for (int nl = 0; nl < iterations; nl++) {
@@ -1660,7 +1660,7 @@ real_t s261(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1671,7 +1671,7 @@ real_t s271(struct args_t * func_args)
 //    loop with singularity handling
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1682,7 +1682,7 @@ real_t s271(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1698,7 +1698,7 @@ real_t s272(struct args_t * func_args)
     int t = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1710,7 +1710,7 @@ real_t s272(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1723,7 +1723,7 @@ real_t s273(struct args_t * func_args)
 //    simple loop with dependent conditional
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1735,7 +1735,7 @@ real_t s273(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1748,7 +1748,7 @@ real_t s274(struct args_t * func_args)
 //    complex loop with dependent conditional
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1762,7 +1762,7 @@ real_t s274(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1775,7 +1775,7 @@ real_t s275(struct args_t * func_args)
 //    if around inner loop, interchanging needed
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -1788,7 +1788,7 @@ real_t s275(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1798,7 +1798,7 @@ real_t s2275(struct args_t * func_args)
 //    loop distribution is needed to be able to interchange
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -1810,7 +1810,7 @@ real_t s2275(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1823,7 +1823,7 @@ real_t s276(struct args_t * func_args)
 //    if test using loop index
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int mid = (LEN_1D/2);
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -1837,7 +1837,7 @@ real_t s276(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1849,7 +1849,7 @@ real_t s277(struct args_t * func_args)
 //    test for dependences arising from guard variable computation.
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -1868,7 +1868,7 @@ L20:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1881,7 +1881,7 @@ real_t s278(struct args_t * func_args)
 //    if/goto to block if-then-else
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1898,7 +1898,7 @@ L30:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1911,7 +1911,7 @@ real_t s279(struct args_t * func_args)
 //    vector if/gotos
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1932,7 +1932,7 @@ L30:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1943,7 +1943,7 @@ real_t s1279(struct args_t * func_args)
 //    vector if/gotos
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1956,7 +1956,7 @@ real_t s1279(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -1972,7 +1972,7 @@ real_t s2710(struct args_t * func_args)
     int x = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -1995,7 +1995,7 @@ real_t s2710(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2008,7 +2008,7 @@ real_t s2711(struct args_t * func_args)
 //    semantic if removal
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -2019,7 +2019,7 @@ real_t s2711(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2032,7 +2032,7 @@ real_t s2712(struct args_t * func_args)
 //    if to elemental min
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -2043,7 +2043,7 @@ real_t s2712(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2057,7 +2057,7 @@ real_t s281(struct args_t * func_args)
 //    reverse data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < iterations; nl++) {
@@ -2069,7 +2069,7 @@ real_t s281(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2081,7 +2081,7 @@ real_t s1281(struct args_t * func_args)
 //    reverse data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -2093,7 +2093,7 @@ real_t s1281(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2106,7 +2106,7 @@ real_t s291(struct args_t * func_args)
 //    wrap around variable, 1 level
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
@@ -2118,7 +2118,7 @@ real_t s291(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2132,7 +2132,7 @@ real_t s292(struct args_t * func_args)
 //    similar to S291
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int im1, im2;
     for (int nl = 0; nl < iterations; nl++) {
@@ -2146,7 +2146,7 @@ real_t s292(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2159,7 +2159,7 @@ real_t s293(struct args_t * func_args)
 //    a(i)=a(0) with actual dependence cycle, loop is vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -2168,7 +2168,7 @@ real_t s293(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2182,7 +2182,7 @@ real_t s2101(struct args_t * func_args)
 //    jump in data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*iterations; nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -2191,7 +2191,7 @@ real_t s2101(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2204,7 +2204,7 @@ real_t s2102(struct args_t * func_args)
 //    identity matrix, best results vectorize both inner and outer loops
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -2216,7 +2216,7 @@ real_t s2102(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2228,7 +2228,7 @@ real_t s2111(struct args_t * func_args)
 //    wavefronts, it will make jump in data access
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -2239,7 +2239,7 @@ real_t s2111(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2258,7 +2258,7 @@ real_t s311(struct args_t * func_args)
 //    sum reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
@@ -2269,7 +2269,7 @@ real_t s311(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2287,7 +2287,7 @@ real_t s31111(struct args_t * func_args)
 //    sum reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < 2000*iterations; nl++) {
@@ -2303,7 +2303,7 @@ real_t s31111(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2316,7 +2316,7 @@ real_t s312(struct args_t * func_args)
 //    product reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t prod;
     for (int nl = 0; nl < 10*iterations; nl++) {
@@ -2327,7 +2327,7 @@ real_t s312(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, prod);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return prod;
 }
 
@@ -2339,7 +2339,7 @@ real_t s313(struct args_t * func_args)
 //    dot product
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t dot;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -2350,7 +2350,7 @@ real_t s313(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return dot;
 }
 
@@ -2363,7 +2363,7 @@ real_t s314(struct args_t * func_args)
 //    if to max reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -2376,7 +2376,7 @@ real_t s314(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return x;
 }
 
@@ -2389,7 +2389,7 @@ real_t s315(struct args_t * func_args)
 //    if to max with index reductio 1 dimension
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int i = 0; i < LEN_1D; i++)
         a[i] = (i * 7) % LEN_1D;
@@ -2409,7 +2409,7 @@ real_t s315(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return index + x + 1;
 }
 
@@ -2422,7 +2422,7 @@ real_t s316(struct args_t * func_args)
 //    if to min reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -2435,7 +2435,7 @@ real_t s316(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return x;
 }
 // %3.1
@@ -2449,7 +2449,7 @@ real_t s317(struct args_t * func_args)
 //    2. closed form solution: q = factor**n
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t q;
     for (int nl = 0; nl < 5*iterations; nl++) {
@@ -2460,7 +2460,7 @@ real_t s317(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, q);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return q;
 }
 
@@ -2476,7 +2476,7 @@ real_t s318(struct args_t * func_args)
     int inc = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k, index;
     real_t max, chksum;
@@ -2498,7 +2498,7 @@ L5:
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return max + index + 1;
 }
 
@@ -2511,7 +2511,7 @@ real_t s319(struct args_t * func_args)
 //    coupled reductions
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < 2*iterations; nl++) {
@@ -2525,7 +2525,7 @@ real_t s319(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -2539,7 +2539,7 @@ real_t s3110(struct args_t * func_args)
 //    similar to S315
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int xindex, yindex;
     real_t max, chksum;
@@ -2560,7 +2560,7 @@ real_t s3110(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
 }
 
@@ -2571,7 +2571,7 @@ real_t s13110(struct args_t * func_args)
 //    if to max with index reductio 2 dimensions
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int xindex, yindex;
     real_t max, chksum;
@@ -2592,7 +2592,7 @@ real_t s13110(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
 }
 
@@ -2605,7 +2605,7 @@ real_t s3111(struct args_t * func_args)
 //    conditional sum reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations/2; nl++) {
@@ -2618,7 +2618,7 @@ real_t s3111(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -2631,7 +2631,7 @@ real_t s3112(struct args_t * func_args)
 //    sum reduction saving running sums
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
@@ -2643,7 +2643,7 @@ real_t s3112(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -2656,7 +2656,7 @@ real_t s3113(struct args_t * func_args)
 //    maximum of absolute value
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t max;
     for (int nl = 0; nl < iterations*4; nl++) {
@@ -2669,7 +2669,7 @@ real_t s3113(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return max;
 }
 
@@ -2682,7 +2682,7 @@ real_t s321(struct args_t * func_args)
 //    first order linear recurrence
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 1; i < LEN_1D; i++) {
@@ -2691,7 +2691,7 @@ real_t s321(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2704,7 +2704,7 @@ real_t s322(struct args_t * func_args)
 //    second order linear recurrence
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 2; i < LEN_1D; i++) {
@@ -2713,7 +2713,7 @@ real_t s322(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2726,7 +2726,7 @@ real_t s323(struct args_t * func_args)
 //    coupled recurrence
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 1; i < LEN_1D; i++) {
@@ -2736,7 +2736,7 @@ real_t s323(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2749,7 +2749,7 @@ real_t s331(struct args_t * func_args)
 //    if to last-1
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     real_t chksum;
@@ -2764,7 +2764,7 @@ real_t s331(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return j+1;
 }
 
@@ -2779,7 +2779,7 @@ real_t s332(struct args_t * func_args)
     int t = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int index;
     real_t value;
@@ -2799,7 +2799,7 @@ L20:
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return value;
 }
 
@@ -2813,7 +2813,7 @@ real_t s341(struct args_t * func_args)
 //    not vectorizable, value of j in unknown at each iteration
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j;
     for (int nl = 0; nl < iterations; nl++) {
@@ -2827,7 +2827,7 @@ real_t s341(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2841,7 +2841,7 @@ real_t s342(struct args_t * func_args)
 //    not vectorizable, value of j in unknown at each iteration
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int j = 0;
     for (int nl = 0; nl < iterations; nl++) {
@@ -2855,7 +2855,7 @@ real_t s342(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2869,7 +2869,7 @@ real_t s343(struct args_t * func_args)
 //    not vectorizable, value of k in unknown at each iteration
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k;
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
@@ -2885,7 +2885,7 @@ real_t s343(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2898,7 +2898,7 @@ real_t s351(struct args_t * func_args)
 //    unrolled saxpy
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t alpha = c[0];
     for (int nl = 0; nl < 8*iterations; nl++) {
@@ -2912,7 +2912,7 @@ real_t s351(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2922,7 +2922,7 @@ real_t s1351(struct args_t * func_args)
 //    induction pointer recognition
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 8*iterations; nl++) {
         real_t* __restrict__ A = a;
@@ -2937,7 +2937,7 @@ real_t s1351(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -2950,7 +2950,7 @@ real_t s352(struct args_t * func_args)
 //    unrolled dot product
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t dot;
     for (int nl = 0; nl < 8*iterations; nl++) {
@@ -2962,7 +2962,7 @@ real_t s352(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return dot;
 }
 
@@ -2979,7 +2979,7 @@ real_t s353(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t alpha = c[0];
     for (int nl = 0; nl < iterations; nl++) {
@@ -2993,7 +2993,7 @@ real_t s353(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3013,7 +3013,7 @@ real_t s421(struct args_t * func_args)
 //    equivalence- no overlap
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     xx = flat_2d_array;
 
@@ -3025,7 +3025,7 @@ real_t s421(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3036,7 +3036,7 @@ real_t s1421(struct args_t * func_args)
 //    equivalence- no overlap
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     xx = &b[LEN_1D/2];
 
@@ -3047,7 +3047,7 @@ real_t s1421(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3061,7 +3061,7 @@ real_t s422(struct args_t * func_args)
 //    anti-dependence, threshold of 4
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     xx = flat_2d_array + 4;
 
@@ -3072,7 +3072,7 @@ real_t s422(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3089,7 +3089,7 @@ real_t s423(struct args_t * func_args)
     xx = flat_2d_array + vl;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
@@ -3098,7 +3098,7 @@ real_t s423(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3116,7 +3116,7 @@ real_t s424(struct args_t * func_args)
     xx = flat_2d_array + vl;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
@@ -3125,7 +3125,7 @@ real_t s424(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3142,7 +3142,7 @@ real_t s431(struct args_t * func_args)
     int k=2*k1-k2;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*10; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3151,7 +3151,7 @@ real_t s431(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3164,7 +3164,7 @@ real_t s441(struct args_t * func_args)
 //    arithmetic if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3179,7 +3179,7 @@ real_t s441(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3192,7 +3192,7 @@ real_t s442(struct args_t * func_args)
 //    computed goto
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3219,7 +3219,7 @@ L50:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3232,7 +3232,7 @@ real_t s443(struct args_t * func_args)
 //    arithmetic if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3252,7 +3252,7 @@ L50:
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3265,7 +3265,7 @@ real_t s451(struct args_t * func_args)
 //    intrinsics
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/5; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3274,7 +3274,7 @@ real_t s451(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3287,7 +3287,7 @@ real_t s452(struct args_t * func_args)
 //    seq function
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3296,7 +3296,7 @@ real_t s452(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3310,7 +3310,7 @@ real_t s453(struct args_t * func_args)
     real_t s;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*2; nl++) {
         s = 0.;
@@ -3321,7 +3321,7 @@ real_t s453(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3340,7 +3340,7 @@ real_t s471(struct args_t * func_args){
     int m = LEN_1D;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations/2; nl++) {
         for (int i = 0; i < m; i++) {
@@ -3351,7 +3351,7 @@ real_t s471(struct args_t * func_args){
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3364,7 +3364,7 @@ real_t s481(struct args_t * func_args)
 //    stop statement
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3376,7 +3376,7 @@ real_t s481(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3390,7 +3390,7 @@ real_t s482(struct args_t * func_args)
 //    other loop exit with code before exit
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3400,7 +3400,7 @@ real_t s482(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3417,7 +3417,7 @@ real_t s491(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3426,7 +3426,7 @@ real_t s491(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3445,7 +3445,7 @@ real_t s4112(struct args_t * func_args)
     real_t s = x->b;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3454,7 +3454,7 @@ real_t s4112(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3471,7 +3471,7 @@ real_t s4113(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3480,7 +3480,7 @@ real_t s4113(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3499,7 +3499,7 @@ real_t s4114(struct args_t * func_args)
     int n1 = x->b;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     int k;
     for (int nl = 0; nl < iterations; nl++) {
@@ -3511,7 +3511,7 @@ real_t s4114(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3528,7 +3528,7 @@ real_t s4115(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
@@ -3539,7 +3539,7 @@ real_t s4115(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -3559,7 +3559,7 @@ real_t s4116(struct args_t * func_args)
     int inc = x->c;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     int off;
@@ -3572,7 +3572,7 @@ real_t s4116(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -3585,7 +3585,7 @@ real_t s4117(struct args_t * func_args)
 //    seq function
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3594,7 +3594,7 @@ real_t s4117(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3611,7 +3611,7 @@ real_t s4121(struct args_t * func_args)
 //    elementwise multiplication
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3620,7 +3620,7 @@ real_t s4121(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3633,7 +3633,7 @@ real_t va(struct args_t * func_args)
 //    vector assignment
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*10; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3642,7 +3642,7 @@ real_t va(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3659,7 +3659,7 @@ real_t vag(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3668,7 +3668,7 @@ real_t vag(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3685,7 +3685,7 @@ real_t vas(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3694,7 +3694,7 @@ real_t vas(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3707,7 +3707,7 @@ real_t vif(struct args_t * func_args)
 //    vector if
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3718,7 +3718,7 @@ real_t vif(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3731,7 +3731,7 @@ real_t vpv(struct args_t * func_args)
 //    vector plus vector
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*10; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3740,7 +3740,7 @@ real_t vpv(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3753,7 +3753,7 @@ real_t vtv(struct args_t * func_args)
 //    vector times vector
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations*10; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3762,7 +3762,7 @@ real_t vtv(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3775,7 +3775,7 @@ real_t vpvtv(struct args_t * func_args)
 //    vector plus vector times vector
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3784,7 +3784,7 @@ real_t vpvtv(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3800,7 +3800,7 @@ real_t vpvts(struct args_t * func_args)
     real_t s = *(int*)func_args->arg_info;
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3809,7 +3809,7 @@ real_t vpvts(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3822,7 +3822,7 @@ real_t vpvpv(struct args_t * func_args)
 //    vector plus vector plus vector
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3831,7 +3831,7 @@ real_t vpvpv(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3844,7 +3844,7 @@ real_t vtvtv(struct args_t * func_args)
 //    vector times vector times vector
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3853,7 +3853,7 @@ real_t vtvtv(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3866,7 +3866,7 @@ real_t vsumr(struct args_t * func_args)
 //    vector sum reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
@@ -3877,7 +3877,7 @@ real_t vsumr(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -3890,7 +3890,7 @@ real_t vdotr(struct args_t * func_args)
 //    vector dot product reduction
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t dot;
     for (int nl = 0; nl < iterations*10; nl++) {
@@ -3901,7 +3901,7 @@ real_t vdotr(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return dot;
 }
 
@@ -3915,7 +3915,7 @@ real_t vbor(struct args_t * func_args)
 //    all combinations of three, 59 flops for 6 loads and 1 store.
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t a1, b1, c1, d1, e1, f1;
     for (int nl = 0; nl < iterations*10; nl++) {
@@ -3938,7 +3938,7 @@ real_t vbor(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -4098,7 +4098,8 @@ int main(int argc, char ** argv){
         LOOP(s331, NULL, SEARCHING),
         LOOP(s331_tuned, NULL, SEARCHING|TUNED),
         LOOP(s332, &s1, 0),
-        LOOP(s341, NULL, 0),
+        LOOP(s341, NULL, PACKING),
+        LOOP(s341_tuned, NULL, PACKING|TUNED),
         LOOP(s342, NULL, 0),
         LOOP(s343, NULL, 0),
         LOOP(s351, NULL, 0),
@@ -4120,7 +4121,8 @@ int main(int argc, char ** argv){
         LOOP(s471, NULL, 0),
         LOOP(s481, NULL, 0),
         LOOP(s482, NULL, 0),
-        LOOP(s491, ip, 0),
+        LOOP(s491, ip, INDIRECT_ADDRESSING),
+        LOOP(s491_tuned, ip, INDIRECT_ADDRESSING|TUNED),
         LOOP(s4112, (&(struct{int*a;real_t b;}){ip, s1}), 0),
         LOOP(s4113, ip, 0),
         LOOP(s4114, (&(struct{int*a;int b;}){ip, n1}), 0),
