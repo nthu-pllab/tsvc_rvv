@@ -177,7 +177,7 @@ real_t s1113(struct args_t * func_args)
 //    one iteration dependency on a(LEN_1D/2) but still vectorizable
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -186,7 +186,7 @@ real_t s1113(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
 
@@ -3990,6 +3990,7 @@ int main(int argc, char ** argv){
         LOOP(s1112, NULL, LINEAR_DEPENDENCE),
         LOOP(s113, NULL, LINEAR_DEPENDENCE),
         LOOP(s1113, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1113_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s114, NULL, LINEAR_DEPENDENCE),
         LOOP(s115, NULL, LINEAR_DEPENDENCE),
         LOOP(s1115, NULL, LINEAR_DEPENDENCE),

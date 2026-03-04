@@ -145,18 +145,48 @@ real_t s1113_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    one iteration dependency on a(LEN_1D/2) but still vectorizable
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1113");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 2*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = a[LEN_1D/2] + b[i];
+        size_t mid_point = LEN_1D/2;
+
+        // Loop 1: [0, mid_point]
+        float val = a[LEN_1D/2];
+        size_t avl = mid_point + 1;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t va = __riscv_vfadd_vf_f32m8(vb, val, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl -= vl;
+        }
+
+        // Loop 2: [mid_point+1, LEN_1D)
+        val = a[mid_point]; // updated value
+        avl = LEN_1D - (mid_point + 1);
+        //ptr_a = a + mid_point + 1; // already
+        //ptr_b = b + mid_point + 1; // already
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t va = __riscv_vfadd_vf_f32m8(vb, val, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1113");
 }
 
 // %1.1
