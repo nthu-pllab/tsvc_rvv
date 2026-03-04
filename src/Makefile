@@ -3,6 +3,7 @@ include ../makefiles/Makefile.defs
 
 COMMON_FILES=dummy.o common.o
 
+tuned_src = tsvc_tuned.c # wcwang: If not added, for GNU build, error "undefined reference to sxxx_tuned"
 TUNED_OBJS = $(tuned_src:.c=.o)
 
 BIN_DIR=../bin/$(COMPILER)
