@@ -5,6 +5,8 @@
 #define iterations 1
 #define LEN_1D 32000
 #define LEN_2D 256
+#define BENCH_ITERS(scale, divide_by) \
+    ((scale) * (iterations / (divide_by)) < 1 ? 1 : (scale) * (iterations / (divide_by)))
 
 #ifdef SIMULATOR
 #include <stdint.h>

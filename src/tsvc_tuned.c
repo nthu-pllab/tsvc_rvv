@@ -718,7 +718,7 @@ real_t s161_tuned(struct args_t * func_args)
     initialise_arrays("s161");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
         float *ptr_a = a;
         float *ptr_b = b;
@@ -1025,7 +1025,7 @@ real_t s221_tuned(struct args_t * func_args)
     initialise_arrays("s221");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
         float *ptr_a = a + 1;
         float *ptr_c = c + 1;
