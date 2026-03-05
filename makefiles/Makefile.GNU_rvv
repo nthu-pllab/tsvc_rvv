@@ -1,0 +1,38 @@
+# RISC-V Vector target using GNU GCC
+#
+# Required variables (set in environment or on command line):
+#   RVV_TOOLCHAIN path to RISC-V GNU toolchain root
+#                     e.g. RVV_TOOLCHAIN=/opt/riscv
+#
+# Example:
+#   make COMPILER=GNU_rvv NO_OMP=1 \\
+#        RVV_TOOLCHAIN=/opt/riscv
+#
+# or
+#   export RVV_TOOLCHAIN=/opt/riscv
+#   make COMPILER=GNU_rvv NO_OMP=1
+
+ifndef RVV_TOOLCHAIN
+$(error RVV_TOOLCHAIN is not set. Point it to your RISC-V GNU toolchain root, e.g. RVV_TOOLCHAIN=/opt/riscv)
+endif
+
+CC  = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-gcc
+CXX = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-g++
+
+FC=gfortran
+flags = -O3 -fstrict-aliasing -fivopts -march=rv64gcv -DSIMULATOR
+vecflags = -ftree-vectorize 
+novecflags = -fno-tree-vectorize
+omp_flags=-fopenmp
+
+ifdef VEC_REPORT
+vecflags+=-ftree-vectorizer-verbose=1 -fopt-info-vec=gcc.vect -fopt-info-vec-missed=gcc.miss -fno-inline
+endif
+
+ieee_math_flags=
+fast_math_flags=-ffast-math
+
+ifdef PRECISE_MATH
+$(warning No 'precise' math flags for GNU!)
+endif
+
