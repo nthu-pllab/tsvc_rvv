@@ -6,3 +6,4 @@
 *.opt
 .vscode/
 bin/
+__pycache__/
