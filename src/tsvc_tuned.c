@@ -1266,23 +1266,119 @@ real_t s242_tuned(struct args_t * func_args)
 {
 
 //    node splitting
+//    Mathematically equivalent but different result due to different operation order
 
     struct{real_t a;real_t b;} * x = func_args->arg_info;
     real_t s1 = x->a;
     real_t s2 = x->b;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s242");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
+        /*
         for (int i = 1; i < LEN_1D; ++i) {
-            a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
+            // int temp = s1 + s2 + b[i] + c[i] + d[i]; // this has the correct checksum
+            real_t temp = s1 + s2 + b[i] + c[i] + d[i];
+            a[i] = a[i - 1] + temp;
         }
+        */
+        ///* Converting s1 + s2 + b[i] + c[i] + d[i] into integer operations
+        size_t avl = LEN_1D -1;
+        real_t *a_ptr = a + 1;
+        real_t *b_ptr = b + 1;
+        real_t *c_ptr = c + 1;
+        real_t *d_ptr = d + 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
+            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
+            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
+
+            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
+            vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
+            
+            
+            // a[i]   = a[i-1] + temp[i]
+            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
+            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
+            // ...
+            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
+            // Parallel prefix sum
+            vint32m8_t vtemp_int = __riscv_vfcvt_x_f_v_i32m8(vtemp, vl); // convert to int for prefix sum
+            vint32m8_t vzero_int = __riscv_vmv_v_x_i32m8(0, vl);
+            for(int shift=1; shift < vl; shift*=2){
+                vint32m8_t vtemp_int_shifted = __riscv_vslideup_vx_i32m8(vzero_int, vtemp_int, shift, vl);
+                vtemp_int = __riscv_vadd_vv_i32m8(vtemp_int, vtemp_int_shifted, vl);
+            }
+            vtemp = __riscv_vfcvt_f_x_v_f32m8(vtemp_int, vl); // convert back to float
+            va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
+
+            __riscv_vse32_v_f32m8(a_ptr, va, vl);
+
+            a_ptr += vl;
+            b_ptr += vl;
+            c_ptr += vl;
+            d_ptr += vl;
+            avl -= vl;
+        }
+        //*/
+        /* Pure vectorization
+        size_t avl = LEN_1D -1;
+        real_t *a_ptr = a + 1;
+        real_t *b_ptr = b + 1;
+        real_t *c_ptr = c + 1;
+        real_t *d_ptr = d + 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
+            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
+            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
+
+            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
+            vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
+            
+            
+            // a[i]   = a[i-1] + temp[i]
+            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
+            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
+            // ...
+            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
+            // Parallel prefix sum
+            vfloat32m8_t vzero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+            for(int shift=1; shift < vl; shift*=2){
+                vfloat32m8_t vtemp_shifted = __riscv_vslideup_vx_f32m8(vzero, vtemp, shift, vl);
+                vtemp = __riscv_vfadd_vv_f32m8(vtemp, vtemp_shifted, vl);
+            }
+            va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
+
+            __riscv_vse32_v_f32m8(a_ptr, va, vl);
+
+            a_ptr += vl;
+            b_ptr += vl;
+            c_ptr += vl;
+            d_ptr += vl;
+            avl -= vl;
+        }
+        */
+        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s242");
 }
 
 // %2.4

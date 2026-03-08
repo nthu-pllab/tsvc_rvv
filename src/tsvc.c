@@ -1264,8 +1264,15 @@ real_t s242(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
+            // wcwang: 
+            // By this way, checksum of the vectorized version 
+            // can be aligned with the original version 
+            // without converting part of float operations
+            // into integer operations.
+            // a[i] = s1 + s2 + b[i] + c[i] + d[i] + a[i - 1];
+
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -4036,7 +4043,8 @@ int main(int argc, char ** argv){
         LOOP(s2233, NULL, 0),
         LOOP(s235, NULL, 0),
         LOOP(s241, NULL, 0),
-        LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), 0),
+        LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING),
+        LOOP(s242_tuned, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING|TUNED),
         LOOP(s243, NULL, 0),
         LOOP(s244, NULL, 0),
         LOOP(s1244, NULL, 0),
