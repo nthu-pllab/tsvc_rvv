@@ -3118,7 +3118,7 @@ real_t s424(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i+1] = flat_2d_array[i] + a[i];
         }
@@ -4110,7 +4110,8 @@ int main(int argc, char ** argv){
         LOOP(s1421, NULL, 0),
         LOOP(s422, NULL, 0),
         LOOP(s423, NULL, 0),
-        LOOP(s424, NULL, 0),
+        LOOP(s424, NULL, EQUIVALENCING),
+        LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s431, NULL, 0),
         LOOP(s441, NULL, 0),
         LOOP(s442, NULL, 0),
