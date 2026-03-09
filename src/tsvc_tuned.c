@@ -1628,24 +1628,83 @@ real_t s258_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s258");
+    BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
-        for (int i = 0; i < LEN_2D; ++i) {
-            if (a[i] > 0.) {
-                s = d[i] * d[i];
-            }
-            b[i] = s * c[i] + d[i];
-            e[i] = (s + (real_t)1.) * aa[0][i];
+        size_t avl = LEN_2D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        float *ptr_aa0 = aa[0];
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            // Load input arrays
+            vfloat32m8_t va   = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vd   = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t vc   = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vaa0 = __riscv_vle32_v_f32m8(ptr_aa0, vl);
+
+            // mask element width = SEW/LMUL = 32 / 8 = 4 -> requires 1/4 vector length: vbool4_t
+            // mask: a[i] > 0
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(va, 0.0f, vl);
+
+            // d[i] * d[i]
+            vfloat32m8_t vdd = __riscv_vfmul_vv_f32m8(vd, vd, vl);
+
+            // Compress active d[i]*d[i] values to the front of the vector
+            vfloat32m8_t vdd_compressed = __riscv_vcompress_vm_f32m8(vdd, mask, vl);
+
+            // viota: count of active mask bits strictly before each position
+            vuint32m8_t vidx = __riscv_viota_m_u32m8(mask, vl);
+
+            // Build per-element gather index into vdd_compressed:
+            //   active lane j   -> vidx[j]     (own compressed slot)
+            //   inactive lane j -> vidx[j] - 1 (last active's compressed slot)
+            vuint32m8_t vidx_lastactive  = __riscv_vsub_vx_u32m8(vidx, 1, vl); // vidx_lastactive[j] = vidx[j] - 1
+            vuint32m8_t vidx_gather = __riscv_vmerge_vvm_u32m8(vidx_lastactive, vidx, mask, vl); // vidx_gather[j] = mask[j] ? vidx[j] : vidx_lastactive[j]
+
+            // Gather per-element s values from compressed d[i]*d[i]
+            vfloat32m8_t vs = __riscv_vrgather_vv_f32m8(vdd_compressed, vidx_gather, vl);
+
+            // Fix lanes before the first active element: use incoming scalar s
+            vbool4_t mzero = __riscv_vmseq_vx_u32m8_b4(vidx, 0, vl); // mzero[j] = (vidx[j] == 0)
+            vbool4_t nmask = __riscv_vmnand_mm_b4(mask, mask, vl); // nmask = ~(mask & mask) = ~mask
+            vbool4_t mfix  = __riscv_vmand_mm_b4(nmask, mzero, vl); // mfix[j] = nmask[j] & mzero[j]
+            vs = __riscv_vfmerge_vfm_f32m8(vs, s, mfix, vl); // vs[j] = mfix[j] ? s : vs[j]
+
+            // Update scalar s for the next vector group (last element's s value)
+            vfloat32m8_t vtmp = __riscv_vslidedown_vx_f32m8(vs, vl - 1, vl);
+            s = __riscv_vfmv_f_s_f32m8_f32(vtmp);
+
+            // b[i] = s * c[i] + d[i]
+            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vs, vc, vl);
+            vb = __riscv_vfadd_vv_f32m8(vb, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
+
+            // e[i] = (s + 1) * aa[0][i]
+            vfloat32m8_t vsp1 = __riscv_vfadd_vf_f32m8(vs, 1.0f, vl);
+            vfloat32m8_t ve   = __riscv_vfmul_vv_f32m8(vsp1, vaa0, vl);
+            __riscv_vse32_v_f32m8(ptr_e, ve, vl);
+
+            ptr_a   += vl;
+            ptr_b   += vl;
+            ptr_c   += vl;
+            ptr_d   += vl;
+            ptr_e   += vl;
+            ptr_aa0 += vl;
+            avl     -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s258");
 }
 
 // %2.7
