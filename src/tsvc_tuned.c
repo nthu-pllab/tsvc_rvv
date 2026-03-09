@@ -1580,21 +1580,60 @@ real_t s256_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    array expansion
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s256");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 1; j < LEN_2D; j++) {
-                a[j] = (real_t)1.0 - a[j - 1];
-                aa[j][i] = a[j] + bb[j][i]*d[j];
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
+        // Pre-compute a (vectorized)
+        // a1 = 1.0 - a0
+        // a2 = 1.0 - a1 = a0
+        // a3 = 1.0 - a2 = 1.0 - a0
+        // a4 = 1.0 - a3 = a0
+        // ...
+        size_t avl = LEN_2D;
+        real_t* ptr_a = a + 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            unsigned int start_parity = (unsigned int)(ptr_a - a) & 0x1;   // 0x0 or 0x1
+            vuint32m8_t vid = __riscv_vid_v_u32m8(vl); // local index: vid = [0, 1, 2, 3, ...]
+            vuint32m8_t vid_lsb   = __riscv_vand_vx_u32m8(vid, 1, vl); // LSB of vid: odd index -> 1, even index -> 0
+            
+            // mask true when (start_parity XOR lsb(vid)) == 1 -> odd global index -> 1.0-a0
+            // e.g. start_parity == 1 && vid_lsb[j] == 0 -> odd global index -> 1.0-a0
+            vuint32m8_t v_xor_result = __riscv_vxor_vx_u32m8(vid_lsb, start_parity, vl);
+            vbool4_t mask_parity = __riscv_vmsne_vx_u32m8_b4(v_xor_result, 0, vl); // convert v_xor_result into a mask
+
+            vfloat32m8_t va = __riscv_vmerge_vvm_f32m8(
+                __riscv_vfmv_v_f_f32m8(a[0], vl),          // mask=false -> global even -> a0
+                __riscv_vfmv_v_f_f32m8(1.0f - a[0], vl),   // mask=true  -> global odd -> 1.0-a0
+                mask_parity, vl
+            );
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+            ptr_a += vl;
+            avl -= vl;
+        }
+        // Compute aa
+        for (int j = 1; j < LEN_2D; j++) {
+            size_t avl = LEN_2D;
+            real_t* ptr_aa = &aa[j][0];
+            real_t* ptr_bb = &bb[j][0];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t vaj = __riscv_vfmv_v_f_f32m8(a[j], vl); // broadcast a[j]
+                vfloat32m8_t vbb = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                vfloat32m8_t vdj = __riscv_vfmv_v_f_f32m8(d[j], vl); // broadcast d[j]
+                vfloat32m8_t vaa = __riscv_vfmacc_vv_f32m8(vaj, vbb, vdj, vl); // a[j] + bb[j][i]*d[j]
+                __riscv_vse32_v_f32m8(ptr_aa, vaa, vl);
+                ptr_aa += vl;
+                ptr_bb += vl;
+                avl -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s256");
 }
 
 // %2.5
