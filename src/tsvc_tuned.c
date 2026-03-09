@@ -1672,7 +1672,7 @@ real_t s258_tuned(struct args_t * func_args)
             // Gather per-element s values from compressed d[i]*d[i]
             vfloat32m8_t vs = __riscv_vrgather_vv_f32m8(vdd_compressed, vidx_gather, vl);
 
-            // Fix lanes before the first active element: use incoming scalar s
+            // Fix lanes before the first active element: use incoming scalar s from the previous vector group
             vbool4_t mzero = __riscv_vmseq_vx_u32m8_b4(vidx, 0, vl); // mzero[j] = (vidx[j] == 0)
             vbool4_t nmask = __riscv_vmnand_mm_b4(mask, mask, vl); // nmask = ~(mask & mask) = ~mask
             vbool4_t mfix  = __riscv_vmand_mm_b4(nmask, mzero, vl); // mfix[j] = nmask[j] & mzero[j]
