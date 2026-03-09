@@ -755,26 +755,36 @@ real_t s1161_tuned(struct args_t * func_args)
 //    tests for recognition of loop independent dependences
 //    between statements in mutually exclusive regions.
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1161");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; ++i) {
-            if (c[i] < (real_t)0.) {
-                goto L20;
-            }
-            a[i] = c[i] + d[i] * e[i];
-            goto L10;
-L20:
-            b[i] = a[i] + d[i] * d[i];
-L10:
-            ;
+        size_t n = LEN_1D - 1;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(cvec, 0, vl);
+            mask2 = __riscv_vmnot_m_b4(mask1, vl);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, dvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_b, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1161");
 }
 
 // %1.6
