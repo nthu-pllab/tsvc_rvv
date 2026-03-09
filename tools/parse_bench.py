@@ -12,7 +12,7 @@ def parse(lines):
     """Parse benchmark output lines into a list of result dicts."""
     results = []
     for line in lines:
-        m = re.match(r'^\s+(\S+)\s+(\d+)\s+(-?[\d.]+)\s*$', line)
+        m = re.match(r'^\s+(\S+)\s+(\d+)\s+(-?[\d.]+|nan|inf|-inf)\s*$', line)
         if m:
             results.append({
                 'loop':     m.group(1),
