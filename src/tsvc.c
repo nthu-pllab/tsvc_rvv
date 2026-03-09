@@ -1622,7 +1622,7 @@ real_t s258(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
         for (int i = 0; i < LEN_2D; ++i) {
             if (a[i] > 0.) {
@@ -4053,7 +4053,8 @@ int main(int argc, char ** argv){
         LOOP(s255, NULL, 0),
         LOOP(s256, NULL, 0),
         LOOP(s257, NULL, 0),
-        LOOP(s258, NULL, 0),
+        LOOP(s258, NULL, EXPANSION),
+        LOOP(s258_tuned, NULL, EXPANSION|TUNED),
         LOOP(s261, NULL, 0),
         LOOP(s271, NULL, CONTROL_FLOW),
         LOOP(s271_tuned, NULL, CONTROL_FLOW|TUNED),
