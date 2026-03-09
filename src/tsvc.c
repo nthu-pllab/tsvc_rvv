@@ -4155,7 +4155,13 @@ int main(int argc, char ** argv){
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
     printf("num_loops = %d: \n", num_loops);
+
+#ifdef SIMULATOR
+    printf("%-12s\tInstCount \tChecksum\n", "Loop");
+#else
     printf("%-12s\tTime(sec) \tChecksum\n", "Loop");
+#endif
+
     for (int i = 0; i < num_loops; i++) {
         if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
             printf("  %-12s\t", all_loops[i].name);
