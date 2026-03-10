@@ -870,18 +870,29 @@ real_t s172_tuned(struct args_t * func_args)
     int n1 = x->a;
     int n3 = x->b;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s172");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = n1-1; i < LEN_1D; i += n3) {
-            a[i] += b[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        int i = n1 - 1;
+
+        while (i < LEN_1D) {
+            size_t vl = __riscv_vsetvl_e32m8((LEN_1D - i + n3 - 1) / n3);
+
+            vfloat32m8_t va = __riscv_vlse32_v_f32m8(&a[i], n3 * sizeof(real_t), vl);
+            vfloat32m8_t vb = __riscv_vlse32_v_f32m8(&b[i], n3 * sizeof(real_t), vl);
+
+            va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+
+            __riscv_vsse32_v_f32m8(&a[i], n3 * sizeof(real_t), va, vl);
+
+            i += n3 * vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s172");
 }
 
 // %1.7
