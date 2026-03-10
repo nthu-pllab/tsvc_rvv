@@ -619,9 +619,16 @@ int initialise_arrays(const char* name)
         set_1d_array(a, LEN_1D, any,frac2);
         set_1d_array(flat_2d_array, LEN_1D, one, unit);
     } else if (!strcmp(name, "s422")) {
-        set_1d_array(flat_2d_array, LEN_1D,one,unit);
+        /* //Original code:
+        set_1d_array(flat_2d_array, LEN_1D,one,unit); // wcwang: this line is redundant
         set_1d_array(a, LEN_1D, any,frac2);
         set_1d_array(flat_2d_array, LEN_1D, zero, unit);
+        */
+        // wcwang: this guarantee consistent checksums for different loop sets to test
+        set_1d_array(a, LEN_1D, any,frac2);
+        set_1d_array(&flat_2d_array[0], 8, zero, unit);
+        set_1d_array(&flat_2d_array[LEN_1D], LEN_1D, zero, unit);
+        set_1d_array(&flat_2d_array[8], LEN_1D, one, unit); // wcwang: s422 start to read flat_2d_array from the 9th element
     } else if (!strcmp(name, "s1421")) {
         set_1d_array(b, LEN_1D, one, unit);
     } else if (!strcmp(name, "s423")) {
