@@ -4164,7 +4164,7 @@ int main(int argc, char ** argv){
 
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
-    printf("num_loops = %d: \n", num_loops);
+    printf("num_loops = %d (%d/%d tuned)\n", num_loops, num_loops - 151, 151);
 
 #ifdef SIMULATOR
     printf("%-12s\tInstCount \tChecksum\n", "Loop");
