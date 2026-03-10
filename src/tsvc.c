@@ -3040,7 +3040,7 @@ real_t s1421(struct args_t * func_args)
 
     xx = &b[LEN_1D/2];
 
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
             b[i] = xx[i] + a[i];
         }
@@ -4118,7 +4118,8 @@ int main(int argc, char ** argv){
         LOOP(s353, ip, 0),
         LOOP(s421, NULL, EQUIVALENCING),
         LOOP(s421_tuned, NULL, EQUIVALENCING|TUNED),
-        LOOP(s1421, NULL, 0),
+        LOOP(s1421, NULL, EQUIVALENCING),
+        LOOP(s1421_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s422, NULL, 0),
         LOOP(s423, NULL, 0),
         LOOP(s424, NULL, 0),
