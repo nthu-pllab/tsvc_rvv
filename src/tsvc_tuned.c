@@ -2535,25 +2535,44 @@ real_t s31111_tuned(struct args_t * func_args)
 
 // %3.1
 
-real_t s312_tuned(struct args_t * func_args)
+real_t s312_tuned(struct args_t *func_args)
 {
-
 //    reductions
 //    product reduction
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s312");
+    BENCH_START(func_args);
 
-    real_t prod;
-    for (int nl = 0; nl < 10*iterations; nl++) {
-        prod = (real_t)1.;
-        for (int i = 0; i < LEN_1D; i++) {
-            prod *= a[i];
+    real_t prod = 0.0f;
+
+    for (int nl = 0; nl < 10 * iterations; nl++) {
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+
+        vfloat32m8_t avec, vprod;
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+
+        vprod = __riscv_vfmv_v_f_f32m8(1.0f, vlmax);
+
+        for (; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vprod = __riscv_vfmul_vv_f32m8(vprod, avec, vl);
         }
+
+        float temp[vlmax];
+        __riscv_vse32_v_f32m8(temp, vprod, vlmax);
+
+        prod = 1.0f;
+        for (size_t i = 0; i < vlmax; i++) {
+            prod *= temp[i];
+        }
+
         dummy(a, b, c, d, e, aa, bb, cc, prod);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return prod;
 }
 
