@@ -755,26 +755,36 @@ real_t s1161_tuned(struct args_t * func_args)
 //    tests for recognition of loop independent dependences
 //    between statements in mutually exclusive regions.
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1161");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; ++i) {
-            if (c[i] < (real_t)0.) {
-                goto L20;
-            }
-            a[i] = c[i] + d[i] * e[i];
-            goto L10;
-L20:
-            b[i] = a[i] + d[i] * d[i];
-L10:
-            ;
+        size_t n = LEN_1D - 1;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(cvec, 0, vl);
+            mask2 = __riscv_vmnot_m_b4(mask1, vl);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, dvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_b, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1161");
 }
 
 // %1.6
@@ -787,20 +797,30 @@ real_t s162_tuned(struct args_t * func_args)
 
     int k = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s162");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
         if (k > 0) {
-            for (int i = 0; i < LEN_1D-1; i++) {
-                a[i] = a[i + k] + b[i] * c[i];
+            size_t n = LEN_1D - 1;
+            float *ptr_a = a;
+            float *ptr_b = b;
+            float *ptr_c = c;
+            vfloat32m8_t avec, bvec, cvec, temp;
+            for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                avec = __riscv_vle32_v_f32m8(ptr_a + k, vl);
+                bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+                cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+                temp = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+                __riscv_vse32_v_f32m8(ptr_a, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s162");
 }
 
 // %1.7
@@ -1667,24 +1687,83 @@ real_t s258_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s258");
+    BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
-        for (int i = 0; i < LEN_2D; ++i) {
-            if (a[i] > 0.) {
-                s = d[i] * d[i];
-            }
-            b[i] = s * c[i] + d[i];
-            e[i] = (s + (real_t)1.) * aa[0][i];
+        size_t avl = LEN_2D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        float *ptr_aa0 = aa[0];
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            // Load input arrays
+            vfloat32m8_t va   = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vd   = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t vc   = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vaa0 = __riscv_vle32_v_f32m8(ptr_aa0, vl);
+
+            // mask element width = SEW/LMUL = 32 / 8 = 4 -> requires 1/4 vector length: vbool4_t
+            // mask: a[i] > 0
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(va, 0.0f, vl);
+
+            // d[i] * d[i]
+            vfloat32m8_t vdd = __riscv_vfmul_vv_f32m8(vd, vd, vl);
+
+            // Compress active d[i]*d[i] values to the front of the vector
+            vfloat32m8_t vdd_compressed = __riscv_vcompress_vm_f32m8(vdd, mask, vl);
+
+            // viota: count of active mask bits strictly before each position
+            vuint32m8_t vidx = __riscv_viota_m_u32m8(mask, vl);
+
+            // Build per-element gather index into vdd_compressed:
+            //   active lane j   -> vidx[j]     (own compressed slot)
+            //   inactive lane j -> vidx[j] - 1 (last active's compressed slot)
+            vuint32m8_t vidx_lastactive  = __riscv_vsub_vx_u32m8(vidx, 1, vl); // vidx_lastactive[j] = vidx[j] - 1
+            vuint32m8_t vidx_gather = __riscv_vmerge_vvm_u32m8(vidx_lastactive, vidx, mask, vl); // vidx_gather[j] = mask[j] ? vidx[j] : vidx_lastactive[j]
+
+            // Gather per-element s values from compressed d[i]*d[i]
+            vfloat32m8_t vs = __riscv_vrgather_vv_f32m8(vdd_compressed, vidx_gather, vl);
+
+            // Fix lanes before the first active element: use incoming scalar s from the previous vector group
+            vbool4_t mzero = __riscv_vmseq_vx_u32m8_b4(vidx, 0, vl); // mzero[j] = (vidx[j] == 0)
+            vbool4_t nmask = __riscv_vmnand_mm_b4(mask, mask, vl); // nmask = ~(mask & mask) = ~mask
+            vbool4_t mfix  = __riscv_vmand_mm_b4(nmask, mzero, vl); // mfix[j] = nmask[j] & mzero[j]
+            vs = __riscv_vfmerge_vfm_f32m8(vs, s, mfix, vl); // vs[j] = mfix[j] ? s : vs[j]
+
+            // Update scalar s for the next vector group (last element's s value)
+            vfloat32m8_t vtmp = __riscv_vslidedown_vx_f32m8(vs, vl - 1, vl);
+            s = __riscv_vfmv_f_s_f32m8_f32(vtmp);
+
+            // b[i] = s * c[i] + d[i]
+            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vs, vc, vl);
+            vb = __riscv_vfadd_vv_f32m8(vb, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
+
+            // e[i] = (s + 1) * aa[0][i]
+            vfloat32m8_t vsp1 = __riscv_vfadd_vf_f32m8(vs, 1.0f, vl);
+            vfloat32m8_t ve   = __riscv_vfmul_vv_f32m8(vsp1, vaa0, vl);
+            __riscv_vse32_v_f32m8(ptr_e, ve, vl);
+
+            ptr_a   += vl;
+            ptr_b   += vl;
+            ptr_c   += vl;
+            ptr_d   += vl;
+            ptr_e   += vl;
+            ptr_aa0 += vl;
+            avl     -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s258");
 }
 
 // %2.7
@@ -1719,20 +1798,30 @@ real_t s271_tuned(struct args_t * func_args)
 //    control flow
 //    loop with singularity handling
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s271");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (b[i] > (real_t)0.) {
-                a[i] += b[i] * c[i];
-            }
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        vfloat32m8_t avec, bvec, cvec, temp;
+        vbool4_t mask;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            mask = __riscv_vmfgt_vf_f32m8_b4(bvec, 0, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s271");
 }
 
 // %2.7
@@ -1746,21 +1835,36 @@ real_t s272_tuned(struct args_t * func_args)
 
     int t = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s272");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (e[i] >= t) {
-                a[i] += c[i] * d[i];
-                b[i] += c[i] * c[i];
-            }
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            mask = __riscv_vmfge_vf_f32m8_b4(evec, t, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(bvec, cvec, cvec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_b, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s272");
 }
 
 // %2.7
@@ -1771,21 +1875,38 @@ real_t s273_tuned(struct args_t * func_args)
 //    control flow
 //    simple loop with dependent conditional
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s273");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += d[i] * e[i];
-            if (a[i] < (real_t)0.)
-                b[i] += d[i] * e[i];
-            c[i] += a[i] * d[i];
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            avec = __riscv_vfmacc_vv_f32m8(avec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8(ptr_a, avec, vl);
+            mask = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+            temp = __riscv_vfmacc_vv_f32m8(bvec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_b, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(cvec, avec, dvec, vl);
+            __riscv_vse32_v_f32m8(ptr_c, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s273");
 }
 
 // %2.7

@@ -1622,7 +1622,7 @@ real_t s258(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
         for (int i = 0; i < LEN_2D; ++i) {
             if (a[i] > 0.) {
@@ -4014,8 +4014,10 @@ int main(int argc, char ** argv){
         LOOP(s152, NULL, 0),
         LOOP(s161, NULL, CONTROL_FLOW),
         LOOP(s161_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s1161, NULL, 0),
-        LOOP(s162, &n1, 0),
+        LOOP(s1161, NULL, CONTROL_FLOW),
+        LOOP(s1161_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s162, &n1, CONTROL_FLOW),
+        LOOP(s162_tuned, &n1, CONTROL_FLOW|TUNED),
         LOOP(s171, &n1, 0),
         LOOP(s172, (&(struct{int a;int b;}){n1, n3}), 0),
         LOOP(s173, NULL, 0),
@@ -4052,11 +4054,15 @@ int main(int argc, char ** argv){
         LOOP(s256, NULL, EXPANSION),
         LOOP(s256_tuned, NULL, EXPANSION|TUNED),
         LOOP(s257, NULL, 0),
-        LOOP(s258, NULL, 0),
+        LOOP(s258, NULL, EXPANSION),
+        LOOP(s258_tuned, NULL, EXPANSION|TUNED),
         LOOP(s261, NULL, 0),
-        LOOP(s271, NULL, 0),
-        LOOP(s272, &s1, 0),
-        LOOP(s273, NULL, 0),
+        LOOP(s271, NULL, CONTROL_FLOW),
+        LOOP(s271_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s272, &s1, CONTROL_FLOW),
+        LOOP(s272_tuned, &s1, CONTROL_FLOW|TUNED),
+        LOOP(s273, NULL, CONTROL_FLOW),
+        LOOP(s273_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s274, NULL, 0),
         LOOP(s275, NULL, 0),
         LOOP(s2275, NULL, 0),
@@ -4151,7 +4157,13 @@ int main(int argc, char ** argv){
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
     printf("num_loops = %d: \n", num_loops);
+
+#ifdef SIMULATOR
+    printf("%-12s\tInstCount \tChecksum\n", "Loop");
+#else
     printf("%-12s\tTime(sec) \tChecksum\n", "Loop");
+#endif
+
     for (int i = 0; i < num_loops; i++) {
         if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
             printf("  %-12s\t", all_loops[i].name);
