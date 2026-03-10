@@ -938,18 +938,28 @@ real_t s174_tuned(struct args_t * func_args)
 
     int M = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s174");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*iterations; nl++) {
-        for (int i = 0; i < M; i++) {
-            a[i+M] = a[i] + b[i];
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        int i = 0;
+        while (i < M) {
+            size_t vl = __riscv_vsetvl_e32m8(M - i);
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
+
+            va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+
+            __riscv_vse32_v_f32m8(&a[i + M], va, vl);
+
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s174");
 }
 
 // %1.7
