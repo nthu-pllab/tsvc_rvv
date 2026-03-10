@@ -902,19 +902,29 @@ real_t s173_tuned(struct args_t * func_args)
 //    symbolics
 //    expression in loop bounds and subscripts
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s173");
+    BENCH_START(func_args);
 
     int k = LEN_1D/2;
-    for (int nl = 0; nl < 10*iterations; nl++) {
-        for (int i = 0; i < LEN_1D/2; i++) {
-            a[i+k] = a[i] + b[i];
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        int i = 0;
+        while(i < LEN_1D/2) {
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D/2 - i);
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
+
+            va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+
+            __riscv_vse32_v_f32m8(&a[i + k] , va, vl);
+
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s173");
 }
 
 // %1.7
