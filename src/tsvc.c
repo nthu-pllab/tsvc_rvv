@@ -1573,7 +1573,7 @@ real_t s256(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 a[j] = (real_t)1.0 - a[j - 1];
@@ -4051,7 +4051,8 @@ int main(int argc, char ** argv){
         LOOP(s253, NULL, 0),
         LOOP(s254, NULL, 0),
         LOOP(s255, NULL, 0),
-        LOOP(s256, NULL, 0),
+        LOOP(s256, NULL, EXPANSION),
+        LOOP(s256_tuned, NULL, EXPANSION|TUNED),
         LOOP(s257, NULL, 0),
         LOOP(s258, NULL, EXPANSION),
         LOOP(s258_tuned, NULL, EXPANSION|TUNED),
