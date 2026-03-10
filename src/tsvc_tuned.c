@@ -2583,19 +2583,37 @@ real_t s313_tuned(struct args_t * func_args)
 //    reductions
 //    dot product
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s313");
+    BENCH_START(func_args);
 
     real_t dot;
     for (int nl = 0; nl < iterations*5; nl++) {
-        dot = (real_t)0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            dot += a[i] * b[i];
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        size_t vl;
+
+        vfloat32m8_t avec, bvec, vsum;
+        vfloat32m1_t vzero, vred;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vsum = __riscv_vfmv_v_f_f32m8(0.0f, vlmax);
+
+        for (; n > 0; n -= vl, ptr_a += vl, ptr_b += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vsum = __riscv_vfmacc_vv_f32m8(vsum, avec, bvec, vl);//vsum[0:vl-1] += avec[0:vl-1] * bvec[0:vl-1]   
         }
+
+        vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);
+        dot = __riscv_vfmv_f_s_f32m1_f32(vred);
+
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return dot;
 }
 
