@@ -3040,7 +3040,7 @@ real_t s1421(struct args_t * func_args)
 
     xx = &b[LEN_1D/2];
 
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
             b[i] = xx[i] + a[i];
         }
@@ -4022,7 +4022,8 @@ int main(int argc, char ** argv){
         LOOP(s171_tuned, &n1, SYMBOLICS|TUNED),
         LOOP(s172, (&(struct{int a;int b;}){n1, n3}), SYMBOLICS),
         LOOP(s172_tuned, (&(struct{int a;int b;}){n1, n3}), SYMBOLICS|TUNED),
-        LOOP(s173, NULL, 0),
+        LOOP(s173, NULL, SYMBOLICS),
+        LOOP(s173_tuned, NULL, SYMBOLICS|TUNED),
         LOOP(s174, (&(struct{int a;}){LEN_1D/2}), 0),
         LOOP(s175, &n1, 0),
         LOOP(s176, NULL, 0),
@@ -4091,7 +4092,8 @@ int main(int argc, char ** argv){
         LOOP(s31111, NULL, 0),
         LOOP(s312, NULL, REDUCTIONS),
         LOOP(s312_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s313, NULL, 0),
+        LOOP(s313, NULL, REDUCTIONS),
+        LOOP(s313_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s314, NULL, 0),
         LOOP(s315, NULL, 0),
         LOOP(s316, NULL, 0),
@@ -4119,7 +4121,8 @@ int main(int argc, char ** argv){
         LOOP(s353, ip, 0),
         LOOP(s421, NULL, EQUIVALENCING),
         LOOP(s421_tuned, NULL, EQUIVALENCING|TUNED),
-        LOOP(s1421, NULL, 0),
+        LOOP(s1421, NULL, EQUIVALENCING),
+        LOOP(s1421_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s422, NULL, 0),
         LOOP(s423, NULL, 0),
         LOOP(s424, NULL, 0),
@@ -4161,7 +4164,7 @@ int main(int argc, char ** argv){
 
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
-    printf("num_loops = %d: \n", num_loops);
+    printf("num_loops = %d (%d/%d tuned)\n", num_loops, num_loops - 151, 151);
 
 #ifdef SIMULATOR
     printf("%-12s\tInstCount \tChecksum\n", "Loop");
