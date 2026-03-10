@@ -7,6 +7,7 @@
 #ifdef __riscv_vector
 real_t s000_tuned(struct args_t *func_args);
 real_t s111_tuned(struct args_t *func_args);
+real_t s1113_tuned(struct args_t * func_args);
 real_t s121_tuned(struct args_t *func_args);
 real_t s161_tuned(struct args_t *func_args);
 real_t s1161_tuned(struct args_t *func_args);
@@ -26,7 +27,6 @@ real_t s311_tuned(struct args_t *func_args);
 real_t s312_tuned(struct args_t *func_args);
 real_t s313_tuned(struct args_t *func_args);
 real_t s331_tuned(struct args_t *func_args);
-real_t s1113_tuned(struct args_t * func_args);
 real_t s341_tuned(struct args_t *func_args);
 real_t s491_tuned(struct args_t *func_args);
 real_t s421_tuned(struct args_t * func_args);
