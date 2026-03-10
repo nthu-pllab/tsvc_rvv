@@ -3391,18 +3391,31 @@ real_t s423_tuned(struct args_t * func_args)
     int vl = 64;
     xx = flat_2d_array + vl;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s423");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D - 1; i++) {
-            flat_2d_array[i+1] = xx[i] + a[i];
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        real_t* ptr_xx = xx;
+        real_t* ptr_a = a;
+        real_t* ptr_flat_2d_array = flat_2d_array + 1;
+        while (avl > 0) {
+            size_t vlm = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vxx = __riscv_vle32_v_f32m8(ptr_xx, vlm);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vlm);
+            vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vxx, va, vlm);
+            __riscv_vse32_v_f32m8(ptr_flat_2d_array, vres, vlm);
+            ptr_xx += vlm;
+            ptr_a += vlm;
+            ptr_flat_2d_array += vlm;
+            avl -= vlm;
         }
+        
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s423");
 }
 
 // %4.2
