@@ -632,9 +632,15 @@ int initialise_arrays(const char* name)
     } else if (!strcmp(name, "s1421")) {
         set_1d_array(b, LEN_1D, one, unit);
     } else if (!strcmp(name, "s423")) {
+        /* // original code
         set_1d_array(flat_2d_array, LEN_1D,zero,unit);
         set_1d_array(a, LEN_1D, any,frac2);
         set_1d_array(flat_2d_array, LEN_1D, one, unit);
+        */
+        // wcwang
+        set_1d_array(a, LEN_1D, any,frac2);
+        set_1d_array(flat_2d_array, 65536, zero, unit);
+        set_1d_array(flat_2d_array + 64, LEN_1D - 1, one, unit);
     } else if (!strcmp(name, "s424")) {
         set_1d_array(flat_2d_array, LEN_1D,one,unit);
         set_1d_array(a, LEN_1D, any,frac2);
