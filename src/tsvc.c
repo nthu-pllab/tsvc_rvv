@@ -1573,7 +1573,7 @@ real_t s256(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 a[j] = (real_t)1.0 - a[j - 1];
@@ -1622,7 +1622,7 @@ real_t s258(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
         for (int i = 0; i < LEN_2D; ++i) {
             if (a[i] > 0.) {
@@ -3017,7 +3017,7 @@ real_t s421(struct args_t * func_args)
 
     xx = flat_2d_array;
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         yy = xx;
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i] = yy[i+1] + a[i];
@@ -3040,7 +3040,7 @@ real_t s1421(struct args_t * func_args)
 
     xx = &b[LEN_1D/2];
 
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
             b[i] = xx[i] + a[i];
         }
@@ -3065,7 +3065,7 @@ real_t s422(struct args_t * func_args)
 
     xx = flat_2d_array + 4;
 
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             xx[i] = flat_2d_array[i + 8] + a[i];
         }
@@ -3091,7 +3091,7 @@ real_t s423(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             flat_2d_array[i+1] = xx[i] + a[i];
         }
@@ -4014,12 +4014,18 @@ int main(int argc, char ** argv){
         LOOP(s152, NULL, 0),
         LOOP(s161, NULL, CONTROL_FLOW),
         LOOP(s161_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s1161, NULL, 0),
-        LOOP(s162, &n1, 0),
-        LOOP(s171, &n1, 0),
-        LOOP(s172, (&(struct{int a;int b;}){n1, n3}), 0),
-        LOOP(s173, NULL, 0),
-        LOOP(s174, (&(struct{int a;}){LEN_1D/2}), 0),
+        LOOP(s1161, NULL, CONTROL_FLOW),
+        LOOP(s1161_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s162, &n1, CONTROL_FLOW),
+        LOOP(s162_tuned, &n1, CONTROL_FLOW|TUNED),
+        LOOP(s171, &n1, SYMBOLICS),
+        LOOP(s171_tuned, &n1, SYMBOLICS|TUNED),
+        LOOP(s172, (&(struct{int a;int b;}){n1, n3}), SYMBOLICS),
+        LOOP(s172_tuned, (&(struct{int a;int b;}){n1, n3}), SYMBOLICS|TUNED),
+        LOOP(s173, NULL, SYMBOLICS),
+        LOOP(s173_tuned, NULL, SYMBOLICS|TUNED),
+        LOOP(s174, (&(struct{int a;}){LEN_1D/2}), SYMBOLICS),
+        LOOP(s174_tuned, (&(struct{int a;}){LEN_1D/2}), SYMBOLICS|TUNED),
         LOOP(s175, &n1, 0),
         LOOP(s176, NULL, 0),
         LOOP(s211, NULL, 0),
@@ -4049,13 +4055,18 @@ int main(int argc, char ** argv){
         LOOP(s253, NULL, 0),
         LOOP(s254, NULL, 0),
         LOOP(s255, NULL, 0),
-        LOOP(s256, NULL, 0),
+        LOOP(s256, NULL, EXPANSION),
+        LOOP(s256_tuned, NULL, EXPANSION|TUNED),
         LOOP(s257, NULL, 0),
-        LOOP(s258, NULL, 0),
+        LOOP(s258, NULL, EXPANSION),
+        LOOP(s258_tuned, NULL, EXPANSION|TUNED),
         LOOP(s261, NULL, 0),
-        LOOP(s271, NULL, 0),
-        LOOP(s272, &s1, 0),
-        LOOP(s273, NULL, 0),
+        LOOP(s271, NULL, CONTROL_FLOW),
+        LOOP(s271_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s272, &s1, CONTROL_FLOW),
+        LOOP(s272_tuned, &s1, CONTROL_FLOW|TUNED),
+        LOOP(s273, NULL, CONTROL_FLOW),
+        LOOP(s273_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s274, NULL, 0),
         LOOP(s275, NULL, 0),
         LOOP(s2275, NULL, 0),
@@ -4077,10 +4088,13 @@ int main(int argc, char ** argv){
         LOOP(s2101, NULL, 0),
         LOOP(s2102, NULL, 0),
         LOOP(s2111, NULL, 0),
-        LOOP(s311, NULL, 0),
+        LOOP(s311, NULL, REDUCTIONS),
+        LOOP(s311_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s31111, NULL, 0),
-        LOOP(s312, NULL, 0),
-        LOOP(s313, NULL, 0),
+        LOOP(s312, NULL, REDUCTIONS),
+        LOOP(s312_tuned, NULL, REDUCTIONS|TUNED),
+        LOOP(s313, NULL, REDUCTIONS),
+        LOOP(s313_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s314, NULL, 0),
         LOOP(s315, NULL, 0),
         LOOP(s316, NULL, 0),
@@ -4106,10 +4120,14 @@ int main(int argc, char ** argv){
         LOOP(s1351, NULL, 0),
         LOOP(s352, NULL, 0),
         LOOP(s353, ip, 0),
-        LOOP(s421, NULL, 0),
-        LOOP(s1421, NULL, 0),
-        LOOP(s422, NULL, 0),
-        LOOP(s423, NULL, 0),
+        LOOP(s421, NULL, EQUIVALENCING),
+        LOOP(s421_tuned, NULL, EQUIVALENCING|TUNED),
+        LOOP(s1421, NULL, EQUIVALENCING),
+        LOOP(s1421_tuned, NULL, EQUIVALENCING|TUNED),
+        LOOP(s422, NULL, EQUIVALENCING),
+        LOOP(s422_tuned, NULL, EQUIVALENCING|TUNED),
+        LOOP(s423, NULL, EQUIVALENCING),
+        LOOP(s423_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s424, NULL, EQUIVALENCING),
         LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s431, NULL, 0),
@@ -4150,8 +4168,14 @@ int main(int argc, char ** argv){
 
     int num_loops = (int)(sizeof(all_loops) / sizeof(all_loops[0]));
 
-    printf("num_loops = %d: \n", num_loops);
+    printf("num_loops = %d (%d/%d tuned)\n", num_loops, num_loops - 151, 151);
+
+#ifdef SIMULATOR
+    printf("%-12s\tInstCount \tChecksum\n", "Loop");
+#else
     printf("%-12s\tTime(sec) \tChecksum\n", "Loop");
+#endif
+
     for (int i = 0; i < num_loops; i++) {
         if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
             printf("  %-12s\t", all_loops[i].name);
