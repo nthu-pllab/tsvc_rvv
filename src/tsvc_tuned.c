@@ -3145,12 +3145,6 @@ real_t s424_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
-        /*
-        for (int i = 0; i < LEN_1D - 1; i++) {
-            xx[i+1] = flat_2d_array[i] + a[i]; // safe distance = (xx + 1) - flat_2d_array = (flat_2d_array + 63 + 1) - flat_2d_array = 64
-            // flat_2d_array[i+1+63] = flat_2d_array[i] + a[i];
-        }
-        */
         size_t avl = LEN_1D -1;
         real_t *ptr_xx = xx + 1;
         real_t *ptr_f2da = flat_2d_array;
