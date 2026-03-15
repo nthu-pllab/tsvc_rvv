@@ -1276,14 +1276,52 @@ real_t s242_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
-        /*
-        for (int i = 1; i < LEN_1D; ++i) {
-            // int temp = s1 + s2 + b[i] + c[i] + d[i]; // this has the correct checksum
-            real_t temp = s1 + s2 + b[i] + c[i] + d[i];
-            a[i] = a[i - 1] + temp;
+        ///*  Version 1: Direct vectorization (checksum mismatch due to different order of operations)
+        size_t avl = LEN_1D -1;
+        real_t *a_ptr = a + 1;
+        real_t *b_ptr = b + 1;
+        real_t *c_ptr = c + 1;
+        real_t *d_ptr = d + 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
+            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
+            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
+
+            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
+            vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
+            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
+            
+            
+            // a[i]   = a[i-1] + temp[i]
+            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
+            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
+            // ...
+            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
+            // Parallel prefix sum
+            vfloat32m8_t vzero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+            for(int shift=1; shift < vl; shift*=2){
+                vfloat32m8_t vtemp_shifted = __riscv_vslideup_vx_f32m8(vzero, vtemp, shift, vl);
+                vtemp = __riscv_vfadd_vv_f32m8(vtemp, vtemp_shifted, vl);
+            }
+            va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
+
+            __riscv_vse32_v_f32m8(a_ptr, va, vl);
+
+            a_ptr += vl;
+            b_ptr += vl;
+            c_ptr += vl;
+            d_ptr += vl;
+            avl -= vl;
         }
-        */
-        ///* Converting s1 + s2 + b[i] + c[i] + d[i] into integer operations
+        //*/
+
+        /* Version 2: Converting s1 + s2 + b[i] + c[i] + d[i] into integer operations (checksum match)
         size_t avl = LEN_1D -1;
         real_t *a_ptr = a + 1;
         real_t *b_ptr = b + 1;
@@ -1318,50 +1356,6 @@ real_t s242_tuned(struct args_t * func_args)
                 vtemp_int = __riscv_vadd_vv_i32m8(vtemp_int, vtemp_int_shifted, vl);
             }
             vtemp = __riscv_vfcvt_f_x_v_f32m8(vtemp_int, vl); // convert back to float
-            va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
-
-            __riscv_vse32_v_f32m8(a_ptr, va, vl);
-
-            a_ptr += vl;
-            b_ptr += vl;
-            c_ptr += vl;
-            d_ptr += vl;
-            avl -= vl;
-        }
-        //*/
-        /* Pure vectorization
-        size_t avl = LEN_1D -1;
-        real_t *a_ptr = a + 1;
-        real_t *b_ptr = b + 1;
-        real_t *c_ptr = c + 1;
-        real_t *d_ptr = d + 1;
-        while (avl > 0) {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
-            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
-            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
-
-            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
-            vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
-            
-            
-            // a[i]   = a[i-1] + temp[i]
-            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
-            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
-            // ...
-            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
-            // Parallel prefix sum
-            vfloat32m8_t vzero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
-            for(int shift=1; shift < vl; shift*=2){
-                vfloat32m8_t vtemp_shifted = __riscv_vslideup_vx_f32m8(vzero, vtemp, shift, vl);
-                vtemp = __riscv_vfadd_vv_f32m8(vtemp, vtemp_shifted, vl);
-            }
             va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
 
             __riscv_vse32_v_f32m8(a_ptr, va, vl);

@@ -1266,14 +1266,15 @@ real_t s242(struct args_t * func_args)
 
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
-            // wcwang: 
-            // By this way, checksum of the vectorized version 
-            // can be aligned with the original version 
-            // without converting part of float operations
-            // into integer operations.
-            // a[i] = s1 + s2 + b[i] + c[i] + d[i] + a[i - 1];
-
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
+
+            // a[i] = s1 + s2 + b[i] + c[i] + d[i] + a[i - 1];
+            // or
+            // a[i] = a[i - 1] + (s1 + s2 + b[i] + c[i] + d[i]);
+            // wcwang: 
+            // By this way, checksum of the vectorized version (version 1) can be aligned 
+            // with the scalar version without converting part of float operations
+            // into integer operations.
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
