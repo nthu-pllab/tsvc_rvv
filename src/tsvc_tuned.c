@@ -2768,34 +2768,122 @@ real_t s314_tuned(struct args_t * func_args)
 
 // %3.1
 
+/*real_t s315_tuned(struct args_t * func_args)
+{
+    initialise_arrays("s315");
+    BENCH_START(func_args);
+
+    for (int i = 0; i < LEN_1D; i++)
+        a[i] = (i * 7) % LEN_1D;
+
+    real_t x;
+    int64_t index;
+
+    for (int nl = 0; nl < iterations; nl++) {
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+
+        vfloat32m8_t avec, vmax;
+        vfloat32m1_t vinit, vred;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vmax = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
+
+        for (; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
+        }
+
+        vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
+        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
+        x = __riscv_vfmv_f_s_f32m1_f32(vred);
+
+        index = 0;
+        for (int i = 0; i < LEN_1D; i++) {
+            if (a[i] == x) {
+                index = i;
+                break;
+            }
+        }
+
+        real_t chksum = x + (real_t)index;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+
+    BENCH_STOP(func_args);
+    return index + x + 1;
+}*/
 real_t s315_tuned(struct args_t * func_args)
 {
-
-//    reductions
-//    if to max with index reductio 1 dimension
-
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s315");
+    BENCH_START(func_args);
 
     for (int i = 0; i < LEN_1D; i++)
         a[i] = (i * 7) % LEN_1D;
 
     real_t x, chksum;
-    int index;
+    int64_t index;
+
     for (int nl = 0; nl < iterations; nl++) {
-        x = a[0];
-        index = 0;
-        for (int i = 0; i < LEN_1D; ++i) {
-            if (a[i] > x) {
-                x = a[i];
-                index = i;
+
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+
+        vfloat32m8_t avec, vmax;
+        vfloat32m1_t vinit, vred;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vmax = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
+
+        // find max value
+        for (; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
+        }
+
+        vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
+        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
+        x = __riscv_vfmv_f_s_f32m1_f32(vred);
+
+        // chunk search
+        size_t base = 0;
+        size_t chunk_vl = 0;
+
+        n = LEN_1D;
+        ptr_a = a;
+
+        for (; n > 0; n -= vl, ptr_a += vl, base += vl) {
+
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+
+            vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(avec, x, vl);
+
+            if (__riscv_vcpop_m_b4(mask, vl) > 0) {
+                chunk_vl = vl;
+                break;
             }
         }
+
+        // refine inside chunk
+        index = 0;
+
+        for (size_t j = 0; j < chunk_vl; j++) {
+            if (a[base + j] == x) {
+                index = base + j;
+                break;
+            }
+        }
+
         chksum = x + (real_t) index;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return index + x + 1;
 }
 
