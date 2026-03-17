@@ -2806,8 +2806,8 @@ real_t s316_tuned(struct args_t * func_args)
         vfloat32m8_t avec, vmin;
         vfloat32m1_t vinit, vred;
 
-        size_t vlmin = __riscv_vsetvlmax_e32m8();
-        vmin = __riscv_vfmv_v_f_f32m8(a[0], vlmin);
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vmin = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
 
         for(; n > 0; n -= vl, ptr_a += vl){
             vl = __riscv_vsetvl_e32m8(n);
@@ -2816,7 +2816,7 @@ real_t s316_tuned(struct args_t * func_args)
         }
 
         vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
-        vred = __riscv_vfredmin_vs_f32m8_f32m1(vmin, vinit, vlmin);
+        vred = __riscv_vfredmin_vs_f32m8_f32m1(vmin, vinit, vlmax);
         x = __riscv_vfmv_f_s_f32m1_f32(vred);
 
         dummy(a, b, c, d, e, aa, bb, cc, x);
