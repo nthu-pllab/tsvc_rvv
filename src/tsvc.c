@@ -3126,7 +3126,7 @@ real_t s424(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i+1] = flat_2d_array[i] + a[i];
         }
@@ -4076,7 +4076,8 @@ int main(int argc, char ** argv){
         LOOP(s272_tuned, &s1, CONTROL_FLOW|TUNED),
         LOOP(s273, NULL, CONTROL_FLOW),
         LOOP(s273_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s274, NULL, 0),
+        LOOP(s274, NULL, CONTROL_FLOW),
+        LOOP(s274_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s275, NULL, 0),
         LOOP(s2275, NULL, 0),
         LOOP(s276, NULL, 0),
@@ -4104,9 +4105,12 @@ int main(int argc, char ** argv){
         LOOP(s312_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s313, NULL, REDUCTIONS),
         LOOP(s313_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s314, NULL, 0),
-        LOOP(s315, NULL, 0),
-        LOOP(s316, NULL, 0),
+        LOOP(s314, NULL, REDUCTIONS),
+        LOOP(s314_tuned, NULL, REDUCTIONS|TUNED),
+        LOOP(s315, NULL, REDUCTIONS),
+        LOOP(s315_tuned, NULL, REDUCTIONS|TUNED),
+        LOOP(s316, NULL, REDUCTIONS),
+        LOOP(s316_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s317, NULL, REDUCTIONS),
         LOOP(s317_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s318, &n1, 0),
@@ -4138,7 +4142,8 @@ int main(int argc, char ** argv){
         LOOP(s422_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s423, NULL, EQUIVALENCING),
         LOOP(s423_tuned, NULL, EQUIVALENCING|TUNED),
-        LOOP(s424, NULL, 0),
+        LOOP(s424, NULL, EQUIVALENCING),
+        LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s431, NULL, 0),
         LOOP(s441, NULL, 0),
         LOOP(s442, NULL, 0),
