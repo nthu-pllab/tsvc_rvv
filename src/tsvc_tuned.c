@@ -2952,19 +2952,42 @@ real_t s317_tuned(struct args_t * func_args)
 //    1. scalar expansion of factor, and product reduction
 //    2. closed form solution: q = factor**n
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s317");
+    BENCH_START(func_args);
 
     real_t q;
     for (int nl = 0; nl < 5*iterations; nl++) {
-        q = (real_t)1.;
-        for (int i = 0; i < LEN_1D/2; i++) {
-            q *= (real_t).99;
+        size_t n = LEN_1D/2;
+        size_t vl;
+
+        vfloat32m8_t vprod, vfactor;
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+
+        q = 1.0f;
+
+        vprod = __riscv_vfmv_v_f_f32m8(1.0f, vlmax);
+        vfactor = __riscv_vfmv_v_f_f32m8(0.99f, vlmax);
+
+        while(n >= vlmax){
+            vprod = __riscv_vfmul_vv_f32m8(vprod, vfactor, vlmax);
+            n -= vlmax;
         }
+
+        float temp[vlmax];
+        __riscv_vse32_v_f32m8(temp, vprod, vlmax);
+
+        for(size_t i = 0; i < vlmax; i++) {
+            q *= temp[i];
+        }
+
+        for(size_t i = 0; i < n; i++) {
+            q *= 0.99f;
+        }
+
         dummy(a, b, c, d, e, aa, bb, cc, q);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return q;
 }
 
