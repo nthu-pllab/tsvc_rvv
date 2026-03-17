@@ -2911,21 +2911,35 @@ real_t s316_tuned(struct args_t * func_args)
 //    reductions
 //    if to min reduction
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s316");
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
-        x = a[0];
-        for (int i = 1; i < LEN_1D; ++i) {
-            if (a[i] < x) {
-                x = a[i];
-            }
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+
+        vfloat32m8_t avec, vmin;
+        vfloat32m1_t vinit, vred;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vmin = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
+
+        for(; n > 0; n -= vl, ptr_a += vl){
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vmin = __riscv_vfmin_vv_f32m8(vmin, avec, vl);
         }
+
+        vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
+        vred = __riscv_vfredmin_vs_f32m8_f32m1(vmin, vinit, vlmax);
+        x = __riscv_vfmv_f_s_f32m1_f32(vred);
+
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return x;
 }
 // %3.1
