@@ -3626,27 +3626,46 @@ real_t s423_tuned(struct args_t * func_args)
 
 real_t s424_tuned(struct args_t * func_args)
 {
-
 //    storage classes and equivalencing
 //    common and equivalenced variables - overlap
 //    vectorizeable in strips of 64 or less
+
+//    For VLEN=1024, Clang achieves less instruction count than intrinsic version.
+//    Reason: Clang knows VLEN=1024 and uses LMUL=2 to get vl=64 without extra instructions.
 
     // do this again here
     int vl = 63;
     xx = flat_2d_array + vl;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s424");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D - 1; i++) {
-            xx[i+1] = flat_2d_array[i] + a[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
+        size_t avl = LEN_1D -1;
+        real_t *ptr_xx = xx + 1;
+        real_t *ptr_f2da = flat_2d_array;
+        real_t *ptr_a = a;
+        while (avl > 0) {
+            // assume VLEN = 128 bits, so max vl = 32 for float32
+            size_t mvl = __riscv_vsetvl_e32m8(avl);
+            mvl = mvl > 64 ? 64 : mvl; // limit vl to 64 (2048 bits)
+            //size_t mask = -(mvl <= 64);
+            //mvl = (mvl & mask) | (64 & ~mask);  // branchless limit to 64 (still compiled to a branch)
+            vfloat32m8_t vf2da = __riscv_vle32_v_f32m8(ptr_f2da, mvl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, mvl);
+            vfloat32m8_t vresult = __riscv_vfadd_vv_f32m8(vf2da, va, mvl);
+            __riscv_vse32_v_f32m8(ptr_xx, vresult, mvl);
+            ptr_xx += mvl;
+            ptr_f2da += mvl;
+            ptr_a += mvl;
+            avl -= mvl;
         }
+        
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s424");
 }
 
 // %4.3
