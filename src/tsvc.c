@@ -2488,7 +2488,7 @@ real_t s318(struct args_t * func_args)
 
     int k, index;
     real_t max, chksum;
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         k = 0;
         index = 0;
         max = ABS(a[0]);
@@ -4108,7 +4108,8 @@ int main(int argc, char ** argv){
         LOOP(s315, NULL, 0),
         LOOP(s316, NULL, 0),
         LOOP(s317, NULL, 0),
-        LOOP(s318, &n1, 0),
+        LOOP(s318, &n1, REDUCTIONS),
+        LOOP(s318_tuned, &n1, REDUCTIONS|TUNED),
         LOOP(s319, NULL, 0),
         LOOP(s3110, NULL, 0),
         LOOP(s13110, NULL, 0),
