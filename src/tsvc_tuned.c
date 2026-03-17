@@ -3002,12 +3002,54 @@ real_t s318_tuned(struct args_t * func_args)
 
     int inc = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s318");
+    BENCH_START(func_args);
 
+    int k, index;
+    real_t max, chksum;
 
-    gettimeofday(&func_args->t2, NULL);
-    return 0;
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++){
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+        size_t base = 0;
+        size_t byte_stride = inc * sizeof(real_t);
+        max = fabsf(a[0]);
+
+        for(; n > 0; n -= vl, ptr_a += vl*inc, base += vl){
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vlse32_v_f32m8(ptr_a, byte_stride, vl);
+            vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);//vabs_avec[0:vl-1] = fabsf(avec[0:vl-1])
+            vfloat32m1_t vinit = __riscv_vfmv_v_f_f32m1(max, 1);
+            vfloat32m1_t vred = __riscv_vfredmax_vs_f32m8_f32m1(vabs_avec, vinit, vl);//vred = max of vabs_avec[0:vl-1] and max
+            float temp = __riscv_vfmv_f_s_f32m1_f32(vred);//temp = vred[0]
+
+            if (temp > max) {
+                max = temp;
+            }
+        }
+        n = LEN_1D;
+        ptr_a = a;
+        base = 0;
+        index = 0;
+
+        for (; n > 0; n -= vl, ptr_a += vl*inc, base += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vlse32_v_f32m8(ptr_a, byte_stride, vl);
+            vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);
+            vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(vabs_avec, max, vl);//mask[i] = (vabs_avec[i] == max) ? 1 : 0
+            long long first = __riscv_vfirst_m_b4(mask, vl);//first = index of first set bit in mask 
+            
+            if (first >= 0) {
+                index = base + (size_t)first;
+                break;
+            }
+        }
+        chksum = max + (real_t) index;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+    BENCH_STOP(func_args);
+    return max + index + 1;
 }
 
 // %3.1
