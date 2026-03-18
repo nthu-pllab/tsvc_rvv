@@ -219,6 +219,9 @@ int initialise_arrays(const char* name)
     } else if (!strcmp(name, "s112")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac2);
+    } else if (!strcmp(name, "s1112")) { // wcwang
+        set_1d_array(a, LEN_1D, one,unit);
+        set_1d_array(b, LEN_1D, any,frac2);
     } else if (!strcmp(name, "s113")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac2);
