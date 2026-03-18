@@ -122,18 +122,30 @@ real_t s112_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    loop reversal
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s112");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 3*iterations; nl++) {
-        for (int i = LEN_1D - 2; i >= 0; i--) {
-            a[i+1] = a[i] + b[i];
+    for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            size_t base = avl - vl;
+
+            //real_t *ptr_a_old = &a[base];
+            //real_t *ptr_b = &b[base];
+            //real_t *ptr_a_new = &a[base + 1];
+            vfloat32m8_t va_old = __riscv_vle32_v_f32m8(&a[base], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t va_new = __riscv_vfadd_vv_f32m8(va_old, vb, vl);
+            __riscv_vse32_v_f32m8(&a[base + 1], va_new, vl);
+
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s112");
 }
 
 real_t s1112_tuned(struct args_t * func_args)
