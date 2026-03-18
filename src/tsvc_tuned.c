@@ -142,18 +142,23 @@ real_t s1112_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    loop reversal
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1112");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*3; nl++) {
-        for (int i = LEN_1D - 1; i >= 0; i--) {
-            a[i] = b[i] + (real_t) 1.;
+    for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
+        size_t avl = LEN_1D;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[LEN_1D - avl], vl);
+            vfloat32m8_t va = __riscv_vfadd_vf_f32m8(vb, 1.0f, vl);
+            __riscv_vse32_v_f32m8(&a[LEN_1D - avl], va, vl);
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1112");
 }
 
 // %1.1
