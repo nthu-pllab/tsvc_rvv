@@ -259,20 +259,36 @@ real_t s114_tuned(struct args_t * func_args)
 //    transpose vectorization
 //    Jump in data access - not vectorizable
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s114");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
+        // Strided version
+        const ptrdiff_t col_stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
         for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < i; j++) {
-                aa[i][j] = aa[j][i] + bb[i][j];
+            size_t avl = (size_t)i;
+            real_t *ptr_aa_row = &aa[i][0];
+            real_t *ptr_aa_col = &aa[0][i];
+            real_t *ptr_bb_row = &bb[i][0];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va_col = __riscv_vlse32_v_f32m8(ptr_aa_col, col_stride, vl);
+                vfloat32m8_t vb_row = __riscv_vle32_v_f32m8(ptr_bb_row, vl);
+                vfloat32m8_t vout = __riscv_vfadd_vv_f32m8(va_col, vb_row, vl);
+                __riscv_vse32_v_f32m8(ptr_aa_row, vout, vl);
+
+                ptr_aa_col += vl * LEN_2D;
+                ptr_bb_row += vl;
+                ptr_aa_row += vl;
+                avl -= vl;
             }
         }
+        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s114");
 }
 
 // %1.1
