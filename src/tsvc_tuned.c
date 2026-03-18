@@ -3060,24 +3060,85 @@ real_t s319_tuned(struct args_t * func_args)
 //    reductions
 //    coupled reductions
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s319");
+    BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        sum = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = c[i] + d[i];
-            sum += a[i];
-            b[i] = c[i] + e[i];
-            sum += b[i];
+    for (int nl = 0; nl < 2*iterations; nl++){
+        size_t n =LEN_1D;
+        float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d, *ptr_e = e;
+        size_t vl;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vfloat32m8_t vsum = __riscv_vfmv_v_f_f32m8(0.0f, vlmax);
+        vfloat32m8_t avec, bvec, cvec, dvec, evec;
+        vfloat32m1_t vzero, vred;
+
+        for (; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            avec = __riscv_vfadd_vv_f32m8(cvec, dvec, vl);
+            bvec = __riscv_vfadd_vv_f32m8(cvec, evec, vl);
+
+            vsum = __riscv_vfadd_vv_f32m8(vsum, avec, vl);
+            vsum = __riscv_vfadd_vv_f32m8(vsum, bvec, vl);
+        }
+
+        vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);//vred = sum of vsum[0:vl-1]
+        sum = __riscv_vfmv_f_s_f32m1_f32(vred);//sum = vred[0]
+        dummy(a, b, c, d, e, aa, bb, cc, sum);
+
+    }
+
+    BENCH_STOP(func_args);
+    return sum;
+}
+/*real_t s319_tuned(struct args_t * func_args)
+{
+
+//    reductions
+//    coupled reductions
+
+    initialise_arrays("s319");
+    BENCH_START(func_args);
+
+    real_t sum;
+    for (int nl = 0; nl < 2*iterations; nl++){
+        sum = 0.0f;
+        size_t n =LEN_1D;
+        float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d, *ptr_e = e;
+        size_t vl;
+
+        vfloat32m8_t avec, bvec, cvec, dvec, evec;
+
+        for (; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            avec = __riscv_vfadd_vv_f32m8(cvec, dvec, vl);
+            bvec = __riscv_vfadd_vv_f32m8(cvec, evec, vl);
+
+            __riscv_vse32_v_f32m8(ptr_a, avec, vl);
+            __riscv_vse32_v_f32m8(ptr_b, bvec, vl);
+
+            for(size_t i = 0; i < vl; i++) {
+                sum += ptr_a[i];
+                sum += ptr_b[i];
+            }
+
         }
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
-}
+}*/
 
 // %3.1
 
