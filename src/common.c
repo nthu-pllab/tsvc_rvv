@@ -210,6 +210,12 @@ int initialise_arrays(const char* name)
         set_1d_array(c, LEN_1D, any,frac2);
         set_1d_array(d, LEN_1D, any,frac2);
         set_1d_array(e, LEN_1D, any,frac2);
+    } else if (!strcmp(name, "s1111")) { // wcwang: same as s111, but some of the initialization seem redundant
+        set_1d_array(a, LEN_1D, one,unit);
+        set_1d_array(b, LEN_1D, any,frac2);
+        set_1d_array(c, LEN_1D, any,frac2);
+        set_1d_array(d, LEN_1D, any,frac2);
+        set_1d_array(e, LEN_1D, any,frac2);
     } else if (!strcmp(name, "s112")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac2);

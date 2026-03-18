@@ -61,18 +61,41 @@ real_t s1111_tuned(struct args_t * func_args)
 //    no dependence - vectorizable
 //    jump in data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1111");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        for (int i = 0; i < LEN_1D/2; i++) {
-            a[2*i] = c[i] * b[i] + d[i] * b[i] + c[i] * c[i] + d[i] * b[i] + d[i] * c[i];
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl = LEN_1D/2;
+        real_t* ptr_a_even = a;
+        real_t* ptr_b = b;
+        real_t* ptr_c = c;
+        real_t* ptr_d = d;
+        const ptrdiff_t stride_a = (ptrdiff_t)(2*sizeof(real_t));
+        while(avl > 0)
+        {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+
+            vfloat32m8_t va = __riscv_vfmul_vv_f32m8(vc, vb, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vd, vb, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vc, vc, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vd, vb, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vd, vc, vl);
+            
+            __riscv_vsse32_v_f32m8(ptr_a_even, stride_a, va, vl); // strided store for even indices of a
+            ptr_a_even += vl*2;
+            ptr_b += vl;
+            ptr_c += vl;
+            ptr_d += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1111");
 }
 
 // %1.1
