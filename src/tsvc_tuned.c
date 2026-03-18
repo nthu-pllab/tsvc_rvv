@@ -181,18 +181,23 @@ real_t s113_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    a(i)=a(1) but no actual dependence cycle
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s113");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 1; i < LEN_1D; i++) {
-            a[i] = a[0] + b[i];
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[LEN_1D - avl], vl);
+            vfloat32m8_t va = __riscv_vfadd_vf_f32m8(vb, a[0], vl);
+            __riscv_vse32_v_f32m8(&a[LEN_1D - avl], va, vl);
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s113");
 }
 
 real_t s1113_tuned(struct args_t * func_args)
