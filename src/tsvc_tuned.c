@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <stddef.h>
 #include "common.h"
 #include "array_defs.h"
 
@@ -41,18 +42,33 @@ real_t s111_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    no dependence - vectorizable
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s111");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        for (int i = 1; i < LEN_1D; i += 2) {
-            a[i] = a[i - 1] + b[i];
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        // stride of 2
+        size_t avl = LEN_1D / 2;
+        real_t *ptr_a_even = &a[0];
+        real_t *ptr_a_odd = &a[1];
+        real_t *ptr_b_odd = &b[1];
+        const ptrdiff_t stride = (ptrdiff_t)(2 * sizeof(real_t)); // stride of 2 in bytes
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va_even = __riscv_vlse32_v_f32m8(ptr_a_even, stride, vl);
+            vfloat32m8_t vb_odd = __riscv_vlse32_v_f32m8(ptr_b_odd, stride, vl);
+            vfloat32m8_t va_odd = __riscv_vfadd_vv_f32m8(va_even, vb_odd, vl);
+            __riscv_vsse32_v_f32m8(ptr_a_odd, stride, va_odd, vl);
+
+            ptr_a_even += 2 * vl;
+            ptr_a_odd += 2 * vl;
+            ptr_b_odd += 2 * vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s111");
 }
 
 real_t s1111_tuned(struct args_t * func_args)
