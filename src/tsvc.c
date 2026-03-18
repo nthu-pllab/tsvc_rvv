@@ -75,7 +75,7 @@ real_t s111(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 1; i < LEN_1D; i += 2) {
             a[i] = a[i - 1] + b[i];
         }
@@ -3993,6 +3993,7 @@ int main(int argc, char ** argv){
         LOOP(s000, NULL, LINEAR_DEPENDENCE),
         LOOP(s000_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s111,  NULL, LINEAR_DEPENDENCE),
+        LOOP(s111_tuned,  NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s1111, NULL, LINEAR_DEPENDENCE),
         LOOP(s1111_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s112, NULL, LINEAR_DEPENDENCE),
@@ -4116,7 +4117,8 @@ int main(int argc, char ** argv){
         LOOP(s317_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s318, &n1, REDUCTIONS),
         LOOP(s318_tuned, &n1, REDUCTIONS|TUNED),
-        LOOP(s319, NULL, 0),
+        LOOP(s319, NULL, REDUCTIONS),
+        LOOP(s319_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3110, NULL, 0),
         LOOP(s13110, NULL, 0),
         LOOP(s3111, NULL, 0),
