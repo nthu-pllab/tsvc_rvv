@@ -2168,22 +2168,35 @@ real_t s275_tuned(struct args_t * func_args)
 //    control flow
 //    if around inner loop, interchanging needed
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s275");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            if (aa[0][i] > (real_t)0.) {
-                for (int j = 1; j < LEN_2D; j++) {
-                    aa[j][i] = aa[j-1][i] + bb[j][i] * cc[j][i];
-                }
+        size_t n = LEN_2D;
+        float *ptr_aa, *ptr_bb, *ptr_cc;
+        float *ptr_if = *aa;
+        vfloat32m8_t aavec, bbvec, ccvec, ifvec, temp;
+        vbool4_t mask;
+        size_t vl;
+        for (int i = 0; i < LEN_2D; i += vl, ptr_if += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            ifvec = __riscv_vle32_v_f32m8(ptr_if, vl);
+            ptr_aa = *(aa + 1) + i;
+            ptr_bb = *(bb + 1) + i;
+            ptr_cc = *(cc + 1) + i;
+            for (int j = 1; j < LEN_2D; j++, ptr_aa += n, ptr_bb += n, ptr_cc += n) {
+                aavec = __riscv_vle32_v_f32m8(ptr_aa - n, vl);
+                bbvec = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                ccvec = __riscv_vle32_v_f32m8(ptr_cc, vl);
+                temp = __riscv_vfmacc_vv_f32m8(aavec, bbvec, ccvec, vl);
+                __riscv_vse32_v_f32m8_m(mask, ptr_aa, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s275");
 }
 
 real_t s2275_tuned(struct args_t * func_args)
