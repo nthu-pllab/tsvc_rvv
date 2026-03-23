@@ -3292,21 +3292,38 @@ real_t s3111_tuned(struct args_t * func_args)
 //    reductions
 //    conditional sum reduction
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s3111");
+    BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations/2; nl++) {
-        sum = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > (real_t)0.) {
-                sum += a[i];
-            }
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        sum = 0.0f;
+        size_t n =LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
+
+        vfloat32m8_t avec, vsum;
+        vfloat32m1_t vinit, vred;
+        vbool4_t mask;
+
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vsum = __riscv_vfmv_v_f_f32m8(0.0f, vlmax);
+
+        for(; n > 0; n -= vl, ptr_a += vl){
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+
+            mask = __riscv_vmfgt_vf_f32m8_b4(avec, 0.0f, vl);//mask[i] = (avec[i] > 0) ? 1 : 0
+            vsum = __riscv_vfadd_vv_f32m8_m(mask, vsum, avec, vl);
         }
+        vinit = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vinit, vlmax);
+        sum = __riscv_vfmv_f_s_f32m1_f32(vred);
+
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 

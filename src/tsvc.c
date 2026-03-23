@@ -2616,7 +2616,7 @@ real_t s3111(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
@@ -4125,7 +4125,8 @@ int main(int argc, char ** argv){
         LOOP(s319_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3110, NULL, 0),
         LOOP(s13110, NULL, 0),
-        LOOP(s3111, NULL, 0),
+        LOOP(s3111, NULL, REDUCTIONS),
+        LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3112, NULL, 0),
         LOOP(s3113, NULL, 0),
         LOOP(s321, NULL, 0),
