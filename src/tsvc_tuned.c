@@ -3442,19 +3442,45 @@ real_t s3112_tuned(struct args_t * func_args)
 //    sum reduction saving running sums
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
+
     for (int nl = 0; nl < iterations; nl++) {
         sum = (real_t)0.0;
-        for (int i = 0; i < LEN_1D; i++) {
-            sum += a[i];
-            b[i] = sum;
+        size_t i = 0;
+        real_t carry = 0.0f;
+
+
+        while(i < LEN_1D){
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+
+            vfloat32m1_t v = __riscv_vle32_v_f32m1(&a[i], vl);
+
+            vuint32m1_t idx = __riscv_vid_v_u32m1(vl);
+
+            for(size_t step = 1; step < vl; step <<= 1){
+                // shifted[j] = old[j-step] (j >= step)
+                vfloat32m1_t shifted = __riscv_vslidedown_vx_f32m1(v, step, vl);
+                // mask[j] = (j >= step)
+                vbool32_t mask = __riscv_vmsgeu_vx_u32m1_b32(idx, step, vl);
+                v = __riscv_vfadd_vv_f32m1_m(mask, v, shifted, vl);
+            }
+
+            if(carry != 0.0f){
+                vfloat32m1_t vc = __riscv_vfmv_v_f_f32m1(carry, vl);
+                v = __riscv_vfadd_vv_f32m1(v, vc, vl);
+            }
+
+            __riscv_vse32_v_f32m1(&b[i], v, vl);
+            carry = b[i + vl - 1];
+            i += vl;
         }
+        sum = carry;
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
