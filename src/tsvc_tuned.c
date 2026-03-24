@@ -2249,23 +2249,39 @@ real_t s276_tuned(struct args_t * func_args)
 //    control flow
 //    if test using loop index
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s276");
+    BENCH_START(func_args);
 
     int mid = (LEN_1D/2);
     for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (i+1 < mid) {
-                a[i] += b[i] * c[i];
-            } else {
-                a[i] += b[i] * d[i];
-            }
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        vfloat32m8_t avec, bvec, cvec, dvec, temp;
+        size_t n = mid - 1;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            __riscv_vse32_v_f32m8(ptr_a, temp, vl);
+        }
+        n = LEN_1D - mid + 1;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_d += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, dvec, vl);
+            __riscv_vse32_v_f32m8(ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s276");
 }
 
 // %2.7
