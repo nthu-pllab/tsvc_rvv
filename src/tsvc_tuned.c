@@ -2423,32 +2423,51 @@ real_t s2710_tuned(struct args_t * func_args)
 
     int x = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s2710");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > b[i]) {
-                a[i] += b[i] * d[i];
-                if (LEN_1D > 10) {
-                    c[i] += d[i] * d[i];
-                } else {
-                    c[i] = d[i] * e[i] + (real_t)1.;
-                }
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            mask1 = __riscv_vmflt_vv_f32m8_b4(avec, bvec, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_a, temp, vl);
+            if (LEN_1D > 10) {
+                temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, dvec, vl);
+                __riscv_vse32_v_f32m8_m(mask1, ptr_c, temp, vl);
             } else {
-                b[i] = a[i] + e[i] * e[i];
-                if (x > (real_t)0.) {
-                    c[i] = a[i] + d[i] * d[i];
-                } else {
-                    c[i] += e[i] * e[i];
-                }
+                temp = __riscv_vfadd_vf_f32m8(__riscv_vfmul_vv_f32m8(dvec, evec, vl), 1., vl);
+                __riscv_vse32_v_f32m8_m(mask1, ptr_c, temp, vl);
+            }
+            mask2 = __riscv_vmnot_m_b4(mask1, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, evec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_b, temp, vl);
+            if (x > 0) {
+                temp = __riscv_vfmacc_vv_f32m8(avec, dvec, dvec, vl);
+                __riscv_vse32_v_f32m8_m(mask2, ptr_c, temp, vl);
+            } else {
+                temp = __riscv_vfmacc_vv_f32m8(cvec, evec, evec, vl);
+                __riscv_vse32_v_f32m8_m(mask2, ptr_c, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2710");
 }
 
 // %2.7
