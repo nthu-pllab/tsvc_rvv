@@ -2291,28 +2291,37 @@ real_t s277_tuned(struct args_t * func_args)
 //    control flow
 //    test for dependences arising from guard variable computation.
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s277");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) {
-                if (a[i] >= (real_t)0.) {
-                    goto L20;
-                }
-                if (b[i] >= (real_t)0.) {
-                    goto L30;
-                }
-                a[i] += c[i] * d[i];
-L30:
-                b[i+1] = c[i] + d[i] * e[i];
-L20:
-;
+        size_t n = LEN_1D - 1;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask, mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
+            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_b + 1, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s277");
 }
 
 // %2.7
