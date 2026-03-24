@@ -2171,7 +2171,7 @@ real_t s275_tuned(struct args_t * func_args)
     initialise_arrays("s275");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         size_t n = LEN_2D;
         float *ptr_aa, *ptr_bb, *ptr_cc;
         float *ptr_if = *aa;
@@ -2305,13 +2305,13 @@ real_t s277_tuned(struct args_t * func_args)
         vbool4_t mask, mask1, mask2;
         for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
             vl = __riscv_vsetvl_e32m8(n);
-            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
-            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
-            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
             cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
             dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
             evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
+            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
             temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
             __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
             temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
@@ -2478,20 +2478,30 @@ real_t s2711_tuned(struct args_t * func_args)
 //    control flow
 //    semantic if removal
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s2711");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (b[i] != (real_t)0.0) {
-                a[i] += b[i] * c[i];
-            }
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        vfloat32m8_t avec, bvec, cvec, temp;
+        vbool4_t mask;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            mask = __riscv_vmfne_vf_f32m8_b4(bvec, 0., vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2711");
 }
 
 // %2.7
@@ -3461,19 +3471,42 @@ real_t s3112_tuned(struct args_t * func_args)
 //    sum reduction saving running sums
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
 
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
-        sum = (real_t)0.0;
-        for (int i = 0; i < LEN_1D; i++) {
-            sum += a[i];
-            b[i] = sum;
+        size_t i = 0;
+        real_t carry = 0.0f;
+
+
+        while(i < LEN_1D){
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+
+            vfloat32m1_t v = __riscv_vle32_v_f32m1(&a[i], vl);
+
+            vuint32m1_t idx = __riscv_vid_v_u32m1(vl);
+
+            for(size_t step = 1; step < vl; step <<= 1){
+                // shifted[j] = old[j-step] (j >= step)
+                vfloat32m1_t shifted = __riscv_vslidedown_vx_f32m1(v, step, vl);
+                // mask[j] = (j >= step)
+                vbool32_t mask = __riscv_vmsgeu_vx_u32m1_b32(idx, step, vl);
+                v = __riscv_vfadd_vv_f32m1_m(mask, v, shifted, vl);
+            }
+
+            if(carry != 0.0f){
+                vfloat32m1_t vc = __riscv_vfmv_v_f_f32m1(carry, vl);
+                v = __riscv_vfadd_vv_f32m1(v, vc, vl);
+            }
+
+            __riscv_vse32_v_f32m1(&b[i], v, vl);
+            carry = b[i + vl - 1];
+            i += vl;
         }
-        dummy(a, b, c, d, e, aa, bb, cc, sum);
+        sum = carry;
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
