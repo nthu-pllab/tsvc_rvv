@@ -2616,7 +2616,7 @@ real_t s3111(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
@@ -4084,8 +4084,10 @@ int main(int argc, char ** argv){
         LOOP(s273_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s274, NULL, CONTROL_FLOW),
         LOOP(s274_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s275, NULL, 0),
-        LOOP(s2275, NULL, 0),
+        LOOP(s275, NULL, CONTROL_FLOW),
+        LOOP(s275_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s2275, NULL, CONTROL_FLOW),
+        LOOP(s2275_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s276, NULL, 0),
         LOOP(s277, NULL, 0),
         LOOP(s278, NULL, 0),
@@ -4126,9 +4128,11 @@ int main(int argc, char ** argv){
         LOOP(s3110, NULL, REDUCTIONS|TUNED),
         LOOP(s3110_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s13110, NULL, 0),
-        LOOP(s3111, NULL, 0),
+        LOOP(s3111, NULL, REDUCTIONS),
+        LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3112, NULL, 0),
-        LOOP(s3113, NULL, 0),
+        LOOP(s3113, NULL, REDUCTIONS),
+        LOOP(s3113_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s321, NULL, 0),
         LOOP(s322, NULL, 0),
         LOOP(s323, NULL, 0),
