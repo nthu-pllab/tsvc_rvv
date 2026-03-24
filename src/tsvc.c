@@ -1785,7 +1785,7 @@ real_t s275(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             if (aa[0][i] > (real_t)0.) {
                 for (int j = 1; j < LEN_2D; j++) {
@@ -1982,7 +1982,7 @@ real_t s2710(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 a[i] += b[i] * d[i];
@@ -4092,12 +4092,15 @@ int main(int argc, char ** argv){
         LOOP(s276_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s277, NULL, CONTROL_FLOW),
         LOOP(s277_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s278, NULL, 0),
+        LOOP(s278, NULL, CONTROL_FLOW),
+        LOOP(s278_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s279, NULL, CONTROL_FLOW),
         LOOP(s279_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s1279, NULL, 0),
-        LOOP(s2710, &s1, 0),
-        LOOP(s2711, NULL, 0),
+        LOOP(s2710, &s1, CONTROL_FLOW),
+        LOOP(s2710_tuned, &s1, CONTROL_FLOW|TUNED),
+        LOOP(s2711, NULL, CONTROL_FLOW),
+        LOOP(s2711_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s2712, NULL, 0),
         LOOP(s281, NULL, CROSSING_THRESHOLDS),
         LOOP(s281_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
@@ -4133,7 +4136,8 @@ int main(int argc, char ** argv){
         LOOP(s13110, NULL, 0),
         LOOP(s3111, NULL, REDUCTIONS),
         LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s3112, NULL, 0),
+        LOOP(s3112, NULL, REDUCTIONS),
+        LOOP(s3112_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3113, NULL, REDUCTIONS),
         LOOP(s3113_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s321, NULL, 0),
