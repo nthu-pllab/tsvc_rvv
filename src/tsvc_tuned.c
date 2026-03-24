@@ -2332,26 +2332,41 @@ real_t s278_tuned(struct args_t * func_args)
 //    control flow
 //    if/goto to block if-then-else
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s278");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > (real_t)0.) {
-                goto L20;
-            }
-            b[i] = -b[i] + d[i] * e[i];
-            goto L30;
-L20:
-            c[i] = -c[i] + d[i] * e[i];
-L30:
-            a[i] = b[i] + c[i] * d[i];
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
+        vbool4_t mask1, mask2;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            mask1 = __riscv_vmfgt_vf_f32m8_b4(avec, 0, vl);
+            mask2 = __riscv_vmnot_m_b4(mask1, vl);
+            temp = __riscv_vfmacc_vv_f32m8(__riscv_vfneg_v_f32m8(cvec, vl), dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_c, temp, vl);
+            temp = __riscv_vfmacc_vv_f32m8(__riscv_vfneg_v_f32m8(bvec, vl), dvec, evec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_b, temp, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            temp = __riscv_vfmacc_vv_f32m8(bvec, cvec, dvec, vl);
+            __riscv_vse32_v_f32m8(ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s278");
 }
 
 // %2.7
