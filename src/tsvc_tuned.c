@@ -2171,7 +2171,7 @@ real_t s275_tuned(struct args_t * func_args)
     initialise_arrays("s275");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         size_t n = LEN_2D;
         float *ptr_aa, *ptr_bb, *ptr_cc;
         float *ptr_if = *aa;
