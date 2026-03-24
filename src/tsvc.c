@@ -2551,7 +2551,7 @@ real_t s3110(struct args_t * func_args)
 
     int xindex, yindex;
     real_t max, chksum;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         max = aa[(0)][0];
         xindex = 0;
         yindex = 0;
@@ -4125,7 +4125,8 @@ int main(int argc, char ** argv){
         LOOP(s318_tuned, &n1, REDUCTIONS|TUNED),
         LOOP(s319, NULL, REDUCTIONS),
         LOOP(s319_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s3110, NULL, 0),
+        LOOP(s3110, NULL, REDUCTIONS|TUNED),
+        LOOP(s3110_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s13110, NULL, 0),
         LOOP(s3111, NULL, REDUCTIONS),
         LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),

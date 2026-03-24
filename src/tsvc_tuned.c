@@ -3259,29 +3259,77 @@ real_t s3110_tuned(struct args_t * func_args)
 //    if to max with index reductio 2 dimensions
 //    similar to S315
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s3110");
+    BENCH_START(func_args);
 
     int xindex, yindex;
     real_t max, chksum;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         max = aa[(0)][0];
         xindex = 0;
         yindex = 0;
+
         for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                if (aa[i][j] > max) {
-                    max = aa[i][j];
-                    xindex = i;
-                    yindex = j;
+            size_t n = LEN_2D;
+            float *ptr = &aa[i][0];
+            size_t vl;
+
+            vfloat32m8_t avec, vmax;
+            vfloat32m1_t vinit, vred;
+
+            size_t vlmax = __riscv_vsetvlmax_e32m8();
+            vmax = __riscv_vfmv_v_f_f32m8(aa[i][0], vlmax);
+
+            // Part 1: find row max
+            for (; n > 0; n -= vl, ptr += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                avec = __riscv_vle32_v_f32m8(ptr, vl);
+                vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
+            }
+
+            vinit = __riscv_vfmv_v_f_f32m1(aa[i][0], 1);
+            vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
+            real_t row_max = __riscv_vfmv_f_s_f32m1_f32(vred);
+
+            // Part 2: find first y such that aa[i][y] == row_max
+            size_t base = 0;
+            size_t chunk_vl = 0;
+
+            n = LEN_2D;
+            ptr = &aa[i][0];
+
+            for(;n>0; n-=vl, ptr+=vl, base+=vl){
+                vl = __riscv_vsetvl_e32m8(n);
+                avec = __riscv_vle32_v_f32m8(ptr, vl);
+                vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(avec, row_max, vl);//mask[i] = (avec[i] == row_max) ? 1 : 0
+
+                if (__riscv_vcpop_m_b4(mask, vl) > 0) {
+                    chunk_vl = vl;
+                    break;
                 }
+            }
+            
+            int y_row = 0;
+            for(size_t j = 0; j < chunk_vl; j++) {
+                if (aa[i][base + j] == row_max) {
+                    y_row = base + j;
+                    break;
+                }
+            }
+
+            // Part 3: compare row_max with global max
+            if(row_max>max){
+                max = row_max;
+                xindex = i;
+                yindex = y_row;
             }
         }
         chksum = max + (real_t) xindex + (real_t) yindex;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
 }
 
