@@ -3364,11 +3364,35 @@ real_t s3113_tuned(struct args_t * func_args)
 //    maximum of absolute value
 
     initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    BENCH_START(func_args);
+    real_t max;
+    for (int nl = 0; nl < iterations*4; nl++){
+        max = fabsf(a[0]);
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        size_t vl;
 
+        vfloat32m8_t avec, vmax;
+        vfloat32m1_t vinit, vred;
 
-    gettimeofday(&func_args->t2, NULL);
-    return 0;
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vmax = __riscv_vfmv_v_f_f32m8(fabsf(a[0]), vlmax);
+
+        for (; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);
+            vmax = __riscv_vfmax_vv_f32m8(vmax, vabs_avec, vl);
+        }
+
+        vinit = __riscv_vfmv_v_f_f32m1(fabsf(a[0]), 1);
+        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
+        max = __riscv_vfmv_f_s_f32m1_f32(vred);
+        dummy(a, b, c, d, e, aa, bb, cc, max);
+    }
+
+    BENCH_STOP(func_args);
+    return max;
 }
 
 // %3.2
