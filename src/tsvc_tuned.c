@@ -2305,13 +2305,13 @@ real_t s277_tuned(struct args_t * func_args)
         vbool4_t mask, mask1, mask2;
         for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
             vl = __riscv_vsetvl_e32m8(n);
-            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
-            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
-            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
             cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
             dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
             evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
+            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
             temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
             __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
             temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
