@@ -1982,7 +1982,7 @@ real_t s2710(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 a[i] += b[i] * d[i];
@@ -4095,7 +4095,8 @@ int main(int argc, char ** argv){
         LOOP(s278, NULL, 0),
         LOOP(s279, NULL, 0),
         LOOP(s1279, NULL, 0),
-        LOOP(s2710, &s1, 0),
+        LOOP(s2710, &s1, CONTROL_FLOW),
+        LOOP(s2710_tuned, &s1, CONTROL_FLOW|TUNED),
         LOOP(s2711, NULL, CONTROL_FLOW),
         LOOP(s2711_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s2712, NULL, 0),
