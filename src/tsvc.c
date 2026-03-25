@@ -2314,7 +2314,7 @@ real_t s31111(struct args_t * func_args)
     BENCH_STOP(func_args);
     return calc_checksum(__func__);
 }
-
+    
 // %3.1
 
 real_t s312(struct args_t * func_args)
@@ -4115,7 +4115,8 @@ int main(int argc, char ** argv){
         LOOP(s2111, NULL, 0),
         LOOP(s311, NULL, REDUCTIONS),
         LOOP(s311_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s31111, NULL, 0),
+        LOOP(s31111, NULL, REDUCTIONS),
+        LOOP(s31111_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s312, NULL, REDUCTIONS),
         LOOP(s312_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s313, NULL, REDUCTIONS),
