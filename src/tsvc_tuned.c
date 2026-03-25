@@ -321,20 +321,36 @@ real_t s1115_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    triangular saxpy loop
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1115");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                aa[i][j] = aa[i][j]*cc[j][i] + bb[i][j];
+            size_t avl = LEN_2D;
+            real_t* ptr_aa = &aa[i][0];
+            real_t* ptr_cc = &cc[0][i];
+            real_t* ptr_bb = &bb[i][0];
+            const ptrdiff_t stride_cc = (ptrdiff_t)(LEN_2D * sizeof(real_t));
+            while (avl > 0)
+            {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t vaa = __riscv_vle32_v_f32m8(ptr_aa, vl);
+                vfloat32m8_t vbb = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                vfloat32m8_t vcc = __riscv_vlse32_v_f32m8(ptr_cc, stride_cc, vl);
+                vaa = __riscv_vfmacc_vv_f32m8(vbb, vcc, vaa, vl); // vaa = vbb = vcc*vaa + vbb
+                __riscv_vse32_v_f32m8(ptr_aa, vaa, vl);
+
+                ptr_aa += vl;
+                ptr_bb += vl;
+                ptr_cc += vl * LEN_2D;
+                avl -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1115");
 }
 
 // %1.1
