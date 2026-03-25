@@ -299,20 +299,38 @@ real_t s115_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    triangular saxpy loop
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s115");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 1000*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1000, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
+            /*
             for (int i = j+1; i < LEN_2D; i++) {
                 a[i] -= aa[j][i] * a[j];
             }
+            */
+            size_t avl = LEN_2D - (j + 1);
+            real_t *ptr_a = &a[j + 1];
+            real_t *ptr_aa = &aa[j][j + 1];
+            real_t scalar_neg_a_j = -a[j];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t vaa = __riscv_vle32_v_f32m8(ptr_aa, vl);
+                va = __riscv_vfmacc_vf_f32m8(va, scalar_neg_a_j, vaa, vl); // va = va - aa[j][i] * a[j]
+                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+                ptr_a += vl;
+                ptr_aa += vl;
+                avl -= vl;
+            }
         }
+        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s115");
 }
 
 real_t s1115_tuned(struct args_t * func_args)
