@@ -404,20 +404,45 @@ real_t s118_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    potential dot product recursion
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s118");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
-            for (int j = 0; j <= i - 1; j++) {
-                a[i] += bb[j][i] * a[i-j-1];
+            size_t avl = (size_t)i;
+            real_t *ptr_a_reversed = &a[i-1];
+            real_t *ptr_bb_col = &bb[0][i];
+            const ptrdiff_t stride_a_reversed = -(ptrdiff_t)sizeof(real_t); // reverse direction
+            const ptrdiff_t stride_bb_col = (ptrdiff_t)(LEN_2D*sizeof(real_t)); // column access in bb
+            /*
+            Accumulate from a[i] and do redused sum in each step to avoid precision issue.
+            Faster but less accurate version: only accumulate in vector register and do reduced sum at the end.
+            */
+            //vfloat32m8_t vacc = __riscv_vfmv_v_f_f32m8(0.0f, __riscv_vsetvlmax_e32m8()); // reduction seed, accumulator
+            vfloat32m1_t vacc = __riscv_vfmv_v_f_f32m1(a[i], 1); // seed with current a[i]
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t vbb_col = __riscv_vlse32_v_f32m8(ptr_bb_col, stride_bb_col, vl);
+                vfloat32m8_t va_reversed = __riscv_vlse32_v_f32m8(ptr_a_reversed, stride_a_reversed, vl);
+                
+                //vacc = __riscv_vfmacc_vv_f32m8(vacc, vbb_col, va_reversed, vl);
+                vfloat32m8_t vprod = __riscv_vfmul_vv_f32m8(vbb_col, va_reversed, vl);
+                vacc = __riscv_vfredusum_vs_f32m8_f32m1(vprod, vacc, vl);// use vfredosum for more accuracy
+                
+                ptr_a_reversed -= vl;
+                ptr_bb_col += vl * LEN_2D;
+                avl -= vl;
             }
+            //vfloat32m1_t vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+            //vfloat32m1_t v_res = __riscv_vfredusum_vs_f32m8_f32m1(vacc, vzero, __riscv_vsetvlmax_e32m8());
+            //a[i] += __riscv_vfmv_f_s_f32m1_f32(v_res);
+            a[i] = __riscv_vfmv_f_s_f32m1_f32(vacc);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s118");
 }
 
 // %1.1

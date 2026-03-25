@@ -297,7 +297,7 @@ real_t s118(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j <= i - 1; j++) {
                 a[i] += bb[j][i] * a[i-j-1];
@@ -4012,6 +4012,7 @@ int main(int argc, char ** argv){
         LOOP(s1115_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s116, NULL, LINEAR_DEPENDENCE),
         LOOP(s118, NULL, LINEAR_DEPENDENCE),
+        LOOP(s118_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s119, NULL, LINEAR_DEPENDENCE),
         LOOP(s1119, NULL, LINEAR_DEPENDENCE),
         LOOP(s121, NULL, INDUCTION_VARIABLE),
