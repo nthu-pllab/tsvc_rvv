@@ -3560,7 +3560,7 @@ real_t s3113_tuned(struct args_t * func_args)
 //    reductions
 //    maximum of absolute value
 
-    initialise_arrays(__func__);
+    initialise_arrays("s3113");
     BENCH_START(func_args);
     real_t max;
     for (int nl = 0; nl < iterations*4; nl++){
