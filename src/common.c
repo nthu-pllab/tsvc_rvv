@@ -236,6 +236,11 @@ int initialise_arrays(const char* name)
         set_2d_array(aa,small,unit);
         set_2d_array(bb,small,unit);
         set_2d_array(cc,small,unit);
+    } else if (!strcmp(name, "s1115")) {
+        set_1d_array(a, LEN_1D, one,unit);
+        set_2d_array(aa,small,unit);
+        set_2d_array(bb,small,unit);
+        set_2d_array(cc,small,unit);
     } else if (!strcmp(name, "s116")) {
         set_1d_array(a, LEN_1D, one,unit);
     } else if (!strcmp(name, "s118")) {
