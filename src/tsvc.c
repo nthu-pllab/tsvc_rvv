@@ -343,7 +343,7 @@ real_t s1119(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[i][j] = aa[i-1][j] + bb[i][j];
@@ -4017,6 +4017,7 @@ int main(int argc, char ** argv){
         LOOP(s119, NULL, LINEAR_DEPENDENCE),
         LOOP(s119_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s1119, NULL, LINEAR_DEPENDENCE),
+        LOOP(s1119_tuned, NULL, LINEAR_DEPENDENCE|TUNED),
         LOOP(s121, NULL, INDUCTION_VARIABLE),
         LOOP(s121_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s122, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE),

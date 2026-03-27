@@ -249,6 +249,9 @@ int initialise_arrays(const char* name)
     } else if (!strcmp(name, "s119")) {
         set_2d_array(aa, one,unit);
         set_2d_array(bb, any,frac2);
+    } else if (!strcmp(name, "s1119")) {
+        set_2d_array(aa, one,unit);
+        set_2d_array(bb, any,frac2);
     } else if (!strcmp(name, "s121")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac2);
