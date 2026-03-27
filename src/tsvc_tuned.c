@@ -452,20 +452,33 @@ real_t s119_tuned(struct args_t * func_args)
 //    linear dependence testing
 //    no dependence - vectorizable
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s119");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
-            for (int j = 1; j < LEN_2D; j++) {
-                aa[i][j] = aa[i-1][j-1] + bb[i][j];
+            size_t avl = (size_t)(LEN_2D - 1);
+            real_t *ptr_aa_prev_row = &aa[i-1][0];
+            real_t *ptr_bb_row = &bb[i][1];
+            real_t *ptr_aa_curr_row = &aa[i][1];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va_prev_row = __riscv_vle32_v_f32m8(ptr_aa_prev_row, vl);
+                vfloat32m8_t vbb_row = __riscv_vle32_v_f32m8(ptr_bb_row, vl);
+                vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(va_prev_row, vbb_row, vl);
+                __riscv_vse32_v_f32m8(ptr_aa_curr_row, vres, vl);
+
+                ptr_aa_prev_row += vl;
+                ptr_bb_row += vl;
+                ptr_aa_curr_row += vl;
+                avl -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s119");
 }
 
 real_t s1119_tuned(struct args_t * func_args)
