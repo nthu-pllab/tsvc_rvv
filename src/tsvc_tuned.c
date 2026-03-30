@@ -4715,18 +4715,35 @@ real_t s4117_tuned(struct args_t * func_args)
 //    indirect addressing
 //    seq function
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s4117");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = b[i] + c[i/2] * d[i];
+        size_t i = 0;
+        while(i<LEN_1D) {
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[i], vl);
+
+            vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
+            vid = __riscv_vadd_vx_u32m8(vid, i, vl);
+            vid = __riscv_vsrl_vx_u32m8(vid, 1, vl);
+            vid = __riscv_vsll_vx_u32m8(vid, 2, vl); 
+
+            vfloat32m8_t vc = __riscv_vluxei32_v_f32m8(&c[0], vid, vl);
+
+            vfloat32m8_t res = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
+
+            __riscv_vse32_v_f32m8(&a[i], res, vl);
+
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s4117");
 }
 
 // %4.12
