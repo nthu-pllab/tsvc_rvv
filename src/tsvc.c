@@ -1429,7 +1429,7 @@ real_t s2251(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         real_t s = (real_t)0.0;
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = s*e[i];
@@ -4070,7 +4070,8 @@ int main(int argc, char ** argv){
         LOOP(s2244, NULL, 0),
         LOOP(s251, NULL, 0),
         LOOP(s1251, NULL, 0),
-        LOOP(s2251, NULL, 0),
+        LOOP(s2251, NULL, EXPANSION),
+        LOOP(s2251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s3251, NULL, 0),
         LOOP(s252, NULL, 0),
         LOOP(s253, NULL, 0),
