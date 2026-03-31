@@ -6,15 +6,15 @@
 #   RVV_TOOLCHAIN path to RISC-V GNU toolchain root
 #                 e.g. RVV_TOOLCHAIN=/opt/riscv
 #
-# Example:
+# Example (Spike simulator, default):
 #   make COMPILER=clang_rvv NO_OMP=1 \
 #        RVV_CLANG=/opt/llvm-rvv/bin/clang \
 #        RVV_TOOLCHAIN=/opt/riscv
 #
-# or
-#   export RVV_CLANG=/opt/llvm-rvv/bin/clang
-#   export RVV_TOOLCHAIN=/opt/riscv
-#   make COMPILER=clang_rvv NO_OMP=1
+# Example (real board):
+#   make COMPILER=clang_rvv NO_OMP=1 SIMULATOR=0 \
+#        RVV_CLANG=/opt/llvm-rvv/bin/clang \
+#        RVV_TOOLCHAIN=/opt/riscv
 
 
 ifndef RVV_CLANG
@@ -45,8 +45,12 @@ CXX = $(RVV_CLANG)++ \
 FC =
 
 flags       = -std=c99 -O3 -fstrict-aliasing \
-              -mllvm --riscv-v-vector-bits-min=128 \
-              -DSIMULATOR
+              -mllvm --riscv-v-vector-bits-min=128
+
+SIMULATOR ?= 1
+ifeq ($(SIMULATOR),1)
+flags += -DSIMULATOR
+endif
 
 vecflags    = -fvectorize -fslp-vectorize-aggressive
 novecflags  = -fno-vectorize
