@@ -5022,18 +5022,33 @@ real_t s4121_tuned(struct args_t * func_args)
 //    statement functions
 //    elementwise multiplication
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s4121");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += f_tuned(b[i],c[i]);
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vb, vc, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s4121");
 }
 
 // %5.1
