@@ -77,6 +77,8 @@ real_t s1421_tuned(struct args_t * func_args);
 real_t s423_tuned(struct args_t * func_args);
 real_t s251_tuned(struct args_t * func_args);
 real_t s442_tuned(struct args_t * func_args);
+real_t s443_tuned(struct args_t * func_args);
+real_t s481_tuned(struct args_t * func_args);
 #endif
 
 #endif
