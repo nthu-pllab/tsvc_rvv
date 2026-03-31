@@ -4747,19 +4747,37 @@ real_t s4115_tuned(struct args_t * func_args)
 
     int * __restrict__ ip = func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s4115");
+    BENCH_START(func_args);
 
-    real_t sum;
+    real_t sum = 0.0f;
     for (int nl = 0; nl < iterations; nl++) {
-        sum = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            sum += a[i] * b[ip[i]];
+        size_t i = 0;
+        size_t vlmax = __riscv_vsetvl_e32m8(LEN_1D);
+        vfloat32m8_t vsum = __riscv_vfmv_v_f_f32m8(0.0f, vlmax);
+
+        while (i < LEN_1D) {
+            size_t vl = __riscv_vsetvl_e32m8((size_t)(LEN_1D - i));
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+
+            vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
+            vidx = __riscv_vsll_vx_u32m8(vidx, 2, vl);
+
+            vfloat32m8_t vb = __riscv_vluxei32_v_f32m8(&b[0], vidx, vl);
+
+            vsum = __riscv_vfmacc_vv_f32m8(vsum, va, vb, vl);
+
+            i += vl;
         }
+        vfloat32m1_t vinit = __riscv_vfmv_s_f_f32m1(0.0f, 1);
+        vfloat32m1_t vres = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vinit, vlmax);
+        sum = __riscv_vfmv_f_s_f32m1_f32(vres);
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
