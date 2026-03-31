@@ -1385,7 +1385,7 @@ real_t s251(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             s = b[i] + c[i] * d[i];
             a[i] = s * s;
@@ -1429,7 +1429,7 @@ real_t s2251(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         real_t s = (real_t)0.0;
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = s*e[i];
@@ -1808,7 +1808,7 @@ real_t s2275(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = aa[j][i] + bb[j][i] * cc[j][i];
@@ -3202,7 +3202,7 @@ real_t s442(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             switch (indx[i]) {
                 case 1:  goto L15;
@@ -4068,9 +4068,11 @@ int main(int argc, char ** argv){
         LOOP(s244, NULL, 0),
         LOOP(s1244, NULL, 0),
         LOOP(s2244, NULL, 0),
-        LOOP(s251, NULL, 0),
+        LOOP(s251, NULL, EXPANSION),
+        LOOP(s251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s1251, NULL, 0),
-        LOOP(s2251, NULL, 0),
+        LOOP(s2251, NULL, EXPANSION),
+        LOOP(s2251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s3251, NULL, 0),
         LOOP(s252, NULL, 0),
         LOOP(s253, NULL, 0),
@@ -4108,7 +4110,8 @@ int main(int argc, char ** argv){
         LOOP(s2710_tuned, &s1, CONTROL_FLOW|TUNED),
         LOOP(s2711, NULL, CONTROL_FLOW),
         LOOP(s2711_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s2712, NULL, 0),
+        LOOP(s2712, NULL, CONTROL_FLOW),
+        LOOP(s2712_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s281, NULL, CROSSING_THRESHOLDS),
         LOOP(s281_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s1281, NULL, 0),
@@ -4173,22 +4176,31 @@ int main(int argc, char ** argv){
         LOOP(s424, NULL, EQUIVALENCING),
         LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s431, NULL, 0),
-        LOOP(s441, NULL, 0),
-        LOOP(s442, NULL, 0),
-        LOOP(s443, NULL, 0),
+        LOOP(s441, NULL, CONTROL_FLOW),
+        LOOP(s441_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s442, NULL, CONTROL_FLOW),
+        LOOP(s442_tuned, NULL, CONTROL_FLOW|TUNED),
+        LOOP(s443, NULL, CONTROL_FLOW),
+        LOOP(s443_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s451, NULL, 0),
         LOOP(s452, NULL, 0),
         LOOP(s453, NULL, 0),
         LOOP(s471, NULL, 0),
-        LOOP(s481, NULL, 0),
+        LOOP(s481, NULL, CONTROL_FLOW),
+        LOOP(s481_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s482, NULL, 0),
         LOOP(s491, ip, INDIRECT_ADDRESSING),
         LOOP(s491_tuned, ip, INDIRECT_ADDRESSING|TUNED),
-        LOOP(s4112, (&(struct{int*a;real_t b;}){ip, s1}), 0),
-        LOOP(s4113, ip, 0),
-        LOOP(s4114, (&(struct{int*a;int b;}){ip, n1}), 0),
-        LOOP(s4115, ip, 0),
-        LOOP(s4116, (&(struct{int * a; int b; int c;}){ip, LEN_2D/2, n1}), 0),
+        LOOP(s4112, (&(struct{int*a;real_t b;}){ip, s1}), INDIRECT_ADDRESSING),
+        LOOP(s4112_tuned, (&(struct{int*a;real_t b;}){ip, s1}), INDIRECT_ADDRESSING|TUNED),
+        LOOP(s4113, ip, INDIRECT_ADDRESSING),
+        LOOP(s4113_tuned, ip, INDIRECT_ADDRESSING|TUNED),
+        LOOP(s4114, (&(struct{int*a;int b;}){ip, n1}), INDIRECT_ADDRESSING),
+        LOOP(s4114_tuned, (&(struct{int*a;int b;}){ip, n1}), INDIRECT_ADDRESSING|TUNED),
+        LOOP(s4115, ip, INDIRECT_ADDRESSING),
+        LOOP(s4115_tuned, ip, INDIRECT_ADDRESSING|TUNED),
+        LOOP(s4116, (&(struct{int * a; int b; int c;}){ip, LEN_2D/2, n1}), INDIRECT_ADDRESSING),
+        LOOP(s4116_tuned, (&(struct{int * a; int b; int c;}){ip, LEN_2D/2, n1}), INDIRECT_ADDRESSING|TUNED),
         LOOP(s4117, NULL, INDIRECT_ADDRESSING),
         LOOP(s4117_tuned, NULL, INDIRECT_ADDRESSING|TUNED),
         LOOP(s4121, NULL, 0),
