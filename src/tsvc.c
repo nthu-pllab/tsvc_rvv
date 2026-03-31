@@ -1808,7 +1808,7 @@ real_t s2275(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = aa[j][i] + bb[j][i] * cc[j][i];
@@ -4184,7 +4184,8 @@ int main(int argc, char ** argv){
         LOOP(s452, NULL, 0),
         LOOP(s453, NULL, 0),
         LOOP(s471, NULL, 0),
-        LOOP(s481, NULL, 0),
+        LOOP(s481, NULL, CONTROL_FLOW),
+        LOOP(s481_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s482, NULL, 0),
         LOOP(s491, ip, INDIRECT_ADDRESSING),
         LOOP(s491_tuned, ip, INDIRECT_ADDRESSING|TUNED),
