@@ -3643,7 +3643,7 @@ real_t va(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i];
         }
@@ -4266,8 +4266,8 @@ int main(int argc, char ** argv){
         LOOP(s4117_tuned, NULL, INDIRECT_ADDRESSING|TUNED),
         LOOP(s4121, NULL, 0),
         // LOOP(s4121_tuned, NULL, TUNED),
-        LOOP(va, NULL, 0),
-        // LOOP(va_tuned, NULL, TUNED),
+        LOOP(va, NULL, CONTROL_LOOPS),
+        LOOP(va_tuned, NULL, CONTROL_LOOPS|TUNED),
         LOOP(vag, ip, 0),
         // LOOP(vag_tuned, ip, TUNED),
         LOOP(vas, ip, 0),
