@@ -3741,7 +3741,7 @@ real_t vpv(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i];
         }
@@ -3763,7 +3763,7 @@ real_t vtv(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] *= b[i];
         }
@@ -3785,7 +3785,7 @@ real_t vpvtv(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
         }
@@ -3810,7 +3810,7 @@ real_t vpvts(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * s;
         }
@@ -3832,7 +3832,7 @@ real_t vpvpv(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] + c[i];
         }
@@ -3854,7 +3854,7 @@ real_t vtvtv(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i] * b[i] * c[i];
         }
@@ -3877,7 +3877,7 @@ real_t vsumr(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
@@ -3901,7 +3901,7 @@ real_t vdotr(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t dot;
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         dot = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             dot += a[i] * b[i];
@@ -3926,7 +3926,7 @@ real_t vbor(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t a1, b1, c1, d1, e1, f1;
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             a1 = a[i];
             b1 = b[i];
@@ -4274,24 +4274,24 @@ int main(int argc, char ** argv){
         LOOP(vas_tuned, ip, CONTROL_LOOPS|TUNED),
         LOOP(vif, NULL, CONTROL_LOOPS),
         LOOP(vif_tuned, NULL, CONTROL_LOOPS|TUNED),
-        LOOP(vpv, NULL, 0),
-        // LOOP(vpv_tuned, NULL, TUNED),
-        LOOP(vtv, NULL, 0),
-        // LOOP(vtv_tuned, NULL, TUNED),
-        LOOP(vpvtv, NULL, 0),
-        // LOOP(vpvtv_tuned, NULL, TUNED),
-        LOOP(vpvts, &s1, 0),
-        // LOOP(vpvts_tuned, &s1, TUNED),
-        LOOP(vpvpv, NULL, 0),
-        // LOOP(vpvpv_tuned, NULL, TUNED),
-        LOOP(vtvtv, NULL, 0),
-        // LOOP(vtvtv_tuned, NULL, TUNED),
-        LOOP(vsumr, NULL, 0),
-        // LOOP(vsumr_tuned, NULL, TUNED),
-        LOOP(vdotr, NULL, 0),
-        // LOOP(vdotr_tuned, NULL, TUNED),
-        LOOP(vbor, NULL, 0),
-        // LOOP(vbor_tuned, NULL, TUNED),
+        LOOP(vpv, NULL, CONTROL_LOOPS),
+        LOOP(vpv_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vtv, NULL, CONTROL_LOOPS),
+        LOOP(vtv_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vpvtv, NULL, CONTROL_LOOPS),
+        LOOP(vpvtv_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vpvts, &s1, CONTROL_LOOPS),
+        LOOP(vpvts_tuned, &s1, CONTROL_LOOPS|TUNED),
+        LOOP(vpvpv, NULL, CONTROL_LOOPS),
+        LOOP(vpvpv_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vtvtv, NULL, CONTROL_LOOPS),
+        LOOP(vtvtv_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vsumr, NULL, CONTROL_LOOPS),
+        LOOP(vsumr_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vdotr, NULL, CONTROL_LOOPS),
+        LOOP(vdotr_tuned, NULL, CONTROL_LOOPS|TUNED),
+        LOOP(vbor, NULL, CONTROL_LOOPS),
+        LOOP(vbor_tuned, NULL, CONTROL_LOOPS|TUNED),
     };
 
     #undef LOOP

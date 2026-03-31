@@ -5146,18 +5146,30 @@ real_t vpv_tuned(struct args_t * func_args)
 //    control loops
 //    vector plus vector
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vpv");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += b[i];
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vpv");
 }
 
 // %5.1
@@ -5168,18 +5180,30 @@ real_t vtv_tuned(struct args_t * func_args)
 //    control loops
 //    vector times vector
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vtv");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] *= b[i];
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            va = __riscv_vfmul_vv_f32m8(va, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vtv");
 }
 
 // %5.1
@@ -5190,18 +5214,33 @@ real_t vpvtv_tuned(struct args_t * func_args)
 //    control loops
 //    vector plus vector times vector
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vpvtv");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += b[i] * c[i];
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vb, vc, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vpvtv");
 }
 
 // %5.1
@@ -5215,18 +5254,30 @@ real_t vpvts_tuned(struct args_t * func_args)
 
     real_t s = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vpvts");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += b[i] * s;
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            va = __riscv_vfmacc_vf_f32m8(va, s, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vpvts");
 }
 
 // %5.1
@@ -5237,18 +5288,33 @@ real_t vpvpv_tuned(struct args_t * func_args)
 //    control loops
 //    vector plus vector plus vector
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vpvpv");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += b[i] + c[i];
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            va = __riscv_vfadd_vv_f32m8(va, __riscv_vfadd_vv_f32m8(vb, vc, vl), vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vpvpv");
 }
 
 // %5.1
@@ -5259,18 +5325,33 @@ real_t vtvtv_tuned(struct args_t * func_args)
 //    control loops
 //    vector times vector times vector
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vtvtv");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = a[i] * b[i] * c[i];
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            va = __riscv_vfmul_vv_f32m8(__riscv_vfmul_vv_f32m8(va, vb, vl), vc, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vtvtv");
 }
 
 // %5.1
@@ -5281,19 +5362,29 @@ real_t vsumr_tuned(struct args_t * func_args)
 //    control loops
 //    vector sum reduction
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vsumr");
+    BENCH_START(func_args);
 
-    real_t sum;
-    for (int nl = 0; nl < iterations*10; nl++) {
-        sum = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            sum += a[i];
+    real_t sum = 0.;
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        vfloat32m8_t vsum = __riscv_vfmv_v_f_f32m8(0.0f, __riscv_vsetvlmax_e32m8());
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vsum = __riscv_vfadd_vv_f32m8(vsum, va, vl);
+            ptr_a += vl;
+            avl   -= vl;
         }
+        vfloat32m1_t vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        vfloat32m1_t vres  = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, __riscv_vsetvlmax_e32m8());
+        sum = __riscv_vfmv_f_s_f32m1_f32(vres);
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return sum;
 }
 
@@ -5305,19 +5396,32 @@ real_t vdotr_tuned(struct args_t * func_args)
 //    control loops
 //    vector dot product reduction
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vdotr");
+    BENCH_START(func_args);
 
-    real_t dot;
-    for (int nl = 0; nl < iterations*10; nl++) {
-        dot = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            dot += a[i] * b[i];
+    real_t dot = 0.;
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        vfloat32m8_t vsum = __riscv_vfmv_v_f_f32m8(0.0f, __riscv_vsetvlmax_e32m8());
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vsum = __riscv_vfmacc_vv_f32m8(vsum, va, vb, vl);
+            ptr_a += vl;
+            ptr_b += vl;
+            avl   -= vl;
         }
+        vfloat32m1_t vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        vfloat32m1_t vres  = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, __riscv_vsetvlmax_e32m8());
+        dot = __riscv_vfmv_f_s_f32m1_f32(vres);
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return dot;
 }
 
@@ -5330,30 +5434,79 @@ real_t vbor_tuned(struct args_t * func_args)
 //    basic operations rates, isolate arithmetic from memory traffic
 //    all combinations of three, 59 flops for 6 loads and 1 store.
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vbor");
+    BENCH_START(func_args);
 
-    real_t a1, b1, c1, d1, e1, f1;
-    for (int nl = 0; nl < iterations*10; nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            a1 = a[i];
-            b1 = b[i];
-            c1 = c[i];
-            d1 = d[i];
-            e1 = e[i];
-            f1 = aa[0][i];
-            a1 = a1 * b1 * c1 + a1 * b1 * d1 + a1 * b1 * e1 + a1 * b1 * f1 +
-                a1 * c1 * d1 + a1 * c1 * e1 + a1 * c1 * f1 + a1 * d1 * e1
-                + a1 * d1 * f1 + a1 * e1 * f1;
-            b1 = b1 * c1 * d1 + b1 * c1 * e1 + b1 * c1 * f1 + b1 * d1 * e1 +
-                b1 * d1 * f1 + b1 * e1 * f1;
-            c1 = c1 * d1 * e1 + c1 * d1 * f1 + c1 * e1 * f1;
-            d1 = d1 * e1 * f1;
-            x[i] = a1 * b1 * c1 * d1;
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        size_t avl      = LEN_2D;
+        real_t *ptr_a   = &a[0];
+        real_t *ptr_b   = &b[0];
+        real_t *ptr_c   = &c[0];
+        real_t *ptr_d   = &d[0];
+        real_t *ptr_e   = &e[0];
+        real_t *ptr_f   = &aa[0][0];
+        real_t *ptr_x   = &x[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m2(avl);
+
+            vfloat32m2_t va1 = __riscv_vle32_v_f32m2(ptr_a, vl);
+            vfloat32m2_t vb1 = __riscv_vle32_v_f32m2(ptr_b, vl);
+            vfloat32m2_t vc1 = __riscv_vle32_v_f32m2(ptr_c, vl);
+            vfloat32m2_t vd1 = __riscv_vle32_v_f32m2(ptr_d, vl);
+            vfloat32m2_t ve1 = __riscv_vle32_v_f32m2(ptr_e, vl);
+            vfloat32m2_t vf1 = __riscv_vle32_v_f32m2(ptr_f, vl);
+
+            // new a1 = a*b*c + a*b*d + a*b*e + a*b*f + a*c*d + a*c*e + a*c*f + a*d*e + a*d*f + a*e*f
+            vfloat32m2_t tmp  = __riscv_vfmul_vv_f32m2(va1, vb1, vl);
+            vfloat32m2_t na1  = __riscv_vfmul_vv_f32m2(tmp, vc1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vd1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, ve1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(va1, vc1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vd1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, ve1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(va1, vd1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, ve1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(va1, ve1, vl);
+            na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vf1, vl);
+
+            // new b1 = b*c*d + b*c*e + b*c*f + b*d*e + b*d*f + b*e*f
+            tmp = __riscv_vfmul_vv_f32m2(vb1, vc1, vl);
+            vfloat32m2_t nb1  = __riscv_vfmul_vv_f32m2(tmp, vd1, vl);
+            nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, ve1, vl);
+            nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(vb1, vd1, vl);
+            nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, ve1, vl);
+            nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(vb1, ve1, vl);
+            nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, vf1, vl);
+
+            // new c1 = c*d*e + c*d*f + c*e*f
+            tmp = __riscv_vfmul_vv_f32m2(vc1, vd1, vl);
+            vfloat32m2_t nc1  = __riscv_vfmul_vv_f32m2(tmp, ve1, vl);
+            nc1 = __riscv_vfmacc_vv_f32m2(nc1, tmp, vf1, vl);
+            tmp = __riscv_vfmul_vv_f32m2(vc1, ve1, vl);
+            nc1 = __riscv_vfmacc_vv_f32m2(nc1, tmp, vf1, vl);
+
+            // new d1 = d*e*f
+            vfloat32m2_t nd1  = __riscv_vfmul_vv_f32m2(__riscv_vfmul_vv_f32m2(vd1, ve1, vl), vf1, vl);
+
+            // x = na1 * nb1 * nc1 * nd1
+            vfloat32m2_t vx = __riscv_vfmul_vv_f32m2(__riscv_vfmul_vv_f32m2(
+                                    __riscv_vfmul_vv_f32m2(na1, nb1, vl), nc1, vl), nd1, vl);
+            __riscv_vse32_v_f32m2(ptr_x, vx, vl);
+
+            ptr_a += vl; ptr_b += vl; ptr_c += vl;
+            ptr_d += vl; ptr_e += vl; ptr_f += vl;
+            ptr_x += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vbor");
 }
