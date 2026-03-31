@@ -929,7 +929,7 @@ real_t s176(struct args_t * func_args)
     BENCH_START(func_args);
 
     int m = LEN_1D/2;
-    for (int nl = 0; nl < 4*(iterations/LEN_1D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
         for (int j = 0; j < (LEN_1D/2); j++) {
             for (int i = 0; i < m; i++) {
                 a[i] += b[i+m-j-1] * c[j];
@@ -4060,8 +4060,8 @@ int main(int argc, char ** argv){
         LOOP(s174_tuned, (&(struct{int a;}){LEN_1D/2}), SYMBOLICS|TUNED),
         LOOP(s175, &n1, SYMBOLICS),
         LOOP(s175_tuned, &n1, SYMBOLICS|TUNED),
-        LOOP(s176, NULL, 0),
-        // LOOP(s176_tuned, NULL, TUNED),
+        LOOP(s176, NULL, SYMBOLICS),
+        LOOP(s176_tuned, NULL, SYMBOLICS|TUNED),
         LOOP(s211, NULL, 0),
         // LOOP(s211_tuned, NULL, TUNED),
         LOOP(s212, NULL, 0),
