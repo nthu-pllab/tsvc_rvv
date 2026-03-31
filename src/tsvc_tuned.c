@@ -5039,18 +5039,32 @@ real_t vag_tuned(struct args_t * func_args)
 
     int * __restrict__ ip = func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vag");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = b[ip[i]];
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl      = LEN_1D;
+        real_t *ptr_a   = &a[0];
+        int    *ptr_ip  = &ip[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            // load integer indices, convert to byte offsets (* sizeof(real_t))
+            vuint32m8_t vindex = __riscv_vle32_v_u32m8((uint32_t *)ptr_ip, vl);
+            vindex = __riscv_vsll_vx_u32m8(vindex, 2, vl);
+            // gather from b
+            vfloat32m8_t vb = __riscv_vloxei32_v_f32m8(b, vindex, vl);
+            __riscv_vse32_v_f32m8(ptr_a, vb, vl);
+
+            ptr_a  += vl;
+            ptr_ip += vl;
+            avl    -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vag");
 }
 
 // %5.1
