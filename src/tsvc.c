@@ -3152,7 +3152,7 @@ real_t s431(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i+k] + b[i];
         }
@@ -4230,8 +4230,8 @@ int main(int argc, char ** argv){
         LOOP(s423_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s424, NULL, EQUIVALENCING),
         LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
-        LOOP(s431, NULL, 0),
-        // LOOP(s431_tuned, NULL, TUNED),
+        LOOP(s431, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s431_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s441, NULL, CONTROL_FLOW),
         LOOP(s441_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s442, NULL, CONTROL_FLOW),
