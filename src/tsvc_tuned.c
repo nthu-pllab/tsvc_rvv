@@ -4615,22 +4615,44 @@ real_t s471_tuned(struct args_t * func_args){
 
 //    call statements
 
-    int m = LEN_1D;
+    initialise_arrays("s471");
+    BENCH_START(func_args);
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+        real_t *ptr_d = &d[0];
+        real_t *ptr_e = &e[0];
+        real_t *ptr_x = &x[0];
 
-    for (int nl = 0; nl < iterations/2; nl++) {
-        for (int i = 0; i < m; i++) {
-            x[i] = b[i] + d[i] * d[i];
-            s471s_tuned();
-            b[i] = c[i] + d[i] * e[i];
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            // x[i] = b[i] + d[i] * d[i]
+            vfloat32m8_t vx = __riscv_vfmacc_vv_f32m8(vb, vd, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_x, vx, vl);
+
+            // b[i] = c[i] + d[i] * e[i]
+            vfloat32m8_t new_vb = __riscv_vfmacc_vv_f32m8(vc, vd, ve, vl);
+            __riscv_vse32_v_f32m8(ptr_b, new_vb, vl);
+
+            ptr_b += vl;
+            ptr_c += vl;
+            ptr_d += vl;
+            ptr_e += vl;
+            ptr_x += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s471");
 }
 
 // %4.8
