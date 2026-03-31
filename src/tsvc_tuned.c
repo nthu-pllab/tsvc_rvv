@@ -4317,24 +4317,38 @@ real_t s441_tuned(struct args_t * func_args)
 //    non-logical if's
 //    arithmetic if
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s441");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (d[i] < (real_t)0.) {
-                a[i] += b[i] * c[i];
-            } else if (d[i] == (real_t)0.) {
-                a[i] += b[i] * b[i];
-            } else {
-                a[i] += c[i] * c[i];
-            }
+        size_t n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        vfloat32m8_t avec, bvec, cvec, dvec, temp;
+        vbool4_t mask1, mask2, mask3;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            mask1 = __riscv_vmflt_vf_f32m8_b4(dvec, 0., vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            __riscv_vse32_v_f32m8_m(mask1, ptr_a, temp, vl);
+            mask2 = __riscv_vmfeq_vf_f32m8_b4(dvec, 0., vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, bvec, bvec, vl);
+            __riscv_vse32_v_f32m8_m(mask2, ptr_a, temp, vl);
+            mask3 = __riscv_vmfgt_vf_f32m8_b4(dvec, 0., vl);
+            temp = __riscv_vfmacc_vv_f32m8(avec, cvec, cvec, vl);
+            __riscv_vse32_v_f32m8_m(mask3, ptr_a, temp, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s441");
 }
 
 // %4.4
