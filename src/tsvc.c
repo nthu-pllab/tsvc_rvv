@@ -3350,7 +3350,7 @@ real_t s471(struct args_t * func_args){
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < m; i++) {
             x[i] = b[i] + d[i] * d[i];
             s471s();
@@ -4244,8 +4244,8 @@ int main(int argc, char ** argv){
         // LOOP(s452_tuned, NULL, TUNED),
         LOOP(s453, NULL, 0),
         // LOOP(s453_tuned, NULL, TUNED),
-        LOOP(s471, NULL, 0),
-        // LOOP(s471_tuned, NULL, TUNED),
+        LOOP(s471, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s471_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s481, NULL, CONTROL_FLOW),
         LOOP(s481_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s482, NULL, 0),
