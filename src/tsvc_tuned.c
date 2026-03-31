@@ -2329,7 +2329,7 @@ real_t s2275_tuned(struct args_t * func_args)
     initialise_arrays("s2275");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         float *ptr_aa = *aa;
         float *ptr_bb = *bb;
         float *ptr_cc = *cc;
