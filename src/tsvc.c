@@ -3202,7 +3202,7 @@ real_t s442(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             switch (indx[i]) {
                 case 1:  goto L15;
@@ -4177,7 +4177,8 @@ int main(int argc, char ** argv){
         LOOP(s424_tuned, NULL, EQUIVALENCING|TUNED),
         LOOP(s431, NULL, 0),
         LOOP(s441, NULL, 0),
-        LOOP(s442, NULL, 0),
+        LOOP(s442, NULL, CONTROL_FLOW),
+        LOOP(s442_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s443, NULL, CONTROL_FLOW),
         LOOP(s443_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s451, NULL, 0),
