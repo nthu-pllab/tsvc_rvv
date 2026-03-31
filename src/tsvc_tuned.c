@@ -1172,21 +1172,34 @@ real_t s176_tuned(struct args_t * func_args)
 //    symbolics
 //    convolution
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s176");
+    BENCH_START(func_args);
 
-    int m = LEN_1D/2;
-    for (int nl = 0; nl < 4*(iterations/LEN_1D); nl++) {
-        for (int j = 0; j < (LEN_1D/2); j++) {
-            for (int i = 0; i < m; i++) {
-                a[i] += b[i+m-j-1] * c[j];
+    int m = LEN_1D / 2;
+    for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
+        for (int j = 0; j < m; j++) {
+            real_t cj     = c[j];
+            size_t avl    = (size_t)m;
+            real_t *ptr_a = &a[0];
+            real_t *ptr_b = &b[m - j - 1];
+
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+                va = __riscv_vfmacc_vf_f32m8(va, cj, vb, vl);
+                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+                ptr_a += vl;
+                ptr_b += vl;
+                avl   -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s176");
 }
 
 real_t s211_tuned(struct args_t * func_args)
