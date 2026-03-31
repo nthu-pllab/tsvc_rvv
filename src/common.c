@@ -474,6 +474,10 @@ int initialise_arrays(const char* name)
         set_2d_array(aa, one,unit);
         set_2d_array(bb,small,unit);
         set_2d_array(cc,small,unit);
+    } else if (!strcmp(name, "s2275")) {
+        set_2d_array(aa, one,unit);
+        set_2d_array(bb,small,unit);
+        set_2d_array(cc,small,unit);
     } else if (!strcmp(name, "s276")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac);
