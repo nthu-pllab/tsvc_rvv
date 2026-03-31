@@ -3297,7 +3297,7 @@ real_t s452(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i] * (real_t) (i+1);
         }
@@ -4240,8 +4240,8 @@ int main(int argc, char ** argv){
         LOOP(s443_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s451, NULL, 0),
         // LOOP(s451_tuned, NULL, TUNED),
-        LOOP(s452, NULL, 0),
-        // LOOP(s452_tuned, NULL, TUNED),
+        LOOP(s452, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s452_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s453, NULL, 0),
         // LOOP(s453_tuned, NULL, TUNED),
         LOOP(s471, NULL, GLOBAL_DATA_FLOW),
