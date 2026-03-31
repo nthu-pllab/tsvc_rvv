@@ -4618,18 +4618,34 @@ real_t s4112_tuned(struct args_t * func_args)
     int * __restrict__ ip = x->a;
     real_t s = x->b;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s4112");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] += b[ip[i]] * s;
+        size_t i = 0;
+        while(i < LEN_1D){
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+
+            // load ip[i .. i+vl-1]
+            vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
+
+            vidx = __riscv_vsll_vx_u32m8(vidx, 2, vl); // multiply by 4 to get byte offset
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+
+            vfloat32m8_t vb = __riscv_vluxei32_v_f32m8((const float*)b, vidx, vl);
+
+            va = __riscv_vfmacc_vf_f32m8(va, s, vb, vl);
+
+            __riscv_vse32_v_f32m8(&a[i], va, vl);
+
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s4112");
 }
 
 // %4.11
