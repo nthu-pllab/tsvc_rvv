@@ -3717,7 +3717,7 @@ real_t vif(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 a[i] = b[i];
@@ -4272,8 +4272,8 @@ int main(int argc, char ** argv){
         LOOP(vag_tuned, ip, CONTROL_LOOPS|TUNED),
         LOOP(vas, ip, CONTROL_LOOPS),
         LOOP(vas_tuned, ip, CONTROL_LOOPS|TUNED),
-        LOOP(vif, NULL, 0),
-        // LOOP(vif_tuned, NULL, TUNED),
+        LOOP(vif, NULL, CONTROL_LOOPS),
+        LOOP(vif_tuned, NULL, CONTROL_LOOPS|TUNED),
         LOOP(vpv, NULL, 0),
         // LOOP(vpv_tuned, NULL, TUNED),
         LOOP(vtv, NULL, 0),
