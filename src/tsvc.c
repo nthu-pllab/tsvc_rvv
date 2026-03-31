@@ -906,7 +906,7 @@ real_t s175(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i += inc) {
             a[i] = a[i + inc] + b[i];
         }
@@ -4058,8 +4058,8 @@ int main(int argc, char ** argv){
         LOOP(s173_tuned, NULL, SYMBOLICS|TUNED),
         LOOP(s174, (&(struct{int a;}){LEN_1D/2}), SYMBOLICS),
         LOOP(s174_tuned, (&(struct{int a;}){LEN_1D/2}), SYMBOLICS|TUNED),
-        LOOP(s175, &n1, 0),
-        // LOOP(s175_tuned, &n1, TUNED),
+        LOOP(s175, &n1, SYMBOLICS),
+        LOOP(s175_tuned, &n1, SYMBOLICS|TUNED),
         LOOP(s176, NULL, 0),
         // LOOP(s176_tuned, NULL, TUNED),
         LOOP(s211, NULL, 0),
