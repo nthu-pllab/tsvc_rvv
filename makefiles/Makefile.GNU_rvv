@@ -4,13 +4,13 @@
 #   RVV_TOOLCHAIN path to RISC-V GNU toolchain root
 #                     e.g. RVV_TOOLCHAIN=/opt/riscv
 #
-# Example:
-#   make COMPILER=GNU_rvv NO_OMP=1 \\
+# Example (Spike simulator, default):
+#   make COMPILER=GNU_rvv NO_OMP=1 \
 #        RVV_TOOLCHAIN=/opt/riscv
 #
-# or
-#   export RVV_TOOLCHAIN=/opt/riscv
-#   make COMPILER=GNU_rvv NO_OMP=1
+# Example (real board):
+#   make COMPILER=GNU_rvv NO_OMP=1 SIMULATOR=0 \
+#        RVV_TOOLCHAIN=/opt/riscv
 
 ifndef RVV_TOOLCHAIN
 $(error RVV_TOOLCHAIN is not set. Point it to your RISC-V GNU toolchain root, e.g. RVV_TOOLCHAIN=/opt/riscv)
@@ -20,7 +20,12 @@ CC  = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-gcc
 CXX = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-g++
 
 FC=gfortran
-flags = -O3 -fstrict-aliasing -fivopts -march=rv64gcv -DSIMULATOR
+flags = -O3 -fstrict-aliasing -fivopts -march=rv64gcv
+
+SIMULATOR ?= 1
+ifeq ($(SIMULATOR),1)
+flags += -DSIMULATOR
+endif
 vecflags = -ftree-vectorize 
 novecflags = -fno-tree-vectorize
 omp_flags=-fopenmp
