@@ -5113,20 +5113,29 @@ real_t vif_tuned(struct args_t * func_args)
 //    control loops
 //    vector if
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("vif");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            if (b[i] > (real_t)0.) {
-                a[i] = b[i];
-            }
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb   = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vbool4_t     mask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.0f, vl);
+            __riscv_vse32_v_f32m8_m(mask, ptr_a, vb, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("vif");
 }
 
 // %5.1
