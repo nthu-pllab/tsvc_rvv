@@ -979,10 +979,10 @@ real_t s212(struct args_t * func_args)
 //    statement reordering
 //    dependency needing temporary
 
-    initialise_arrays(__func__);
+    initialise_arrays("s212");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] *= c[i];
             b[i] += a[i + 1] * d[i];
@@ -991,7 +991,7 @@ real_t s212(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s212");
 }
 
 real_t s1213(struct args_t * func_args)
@@ -4064,8 +4064,8 @@ int main(int argc, char ** argv){
         LOOP(s176_tuned, NULL, SYMBOLICS|TUNED),
         LOOP(s211, NULL, STATEMENT_REORDERING),
         LOOP(s211_tuned, NULL, STATEMENT_REORDERING|TUNED),
-        LOOP(s212, NULL, 0),
-        // LOOP(s212_tuned, NULL, TUNED),
+        LOOP(s212, NULL, STATEMENT_REORDERING),
+        LOOP(s212_tuned, NULL, STATEMENT_REORDERING|TUNED),
         LOOP(s1213, NULL, 0),
         // LOOP(s1213_tuned, NULL, TUNED),
         LOOP(s221, NULL, LOOP_RESTRUCTURING),
