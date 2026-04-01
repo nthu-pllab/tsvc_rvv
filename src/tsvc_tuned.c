@@ -721,23 +721,42 @@ real_t s128_tuned(struct args_t * func_args)
 //    coupled induction variables
 //    jump in data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s128");
+    BENCH_START(func_args);
 
-    int j, k;
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        j = -1;
-        for (int i = 0; i < LEN_1D/2; i++) {
-            k = j + 1;
-            a[i] = b[k] - d[i];
-            j = k + 1;
-            b[k] = a[i] + c[k];
+    ptrdiff_t stride = 2 * sizeof(real_t);
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl    = LEN_1D / 2;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+        real_t *ptr_d = &d[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            // a[i] = b[2*i] - d[i]
+            vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, stride, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t va = __riscv_vfsub_vv_f32m8(vb, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            // b[2*i] = a[i] + c[2*i]
+            vfloat32m8_t vc = __riscv_vlse32_v_f32m8(ptr_c, stride, vl);
+            vfloat32m8_t vb_new = __riscv_vfadd_vv_f32m8(va, vc, vl);
+            __riscv_vsse32_v_f32m8(ptr_b, stride, vb_new, vl);
+
+            ptr_a += vl;
+            ptr_b += vl * 2;
+            ptr_c += vl * 2;
+            ptr_d += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s128");
 }
 
 // %1.3
