@@ -694,24 +694,36 @@ real_t s125_tuned(struct args_t * func_args)
 
 //    induction variable recognition
 //    induction variable in two loops; collapsing possible
+//    loop collapsing: k = i*LEN_2D + j, flat iteration over LEN_2D*LEN_2D
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s125");
+    BENCH_START(func_args);
 
-    int k;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
-        k = -1;
-        for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                k++;
-                flat_2d_array[k] = aa[i][j] + bb[i][j] * cc[i][j];
-            }
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
+        size_t avl       = LEN_2D * LEN_2D;
+        real_t *ptr_flat = &flat_2d_array[0];
+        real_t *ptr_aa   = &aa[0][0];
+        real_t *ptr_bb   = &bb[0][0];
+        real_t *ptr_cc   = &cc[0][0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t vaa = __riscv_vle32_v_f32m8(ptr_aa, vl);
+            vfloat32m8_t vbb = __riscv_vle32_v_f32m8(ptr_bb, vl);
+            vfloat32m8_t vcc = __riscv_vle32_v_f32m8(ptr_cc, vl);
+
+            vfloat32m8_t vres = __riscv_vfmacc_vv_f32m8(vaa, vbb, vcc, vl);
+            __riscv_vse32_v_f32m8(ptr_flat, vres, vl);
+
+            ptr_flat += vl; ptr_aa += vl; ptr_bb += vl; ptr_cc += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s125");
 }
 
 // %1.2
