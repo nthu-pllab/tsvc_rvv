@@ -449,11 +449,11 @@ real_t s124(struct args_t * func_args)
 //    induction variable recognition
 //    induction variable under both sides of if (same value)
 
-    initialise_arrays(__func__);
+    initialise_arrays("s124");
     BENCH_START(func_args);
 
     int j;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
@@ -468,7 +468,7 @@ real_t s124(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s124");
 }
 
 // %1.2
@@ -4025,7 +4025,7 @@ int main(int argc, char ** argv){
         LOOP(s123, NULL, INDUCTION_VARIABLE),
         // LOOP(s123_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s124, NULL, INDUCTION_VARIABLE),
-        // LOOP(s124_tuned, NULL, INDUCTION_VARIABLE|TUNED),
+        LOOP(s124_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s125, NULL, INDUCTION_VARIABLE),
         // LOOP(s125_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s126, NULL, INDUCTION_VARIABLE),
