@@ -693,10 +693,10 @@ real_t s152(struct args_t * func_args)
 //    interprocedural data flow analysis
 //    collecting information from a subroutine
 
-    initialise_arrays(__func__);
+    initialise_arrays("s152");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             b[i] = d[i] * e[i];
             s152s(a, b, c, i);
@@ -705,7 +705,7 @@ real_t s152(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s152");
 }
 
 // %1.6
@@ -4042,8 +4042,8 @@ int main(int argc, char ** argv){
         // LOOP(s141_tuned, NULL, TUNED),
         LOOP(s151, NULL, 0),
         // LOOP(s151_tuned, NULL, TUNED),
-        LOOP(s152, NULL, 0),
-        // LOOP(s152_tuned, NULL, TUNED),
+        LOOP(s152, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s152_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s161, NULL, CONTROL_FLOW),
         LOOP(s161_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s1161, NULL, CONTROL_FLOW),
