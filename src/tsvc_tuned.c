@@ -4002,26 +4002,44 @@ real_t s343_tuned(struct args_t * func_args)
 //    pack 2-d array into one dimension
 //    not vectorizable, value of k in unknown at each iteration
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s343");
+    BENCH_START(func_args);
 
-    int k;
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
-        k = -1;
-        for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                if (bb[j][i] > (real_t)0.) {
-                    k++;
-                    flat_2d_array[k] = aa[j][i];
+    ptrdiff_t stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
+
+
+    for (int nl = 0; nl < 10*(BENCH_ITERS(1, 2)); nl++) {
+        int out = 0;
+
+        for(int i = 0; i<LEN_2D; i++){
+            int j = 0;
+            while(j<LEN_2D){
+                size_t vl = __riscv_vsetvl_e32m8((size_t)(LEN_2D - j));
+
+                vfloat32m8_t va = __riscv_vlse32_v_f32m8(&aa[j][i], stride, vl);
+                vfloat32m8_t vb = __riscv_vlse32_v_f32m8(&bb[j][i], stride, vl);
+
+                vbool4_t vmask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.0f, vl);
+
+                vfloat32m8_t packed = __riscv_vcompress_vm_f32m8(va, vmask, vl);
+
+                size_t k = __riscv_vcpop_m_b4(vmask, vl);
+
+                if(k > 0){
+                    __riscv_vse32_v_f32m8(&flat_2d_array[out], packed, k);
+                    out += (int)k;
                 }
+                j += (int)vl;
             }
         }
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s343");
 }
+
 
 // %3.5
 
