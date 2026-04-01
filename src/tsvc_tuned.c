@@ -843,30 +843,45 @@ real_t s151_tuned(struct args_t * func_args)
 
 // %1.5
 
-void s152s_tuned(real_t a[LEN_1D], real_t b[LEN_1D], real_t c[LEN_1D], int i)
-{
-    a[i] += b[i] * c[i];
-}
-
 real_t s152_tuned(struct args_t * func_args)
 {
 
 //    interprocedural data flow analysis
 //    collecting information from a subroutine
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s152");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
-            b[i] = d[i] * e[i];
-            s152s_tuned(a, b, c, i);
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+        real_t *ptr_d = &d[0];
+        real_t *ptr_e = &e[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
+            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vd, ve, vl);
+            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
+
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vb, vc, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl; ptr_b += vl; ptr_c += vl;
+            ptr_d += vl; ptr_e += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s152");
 }
 
 real_t s161_tuned(struct args_t * func_args)
