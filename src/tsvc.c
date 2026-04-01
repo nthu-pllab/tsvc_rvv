@@ -420,11 +420,11 @@ real_t s123(struct args_t * func_args)
 //    induction variable under an if
 //    not vectorizable, the condition cannot be speculated
 
-    initialise_arrays(__func__);
+    initialise_arrays("s123");
     BENCH_START(func_args);
 
     int j;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < (LEN_1D/2); i++) {
             j++;
@@ -438,7 +438,7 @@ real_t s123(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s123");
 }
 
 // %1.2
@@ -4023,7 +4023,7 @@ int main(int argc, char ** argv){
         LOOP(s122, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE),
         // LOOP(s122_tuned, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE|TUNED),
         LOOP(s123, NULL, INDUCTION_VARIABLE),
-        // LOOP(s123_tuned, NULL, INDUCTION_VARIABLE|TUNED),
+        LOOP(s123_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s124, NULL, INDUCTION_VARIABLE),
         LOOP(s124_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s125, NULL, INDUCTION_VARIABLE),

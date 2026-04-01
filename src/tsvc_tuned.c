@@ -579,27 +579,67 @@ real_t s123_tuned(struct args_t * func_args)
 
 //    induction variable recognition
 //    induction variable under an if
-//    not vectorizable, the condition cannot be speculated
+//    vectorized using viota.m + vcpop.m + indexed scatter
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s123");
+    BENCH_START(func_args);
 
-    int j;
-    for (int nl = 0; nl < iterations; nl++) {
-        j = -1;
-        for (int i = 0; i < (LEN_1D/2); i++) {
-            j++;
-            a[j] = b[i] + d[i] * e[i];
-            if (c[i] > (real_t)0.) {
-                j++;
-                a[j] = c[i] + d[i] * e[i];
-            }
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl    = LEN_1D / 2;
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+        real_t *ptr_d = &d[0];
+        real_t *ptr_e = &e[0];
+        uint32_t j_base = 0;
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            // t = d[i] * e[i]
+            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vd, ve, vl);
+            // bVal = b[i] + t, cVal = c[i] + t
+            vfloat32m8_t vbval = __riscv_vfadd_vv_f32m8(vb, vt, vl);
+            vfloat32m8_t vcval = __riscv_vfadd_vv_f32m8(vc, vt, vl);
+
+            // mask: c[i] > 0
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(vc, 0.f, vl);
+
+            // viota.m: exclusive prefix popcount of mask
+            vuint32m8_t vio = __riscv_viota_m_u32m8(mask, vl);
+            // vid: lane indices
+            vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
+
+            // idx_b = (j_base + vid + vio) * sizeof(real_t)
+            vuint32m8_t vidx = __riscv_vadd_vv_u32m8(vid, vio, vl);
+            vidx = __riscv_vadd_vx_u32m8(vidx, j_base, vl);
+            vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
+
+            // scatter store bVal to a[j_base + vid + vio]
+            __riscv_vsoxei32_v_f32m8(a, vidx_bytes, vbval, vl);
+
+            // idx_c = idx_b + 1 (byte offset + 4)
+            vuint32m8_t vidx_c_bytes = __riscv_vadd_vx_u32m8(vidx_bytes, 4, vl);
+
+            // masked scatter store cVal to a[j_base + vid + vio + 1]
+            __riscv_vsoxei32_v_f32m8_m(mask, a, vidx_c_bytes, vcval, vl);
+
+            // advance j_base: each lane contributes 1, plus extra for mask hits
+            unsigned long extra = __riscv_vcpop_m_b4(mask, vl);
+            j_base += vl + extra;
+
+            ptr_b += vl; ptr_c += vl; ptr_d += vl; ptr_e += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s123");
 }
 
 // %1.2
