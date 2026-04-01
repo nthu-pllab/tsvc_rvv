@@ -769,21 +769,35 @@ real_t s132_tuned(struct args_t * func_args)
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s132");
+    BENCH_START(func_args);
 
     int m = 0;
     int j = m;
     int k = m+1;
-    for (int nl = 0; nl < 400*iterations; nl++) {
-        for (int i= 1; i < LEN_2D; i++) {
-            aa[j][i] = aa[k][i-1] + b[i] * c[1];
+    real_t c1 = c[1];
+    for (int nl = 0; nl < BENCH_ITERS(400, 1); nl++) {
+        size_t avl = LEN_2D - 1;
+        real_t *ptr_dst = &aa[j][1];
+        real_t *ptr_src = &aa[k][0];
+        real_t *ptr_b   = &b[1];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t vsrc = __riscv_vle32_v_f32m8(ptr_src, vl);
+            vfloat32m8_t vb   = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vres = __riscv_vfmacc_vf_f32m8(vsrc, c1, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_dst, vres, vl);
+
+            ptr_dst += vl; ptr_src += vl; ptr_b += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s132");
 }
 
 // %1.4
