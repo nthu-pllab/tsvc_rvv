@@ -956,10 +956,10 @@ real_t s211(struct args_t * func_args)
 //    statement reordering
 //    statement reordering allows vectorization
 
-    initialise_arrays(__func__);
+    initialise_arrays("s211");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D-1; i++) {
             a[i] = b[i - 1] + c[i] * d[i];
             b[i] = b[i + 1] - e[i] * d[i];
@@ -968,7 +968,7 @@ real_t s211(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s211");
 }
 
 // %2.1
@@ -4062,8 +4062,8 @@ int main(int argc, char ** argv){
         LOOP(s175_tuned, &n1, SYMBOLICS|TUNED),
         LOOP(s176, NULL, SYMBOLICS),
         LOOP(s176_tuned, NULL, SYMBOLICS|TUNED),
-        LOOP(s211, NULL, 0),
-        // LOOP(s211_tuned, NULL, TUNED),
+        LOOP(s211, NULL, STATEMENT_REORDERING),
+        LOOP(s211_tuned, NULL, STATEMENT_REORDERING|TUNED),
         LOOP(s212, NULL, 0),
         // LOOP(s212_tuned, NULL, TUNED),
         LOOP(s1213, NULL, 0),

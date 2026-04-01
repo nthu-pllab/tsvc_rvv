@@ -1257,19 +1257,45 @@ real_t s211_tuned(struct args_t * func_args)
 //    statement reordering
 //    statement reordering allows vectorization
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s211");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 1; i < LEN_1D-1; i++) {
-            a[i] = b[i - 1] + c[i] * d[i];
-            b[i] = b[i + 1] - e[i] * d[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        // Reorder: compute b[i] first, then a[i] reads updated b[i-1]
+        size_t avl = LEN_1D - 2;
+        real_t *ptr_a  = &a[1];
+        real_t *ptr_bm = &b[0];
+        real_t *ptr_bp = &b[2];
+        real_t *ptr_b  = &b[1];
+        real_t *ptr_c  = &c[1];
+        real_t *ptr_d  = &d[1];
+        real_t *ptr_e  = &e[1];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            // b[i] = b[i+1] - e[i] * d[i]
+            vfloat32m8_t vbp = __riscv_vle32_v_f32m8(ptr_bp, vl);
+            vfloat32m8_t vd  = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t ve  = __riscv_vle32_v_f32m8(ptr_e, vl);
+            vfloat32m8_t vb  = __riscv_vfnmsac_vv_f32m8(vbp, ve, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
+
+            // a[i] = b[i-1] + c[i] * d[i]  (b[i-1] now updated)
+            vfloat32m8_t vbm = __riscv_vle32_v_f32m8(ptr_bm, vl);
+            vfloat32m8_t vc  = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t va  = __riscv_vfmacc_vv_f32m8(vbm, vc, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl; ptr_bm += vl; ptr_bp += vl;
+            ptr_b += vl; ptr_c += vl; ptr_d += vl; ptr_e += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s211");
 }
 
 // %2.1
