@@ -608,13 +608,13 @@ real_t s132(struct args_t * func_args)
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
 
-    initialise_arrays(__func__);
+    initialise_arrays("s132");
     BENCH_START(func_args);
 
     int m = 0;
     int j = m;
     int k = m+1;
-    for (int nl = 0; nl < 400*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(400, 1); nl++) {
         for (int i= 1; i < LEN_2D; i++) {
             aa[j][i] = aa[k][i-1] + b[i] * c[1];
         }
@@ -622,7 +622,7 @@ real_t s132(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s132");
 }
 
 // %1.4
@@ -4036,8 +4036,8 @@ int main(int argc, char ** argv){
         // LOOP(s128_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s131, NULL, 0),
         // LOOP(s131_tuned, NULL, TUNED),
-        LOOP(s132, NULL, 0),
-        // LOOP(s132_tuned, NULL, TUNED),
+        LOOP(s132, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s132_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s141, NULL, 0),
         // LOOP(s141_tuned, NULL, TUNED),
         LOOP(s151, NULL, GLOBAL_DATA_FLOW),
