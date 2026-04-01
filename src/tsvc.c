@@ -668,16 +668,16 @@ real_t s151(struct args_t * func_args)
 //    interprocedural data flow analysis
 //    passing parameter information into a subroutine
 
-    initialise_arrays(__func__);
+    initialise_arrays("s151");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 5*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         s151s(a, b,  1);
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s151");
 }
 
 // %1.5
@@ -4040,8 +4040,8 @@ int main(int argc, char ** argv){
         // LOOP(s132_tuned, NULL, TUNED),
         LOOP(s141, NULL, 0),
         // LOOP(s141_tuned, NULL, TUNED),
-        LOOP(s151, NULL, 0),
-        // LOOP(s151_tuned, NULL, TUNED),
+        LOOP(s151, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s151_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s152, NULL, GLOBAL_DATA_FLOW),
         LOOP(s152_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s161, NULL, CONTROL_FLOW),
