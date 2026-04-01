@@ -1306,19 +1306,41 @@ real_t s212_tuned(struct args_t * func_args)
 //    statement reordering
 //    dependency needing temporary
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s212");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) {
-            a[i] *= c[i];
-            b[i] += a[i + 1] * d[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        real_t *ptr_a  = &a[0];
+        real_t *ptr_a1 = &a[1];
+        real_t *ptr_b  = &b[0];
+        real_t *ptr_c  = &c[0];
+        real_t *ptr_d  = &d[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            // Reorder: compute b[i] first using old a[i+1], then a[i] *= c[i]
+            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(ptr_a1, vl);
+            vfloat32m8_t vd  = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t vb  = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vb = __riscv_vfmacc_vv_f32m8(vb, va1, vd, vl);
+            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            va = __riscv_vfmul_vv_f32m8(va, vc, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl; ptr_a1 += vl; ptr_b += vl;
+            ptr_c += vl; ptr_d += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s212");
 }
 
 real_t s1213_tuned(struct args_t * func_args)
