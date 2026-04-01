@@ -504,11 +504,11 @@ real_t s126(struct args_t * func_args)
 //    induction variable recognition
 //    induction variable in two loops; recurrence in inner loop
 
-    initialise_arrays(__func__);
+    initialise_arrays("s126");
     BENCH_START(func_args);
 
     int k;
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         k = 1;
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
@@ -521,7 +521,7 @@ real_t s126(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s126");
 }
 
 // %1.2
@@ -4029,7 +4029,7 @@ int main(int argc, char ** argv){
         LOOP(s125, NULL, INDUCTION_VARIABLE),
         // LOOP(s125_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s126, NULL, INDUCTION_VARIABLE),
-        // LOOP(s126_tuned, NULL, INDUCTION_VARIABLE|TUNED),
+        LOOP(s126_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s127, NULL, INDUCTION_VARIABLE),
         LOOP(s127_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s128, NULL, INDUCTION_VARIABLE),
