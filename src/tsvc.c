@@ -2689,10 +2689,10 @@ real_t s321(struct args_t * func_args)
 //    recurrences
 //    first order linear recurrence
 
-    initialise_arrays(__func__);
+    initialise_arrays("s321");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += a[i-1] * b[i];
         }
@@ -2700,7 +2700,7 @@ real_t s321(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s321");
 }
 
 // %3.2
@@ -4196,8 +4196,8 @@ int main(int argc, char ** argv){
         LOOP(s3112_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3113, NULL, REDUCTIONS),
         LOOP(s3113_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s321, NULL, 0),
-        // LOOP(s321_tuned, NULL, TUNED),
+        LOOP(s321, NULL, RECURRENCES),
+        LOOP(s321_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s322, NULL, 0),
         // LOOP(s322_tuned, NULL, TUNED),
         LOOP(s323, NULL, 0),
