@@ -3974,23 +3974,62 @@ real_t s342_tuned(struct args_t * func_args)
 //    unpacking
 //    not vectorizable, value of j in unknown at each iteration
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s342");
+    BENCH_START(func_args);
 
-    int j = 0;
     for (int nl = 0; nl < iterations; nl++) {
-        j = -1;
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > (real_t)0.) {
-                j++;
-                a[i] = b[j];
+        int j = 0;
+        size_t i = 0;
+
+        while(i<LEN_1D){
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(va, 0.0f, vl);
+
+            size_t k = __riscv_vcpop_m_b4(mask, vl);
+
+            vuint32m8_t vzero = __riscv_vmv_v_x_u32m8(0, vl);
+            vuint32m8_t vone = __riscv_vmv_v_x_u32m8(1, vl);
+            vuint32m8_t prefix = __riscv_vmerge_vvm_u32m8(vzero, vone, mask, vl);
+
+            for(size_t step = 1; step < vl; step<<=1){
+                // shifted = prefix shifted up by 'step'
+                vuint32m8_t shifted = __riscv_vslideup_vx_u32m8(vzero, prefix, step, vl);
+                // lane ids: [0,1,2,...]
+                vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
+                // active only for lanes >= step
+                vbool4_t active = __riscv_vmsgeu_vx_u32m8_b4(vid, step, vl);
+                // prefix[lane] += shifted[lane] for lane >= step
+                prefix = __riscv_vadd_vv_u32m8_m(active, prefix, shifted, vl);
             }
+            // rank = prefix - 1
+            vuint32m8_t rank = __riscv_vsub_vx_u32m8(prefix, 1, vl);
+            // raw idx = j + rank
+            vuint32m8_t raw_idx = __riscv_vadd_vx_u32m8(rank, j, vl);
+
+            // false lanes use safe index 0
+            vuint32m8_t idx = __riscv_vmerge_vvm_u32m8(vzero, raw_idx, mask, vl);
+
+            vuint32m8_t offset = __riscv_vsll_vx_u32m8(idx, 2, vl);
+            vfloat32m8_t vb = __riscv_vluxei32_v_f32m8(&b[0], offset, vl);
+
+            vfloat32m8_t vout =__riscv_vmerge_vvm_f32m8(va, vb, mask, vl);
+
+            __riscv_vse32_v_f32m8(&a[i], vout, vl);
+
+            j += (int)k;
+            i += vl;
+
         }
+        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s342");
+    
 }
 
 // %3.4
