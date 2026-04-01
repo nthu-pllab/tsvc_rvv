@@ -560,11 +560,11 @@ real_t s128(struct args_t * func_args)
 //    coupled induction variables
 //    jump in data access
 
-    initialise_arrays(__func__);
+    initialise_arrays("s128");
     BENCH_START(func_args);
 
     int j, k;
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D/2; i++) {
             k = j + 1;
@@ -576,7 +576,7 @@ real_t s128(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s128");
 }
 
 // %1.3
@@ -4033,7 +4033,7 @@ int main(int argc, char ** argv){
         LOOP(s127, NULL, INDUCTION_VARIABLE),
         // LOOP(s127_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s128, NULL, INDUCTION_VARIABLE),
-        // LOOP(s128_tuned, NULL, INDUCTION_VARIABLE|TUNED),
+        LOOP(s128_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s131, NULL, GLOBAL_DATA_FLOW),
         LOOP(s131_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s132, NULL, GLOBAL_DATA_FLOW),
