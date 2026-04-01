@@ -720,25 +720,46 @@ real_t s126_tuned(struct args_t * func_args)
 
 //    induction variable recognition
 //    induction variable in two loops; recurrence in inner loop
+//    loop interchange: vectorize along i, iterate j as outer
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s126");
+    BENCH_START(func_args);
 
-    int k;
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
-        k = 1;
-        for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 1; j < LEN_2D; j++) {
-                bb[j][i] = bb[j-1][i] + flat_2d_array[k-1] * cc[j][i];
-                ++k;
+    ptrdiff_t flat_stride = LEN_2D * sizeof(real_t);
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
+        // Loop interchange: j-outer, i-inner
+        // Original k-1 = i*LEN_2D + (j-1) for each (i, j)
+        for (int j = 1; j < LEN_2D; j++) {
+            size_t avl = LEN_2D;
+            real_t *ptr_bb_prev = &bb[j-1][0];
+            real_t *ptr_bb_cur  = &bb[j][0];
+            real_t *ptr_cc      = &cc[j][0];
+            // flat_2d_array[i*LEN_2D + (j-1)]: stride LEN_2D along i
+            real_t *ptr_flat    = &flat_2d_array[j-1];
+
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+
+                vfloat32m8_t vbb_prev = __riscv_vle32_v_f32m8(ptr_bb_prev, vl);
+                vfloat32m8_t vcc      = __riscv_vle32_v_f32m8(ptr_cc, vl);
+                vfloat32m8_t vflat    = __riscv_vlse32_v_f32m8(ptr_flat, flat_stride, vl);
+
+                // bb[j][i] = bb[j-1][i] + flat[i*LEN_2D+j-1] * cc[j][i]
+                vfloat32m8_t vbb_cur = __riscv_vfmacc_vv_f32m8(vbb_prev, vflat, vcc, vl);
+                __riscv_vse32_v_f32m8(ptr_bb_cur, vbb_cur, vl);
+
+                ptr_bb_prev += vl;
+                ptr_bb_cur  += vl;
+                ptr_cc      += vl;
+                ptr_flat    += vl * LEN_2D;
+                avl -= vl;
             }
-            ++k;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s126");
 }
 
 // %1.2
