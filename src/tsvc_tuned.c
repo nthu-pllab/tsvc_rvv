@@ -916,23 +916,50 @@ real_t s141_tuned(struct args_t * func_args)
 //    walk a row in a symmetric packed array
 //    element a(i,j) for (int j>i) stored in location j*(j-1)/2+i
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s141");
+    BENCH_START(func_args);
 
-    int k;
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+    ptrdiff_t bb_col_stride = LEN_2D * sizeof(real_t);
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
-            k = (i+1) * ((i+1) - 1) / 2 + (i+1)-1;
-            for (int j = i; j < LEN_2D; j++) {
-                flat_2d_array[k] += bb[j][i];
-                k += j+1;
+            uint32_t k_base = (i+1) * ((i+1) - 1) / 2 + (i+1)-1;
+            uint32_t j_start = i;
+            size_t avl = LEN_2D - i;
+            real_t *ptr_bb = &bb[i][i];
+
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m4(avl);
+
+                // Generate k indices: k[n] = k_base + n*(j_start+1) + n*(n-1)/2
+                vuint32m4_t vid = __riscv_vid_v_u32m4(vl);
+                vuint32m4_t linear = __riscv_vmul_vx_u32m4(vid, j_start + 1, vl);
+                vuint32m4_t vid_m1 = __riscv_vsub_vx_u32m4(vid, 1, vl);
+                vuint32m4_t tri = __riscv_vmul_vv_u32m4(vid, vid_m1, vl);
+                tri = __riscv_vsrl_vx_u32m4(tri, 1, vl);
+                vuint32m4_t k_vec = __riscv_vadd_vv_u32m4(linear, tri, vl);
+                k_vec = __riscv_vadd_vx_u32m4(k_vec, k_base, vl);
+                vuint32m4_t k_bytes = __riscv_vsll_vx_u32m4(k_vec, 2, vl);
+
+                // Strided load bb[j][i] (column access)
+                vfloat32m4_t vbb = __riscv_vlse32_v_f32m4(ptr_bb, bb_col_stride, vl);
+
+                // Indexed load flat_2d_array[k], add, store back
+                vfloat32m4_t vflat = __riscv_vloxei32_v_f32m4(flat_2d_array, k_bytes, vl);
+                vflat = __riscv_vfadd_vv_f32m4(vflat, vbb, vl);
+                __riscv_vsoxei32_v_f32m4(flat_2d_array, k_bytes, vflat, vl);
+
+                // Advance: k_base += vl*(j_start+1) + vl*(vl-1)/2
+                k_base += vl * (j_start + 1) + vl * (vl - 1) / 2;
+                j_start += vl;
+                ptr_bb += vl * LEN_2D;
+                avl -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s141");
 }
 
 // %1.5
