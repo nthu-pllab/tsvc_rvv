@@ -586,11 +586,11 @@ real_t s131(struct args_t * func_args)
 //    global data flow analysis
 //    forward substitution
 
-    initialise_arrays(__func__);
+    initialise_arrays("s131");
     BENCH_START(func_args);
 
     int m  = 1;
-    for (int nl = 0; nl < 5*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             a[i] = a[i + m] + b[i];
         }
@@ -598,7 +598,7 @@ real_t s131(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s131");
 }
 
 // %1.3
@@ -4034,8 +4034,8 @@ int main(int argc, char ** argv){
         // LOOP(s127_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s128, NULL, INDUCTION_VARIABLE),
         // LOOP(s128_tuned, NULL, INDUCTION_VARIABLE|TUNED),
-        LOOP(s131, NULL, 0),
-        // LOOP(s131_tuned, NULL, TUNED),
+        LOOP(s131, NULL, GLOBAL_DATA_FLOW),
+        LOOP(s131_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s132, NULL, GLOBAL_DATA_FLOW),
         LOOP(s132_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s141, NULL, 0),
