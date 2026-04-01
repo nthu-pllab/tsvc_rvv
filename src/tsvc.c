@@ -2880,7 +2880,7 @@ real_t s343(struct args_t * func_args)
     BENCH_START(func_args);
 
     int k;
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*(BENCH_ITERS(1, 2)); nl++) {
         k = -1;
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -4210,8 +4210,8 @@ int main(int argc, char ** argv){
         LOOP(s341_tuned, NULL, PACKING|TUNED),
         LOOP(s342, NULL, PACKING),
         LOOP(s342_tuned, NULL, PACKING|TUNED),
-        LOOP(s343, NULL, 0),
-        // LOOP(s343_tuned, NULL, TUNED),
+        LOOP(s343, NULL, PACKING),
+        LOOP(s343_tuned, NULL, PACKING|TUNED),
         LOOP(s351, NULL, LOOP_REROLLING),
         LOOP(s351_tuned, NULL, LOOP_REROLLING|TUNED),
         LOOP(s1351, NULL, LOOP_REROLLING),
