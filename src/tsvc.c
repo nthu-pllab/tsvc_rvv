@@ -3317,10 +3317,10 @@ real_t s453(struct args_t * func_args)
 
     real_t s;
 
-    initialise_arrays(__func__);
+    initialise_arrays("s453");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations*2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         s = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             s += (real_t)2.;
@@ -3330,7 +3330,7 @@ real_t s453(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s453");
 }
 
 // %4.7
@@ -4242,8 +4242,8 @@ int main(int argc, char ** argv){
         // LOOP(s451_tuned, NULL, TUNED),
         LOOP(s452, NULL, GLOBAL_DATA_FLOW),
         LOOP(s452_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
-        LOOP(s453, NULL, 0),
-        // LOOP(s453_tuned, NULL, TUNED),
+        LOOP(s453, NULL, INDUCTION_VARIABLE),
+        LOOP(s453_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s471, NULL, GLOBAL_DATA_FLOW),
         LOOP(s471_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s481, NULL, CONTROL_FLOW),

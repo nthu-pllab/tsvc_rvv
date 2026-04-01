@@ -4793,22 +4793,39 @@ real_t s453_tuned(struct args_t * func_args)
 
 //    induction varibale recognition
 
-    real_t s;
+    initialise_arrays("s453");
+    BENCH_START(func_args);
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl    = LEN_1D;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        uint32_t base = 0;
 
-    for (int nl = 0; nl < iterations*2; nl++) {
-        s = 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            s += (real_t)2.;
-            a[i] = s * b[i];
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+
+            // s = 2*(i+1), generate [2*(base+1), 2*(base+2), ...]
+            vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
+            vid = __riscv_vadd_vx_u32m8(vid, base + 1, vl);
+            vid = __riscv_vsll_vx_u32m8(vid, 1, vl);
+            vfloat32m8_t vs = __riscv_vfcvt_f_xu_v_f32m8(vid, vl);
+
+            // a[i] = s * b[i]
+            vfloat32m8_t va = __riscv_vfmul_vv_f32m8(vs, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            base  += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s453");
 }
 
 // %4.7
