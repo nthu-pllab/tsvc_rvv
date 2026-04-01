@@ -816,29 +816,37 @@ real_t s141_tuned(struct args_t * func_args)
 
 // %1.5
 
-void s151s_tuned(real_t a[LEN_1D], real_t b[LEN_1D],  int m)
-{
-    for (int i = 0; i < LEN_1D-1; i++) {
-        a[i] = a[i + m] + b[i];
-    }
-}
-
 real_t s151_tuned(struct args_t * func_args)
 {
 
 //    interprocedural data flow analysis
 //    passing parameter information into a subroutine
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s151");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 5*iterations; nl++) {
-        s151s_tuned(a, b,  1);
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_a1 = &a[1];
+        real_t *ptr_b = &b[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(ptr_a1, vl);
+            vfloat32m8_t vb  = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t va  = __riscv_vfadd_vv_f32m8(va1, vb, vl);
+            __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+            ptr_a += vl; ptr_a1 += vl; ptr_b += vl;
+            avl -= vl;
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s151");
 }
 
 // %1.5
