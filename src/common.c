@@ -350,6 +350,11 @@ int initialise_arrays(const char* name)
         set_1d_array(b, LEN_1D, one,unit);
         set_1d_array(c, LEN_1D, one,unit);
         set_1d_array(d, LEN_1D, any,frac);
+    } else if (!strcmp(name, "s1213")) {
+        set_1d_array(a, LEN_1D, any,frac);
+        set_1d_array(b, LEN_1D, one,unit);
+        set_1d_array(c, LEN_1D, one,unit);
+        set_1d_array(d, LEN_1D, any,frac);
     } else if (!strcmp(name, "s221")) {
         set_1d_array(a, LEN_1D, one,unit);
         set_1d_array(b, LEN_1D, any,frac);
