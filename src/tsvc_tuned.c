@@ -549,27 +549,56 @@ real_t s122_tuned(struct args_t * func_args)
 //    induction variable recognition
 //    variable lower and upper bound, and stride
 //    reverse data access and jump in data access
+//    with n1=1,n3=1: a[i] += b[LEN_1D-1-i] (reverse read)
 
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s122");
+    BENCH_START(func_args);
 
-    int j, k;
-    for (int nl = 0; nl < iterations; nl++) {
-        j = 1;
-        k = 0;
-        for (int i = n1-1; i < LEN_1D; i += n3) {
-            k += j;
-            a[i] += b[LEN_1D - k];
+    ptrdiff_t neg_stride = -(ptrdiff_t)sizeof(real_t);
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl    = (LEN_1D - (n1 - 1) + n3 - 1) / n3;
+        real_t *ptr_a = &a[n1 - 1];
+        real_t *ptr_b = &b[LEN_1D - 1];
+
+        if (n3 == 1) {
+            // Unit-stride on a, reverse-stride on b
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+
+                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, neg_stride, vl);
+                va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+
+                ptr_a += vl;
+                ptr_b -= vl;
+                avl -= vl;
+            }
+        } else {
+            // General case: strided access on both a and b
+            ptrdiff_t a_stride = n3 * sizeof(real_t);
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+
+                vfloat32m8_t va = __riscv_vlse32_v_f32m8(ptr_a, a_stride, vl);
+                vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, neg_stride, vl);
+                va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+                __riscv_vsse32_v_f32m8(ptr_a, a_stride, va, vl);
+
+                ptr_a += vl * n3;
+                ptr_b -= vl;
+                avl -= vl;
+            }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s122");
 }
 
 // %1.2

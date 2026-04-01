@@ -393,11 +393,11 @@ real_t s122(struct args_t * func_args)
     int n1 = x->a;
     int n3 = x->b;
 
-    initialise_arrays(__func__);
+    initialise_arrays("s122");
     BENCH_START(func_args);
 
     int j, k;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = 1;
         k = 0;
         for (int i = n1-1; i < LEN_1D; i += n3) {
@@ -408,7 +408,7 @@ real_t s122(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s122");
 }
 
 // %1.2
@@ -4021,7 +4021,7 @@ int main(int argc, char ** argv){
         LOOP(s121, NULL, INDUCTION_VARIABLE),
         LOOP(s121_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s122, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE),
-        // LOOP(s122_tuned, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE|TUNED),
+        LOOP(s122_tuned, (&(struct{int a;int b;}){n1, n3}), INDUCTION_VARIABLE|TUNED),
         LOOP(s123, NULL, INDUCTION_VARIABLE),
         LOOP(s123_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s124, NULL, INDUCTION_VARIABLE),
