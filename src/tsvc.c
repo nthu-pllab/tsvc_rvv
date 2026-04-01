@@ -532,11 +532,11 @@ real_t s127(struct args_t * func_args)
 //    induction variable recognition
 //    induction variable with multiple increments
 
-    initialise_arrays(__func__);
+    initialise_arrays("s127");
     BENCH_START(func_args);
 
     int j;
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D/2; i++) {
             j++;
@@ -548,7 +548,7 @@ real_t s127(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
-    return calc_checksum(__func__);
+    return calc_checksum("s127");
 }
 
 // %1.2
@@ -4031,7 +4031,7 @@ int main(int argc, char ** argv){
         LOOP(s126, NULL, INDUCTION_VARIABLE),
         // LOOP(s126_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s127, NULL, INDUCTION_VARIABLE),
-        // LOOP(s127_tuned, NULL, INDUCTION_VARIABLE|TUNED),
+        LOOP(s127_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s128, NULL, INDUCTION_VARIABLE),
         LOOP(s128_tuned, NULL, INDUCTION_VARIABLE|TUNED),
         LOOP(s131, NULL, GLOBAL_DATA_FLOW),

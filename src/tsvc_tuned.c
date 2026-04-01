@@ -693,23 +693,43 @@ real_t s127_tuned(struct args_t * func_args)
 //    induction variable recognition
 //    induction variable with multiple increments
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s127");
+    BENCH_START(func_args);
 
-    int j;
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        j = -1;
-        for (int i = 0; i < LEN_1D/2; i++) {
-            j++;
-            a[j] = b[i] + c[i] * d[i];
-            j++;
-            a[j] = b[i] + d[i] * e[i];
+    ptrdiff_t stride = 2 * sizeof(real_t);
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl    = LEN_1D / 2;
+        real_t *ptr_a = &a[0];
+        real_t *ptr_b = &b[0];
+        real_t *ptr_c = &c[0];
+        real_t *ptr_d = &d[0];
+        real_t *ptr_e = &e[0];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            // a[2*i] = b[i] + c[i] * d[i]
+            vfloat32m8_t va0 = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
+            __riscv_vsse32_v_f32m8(ptr_a, stride, va0, vl);
+
+            // a[2*i+1] = b[i] + d[i] * e[i]
+            vfloat32m8_t va1 = __riscv_vfmacc_vv_f32m8(vb, vd, ve, vl);
+            __riscv_vsse32_v_f32m8(ptr_a + 1, stride, va1, vl);
+
+            ptr_a += vl * 2;
+            ptr_b += vl; ptr_c += vl; ptr_d += vl; ptr_e += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s127");
 }
 
 // %1.2
