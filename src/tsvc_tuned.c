@@ -4096,19 +4096,56 @@ real_t s321_tuned(struct args_t * func_args)
 
 //    recurrences
 //    first order linear recurrence
+//    a[i] = a[i] + a[i-1] * b[i]  =>  x[i] = c[i] + d[i]*x[i-1]
+//    parallel prefix scan on (c,d) with operator (c2+d2*c1, d2*d1)
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s321");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 1; i < LEN_1D; i++) {
-            a[i] += a[i-1] * b[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        real_t prev = a[0];
+        size_t avl = LEN_1D - 1;
+        real_t *ptr_a = &a[1];
+        real_t *ptr_b = &b[1];
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m4(avl);
+
+            // c[k] = a0[k], d[k] = b[k]
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(ptr_a, vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(ptr_b, vl);
+
+            // Parallel prefix scan: (c,d) ⊕ (c',d') = (c'+d'*c, d'*d)
+            for (size_t s = 1; s < vl; s *= 2) {
+                // Slide: get values from position k-s
+                vfloat32m4_t vc_zero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+                vfloat32m4_t vd_one  = __riscv_vfmv_v_f_f32m4(1.0f, vl);
+                vfloat32m4_t vc_slid = __riscv_vslideup_vx_f32m4(vc_zero, vc, s, vl);
+                vfloat32m4_t vd_slid = __riscv_vslideup_vx_f32m4(vd_one, vd, s, vl);
+
+                // c = c + d * c_slid
+                vc = __riscv_vfmacc_vv_f32m4(vc, vd, vc_slid, vl);
+                // d = d * d_slid
+                vd = __riscv_vfmul_vv_f32m4(vd, vd_slid, vl);
+            }
+
+            // Apply initial condition: x[k] = C[k] + D[k] * prev
+            vfloat32m4_t vresult = __riscv_vfmacc_vf_f32m4(vc, prev, vd, vl);
+            __riscv_vse32_v_f32m4(ptr_a, vresult, vl);
+
+            // Extract last element as prev for next chunk
+            vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vresult, vl - 1, vl);
+            prev = __riscv_vfmv_f_s_f32m4_f32(vlast);
+
+            ptr_a += vl;
+            ptr_b += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s321");
 }
 
 // %3.2
