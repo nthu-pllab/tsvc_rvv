@@ -1632,7 +1632,7 @@ real_t s222_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             e[i] = e[i - 1] * e[i - 1];
@@ -1655,7 +1655,7 @@ real_t s231_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; ++i) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j - 1][i] + bb[j][i];
@@ -1679,7 +1679,7 @@ real_t s232_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i <= j; i++) {
                 aa[j][i] = aa[j][i-1]*aa[j][i-1]+bb[j][i];
@@ -1701,7 +1701,7 @@ real_t s1232_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
             for (int i = j; i < LEN_2D; i++) {
                 aa[i][j] = bb[i][j] + cc[i][j];
@@ -1725,7 +1725,7 @@ real_t s233_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -1750,7 +1750,7 @@ real_t s2233_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -1776,7 +1776,7 @@ real_t s235_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             a[i] += b[i] * c[i];
             for (int j = 1; j < LEN_2D; j++) {
@@ -2353,7 +2353,7 @@ real_t s257_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 a[i] = aa[j][i] - a[i-1];
@@ -2858,7 +2858,7 @@ real_t s279_tuned(struct args_t * func_args)
     initialise_arrays("s279");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
         float *ptr_a = a;
         float *ptr_b = b;
@@ -3239,7 +3239,7 @@ real_t s2102_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = (real_t)0.;
@@ -3263,7 +3263,7 @@ real_t s2111_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i < LEN_2D; i++) {
                 aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
@@ -3938,7 +3938,7 @@ real_t s13110_tuned(struct args_t * func_args)
 
     int xindex, yindex;
     real_t max, chksum;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         max = aa[(0)][0];
         xindex = 0;
         yindex = 0;
@@ -4159,7 +4159,7 @@ real_t s322_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 2; i < LEN_1D; i++) {
             a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
         }
@@ -4181,7 +4181,7 @@ real_t s323_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] = b[i-1] + c[i] * d[i];
             b[i] = a[i] + c[i] * e[i];
@@ -4951,7 +4951,7 @@ real_t s451_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < iterations/5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
         }
