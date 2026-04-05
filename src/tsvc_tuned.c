@@ -1608,18 +1608,26 @@ real_t s1221_tuned(struct args_t * func_args)
 
 //    run-time symbolic resolution
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1221");
+    BENCH_START(func_args);
 
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 4; i < LEN_1D; i++) {
-            b[i] = b[i - 4] + a[i];
+        size_t n = LEN_1D - 4;
+        float *ptr_a = a + 4;
+        float *ptr_b = b + 4;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl) {
+            size_t limit = (n < 4) ? n : 4;
+            vl = __riscv_vsetvl_e32m1(limit);
+            vfloat32m1_t avec = __riscv_vle32_v_f32m1(ptr_a, vl);
+            vfloat32m1_t bvec = __riscv_vle32_v_f32m1(ptr_b - 4, vl);
+            vfloat32m1_t res =  __riscv_vfadd_vv_f32m1(bvec, avec, vl);
+            __riscv_vse32_v_f32m1(ptr_b, res, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1221");
 }
 
 // %2.2
