@@ -1148,6 +1148,31 @@ run_params_t parse_args(int argc, char **argv)
                 }
                 tok = strtok(NULL, ",");
             }
+        } else if (strncmp(argv[i], "--init_mode=", 12) == 0) { // wcwang: new option to specify initialization mode
+            //printf("param init_mode detected\n");
+            char *mode_str = argv[i] + 12;
+            if (strncmp(mode_str, "default", 7) == 0) {
+                p.init_mode = INIT_DEFAULT;
+                printf("Default init mode selected\n");
+            } else if (strncmp(mode_str, "random_seed", 11) == 0) {
+                p.init_mode = INIT_RANDOM;
+                printf("Random seed init mode selected\n");
+            } else if (strncmp(mode_str, "custom_seed", 11) == 0) {
+                if (mode_str[11] != '=') {
+                    fprintf(stderr, "Invalid custom seed init mode format (should be --init_mode=custom_seed=SEED)\n");
+                    exit(1);
+                }
+                p.init_mode = INIT_CUSTOM;
+                int items_parsed = sscanf(mode_str + 12, "%d%c", &p.init_seed, &(char){0});
+                if (items_parsed != 1) {
+                    fprintf(stderr, "Invalid seed value for custom seed init mode (should be an integer in decimal)\n");
+                    exit(1);
+                }
+                printf("Custom seed init mode selected with seed: %d\n", p.init_seed);
+            } else {
+                fprintf(stderr, "Unknown init mode: %s\n", mode_str);
+                exit(1);
+            }
         } else if (argv[i][0] != '-') {
             if (p.loop_count >= MAX_LOOP_SELECTION) {
                 fprintf(stderr, "Too many loops specified (max %d)\n", MAX_LOOP_SELECTION);
