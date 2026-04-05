@@ -69,6 +69,8 @@ typedef struct {
     int          loop_count;
     unsigned int tag_mask;
     int          list_only;
+    char         init_mode; // wcwang: 'd' for default, 'r' for random seed, 'c' for custom seed
+    int          init_seed; // wcwang: seed for random initialization
 } run_params_t;
 
 run_params_t parse_args(int argc, char **argv);
@@ -92,6 +94,11 @@ run_params_t parse_args(int argc, char **argv);
 #define INDIRECT_ADDRESSING    (1 << 16)
 #define CONTROL_LOOPS          (1 << 17)
 #define TUNED                  (1 << 18)
+
+// wcwang: macros for initialization modes
+#define INIT_DEFAULT 'd'
+#define INIT_RANDOM 'r'
+#define INIT_CUSTOM 'c'
 
 int is_selected(const char *name, unsigned int tags, const run_params_t *p);
 
