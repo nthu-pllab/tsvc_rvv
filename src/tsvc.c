@@ -45,6 +45,12 @@ __attribute__((aligned(ARRAY_ALIGNMENT))) int indx[LEN_1D];
 real_t* __restrict__ xx;
 real_t* yy;
 
+// initial array values for random init_mode
+real_t flat_2d_array_init[LEN_2D*LEN_2D];
+real_t x_init[LEN_1D];
+real_t a_init[LEN_1D],b_init[LEN_1D],c_init[LEN_1D],d_init[LEN_1D],e_init[LEN_1D],
+       aa_init[LEN_2D][LEN_2D],bb_init[LEN_2D][LEN_2D],cc_init[LEN_2D][LEN_2D],tt_init[LEN_2D][LEN_2D];
+
 real_t s000(struct args_t * func_args)
 {
 
@@ -3973,13 +3979,15 @@ void time_function(test_function_t vector_func, void * arg_info)
 }
 
 int main(int argc, char ** argv){
+    //run_params_t params = parse_args(argc, argv);
+    parse_args(argc, argv); // wcwang: params is now a global variable declared in common.c
+
     int n1 = 1;
     int n3 = 1;
     int* ip;
     real_t s1,s2;
     init(&ip, &s1, &s2);
 
-    run_params_t params = parse_args(argc, argv);
 
     struct loop_t {
         test_function_t func;

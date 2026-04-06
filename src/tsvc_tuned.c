@@ -377,7 +377,8 @@ real_t s116_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
-        size_t avl = LEN_1D - 1;
+        // in the scalar version, last i is eqaul to 31990, and the last element updated is a[31994]=a[LEN_1D-6]
+        size_t avl = ((LEN_1D - 5 + 4) / 5) * 5; // round down to nearest multiple of 5
         real_t* ptr_a = a;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
@@ -2194,11 +2195,6 @@ real_t s2251_tuned(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         real_t s = (real_t)0.0;
 
-        // Preserve scalar recurrence by peeling i=0
-        a[0] = s * e[0];
-        //s = b[0]+c[0]; // redundant
-        b[0] = a[0] + d[0];
-
         // Process i>=1 from tail to head to avoid RAW dependency on b[i + vl -1] when processing from head to tail
         size_t avl = LEN_1D - 1;
         while (avl > 0) {
@@ -2217,6 +2213,11 @@ real_t s2251_tuned(struct args_t * func_args)
 
             avl -= vl;
         }
+
+        // Preserve scalar recurrence by peeling i=0
+        a[0] = s * e[0];
+        //s = b[0]+c[0]; // redundant
+        b[0] = a[0] + d[0];
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -2370,7 +2371,7 @@ real_t s256_tuned(struct args_t * func_args)
         // a3 = 1.0 - a2 = 1.0 - a0
         // a4 = 1.0 - a3 = a0
         // ...
-        size_t avl = LEN_2D;
+        size_t avl = LEN_2D - 1;
         real_t* ptr_a = a + 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);

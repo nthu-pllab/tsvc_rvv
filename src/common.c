@@ -6,9 +6,20 @@
 #include <stdlib.h>
 #include <malloc.h>
 #include <string.h>
+#include <time.h>
+#include <stdbool.h>
+#include <fcntl.h>    // open
+#include <unistd.h>   // read, close (UNIX)
+
+run_params_t params = {0};
 
 void set_1d_array(real_t * arr, int length, real_t value, int stride);
 void set_2d_array(real_t arr[LEN_2D][LEN_2D], real_t value, int stride);
+
+void set_1d_array_random(real_t * arr, int length, int stride);
+void set_2d_array_random(real_t arr[LEN_2D][LEN_2D], int stride);
+void set_init_arrays();
+void set_all_to_init_arrays();
 
 enum {SET1D_RECIP_IDX = -1, SET1D_RECIP_IDX_SQ = -2};
 
@@ -154,6 +165,40 @@ void set_2d_array(real_t arr[LEN_2D][LEN_2D], real_t value, int stride)
     }
 }
 
+void set_1d_array_random(real_t * arr, int length, int stride)
+{
+    // set each element to a random value in [0,1)
+
+    //srand(seed); // set by caller
+    for (int i = 0; i < length; i += stride) {
+        arr[i] = (real_t) rand() / (real_t) RAND_MAX;
+    }
+}
+
+void set_2d_array_random(real_t arr[LEN_2D][LEN_2D], int stride)
+{
+    // set each element to a random value in [0,1)
+
+    //srand(seed); // set by caller
+    for (int i = 0; i < LEN_2D; i++) {
+        set_1d_array_random(arr[i], LEN_2D, stride);
+    }
+}
+
+void set_init_arrays(){
+    set_1d_array_random(flat_2d_array_init, LEN_2D*LEN_2D, 1);
+    set_1d_array_random(a_init, LEN_1D, 1);
+    set_1d_array_random(b_init, LEN_1D, 1);
+    set_1d_array_random(c_init, LEN_1D, 1);
+    set_1d_array_random(d_init, LEN_1D, 1);
+    set_1d_array_random(e_init, LEN_1D, 1);
+    set_1d_array_random(x_init, LEN_1D, 1);
+    set_2d_array_random(aa_init, 1);
+    set_2d_array_random(bb_init, 1);
+    set_2d_array_random(cc_init, 1);
+    set_2d_array_random(tt_init, 1);
+}
+
 void init(int** ip, real_t* s1, real_t* s2){
     xx = (real_t*) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
     *ip = (int *) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
@@ -165,16 +210,54 @@ void init(int** ip, real_t* s1, real_t* s2){
         (*ip)[i+3] = (i+3);
         (*ip)[i+4] = (i+1);
     }
+    
+    unsigned int seed;
+    //bool random_init;
+    const run_params_t* p = &params;
+    if (p->init_mode == INIT_DEFAULT) {
+        //random_init = false;
+        seed = -1; // not used for default initialization
 
-    set_1d_array(a, LEN_1D, 1.,1);
-    set_1d_array(b, LEN_1D, 1.,1);
-    set_1d_array(c, LEN_1D, 1.,1);
-    set_1d_array(d, LEN_1D, 1.,1);
-    set_1d_array(e, LEN_1D, 1.,1);
-    set_1d_array(x, LEN_1D, 1.,1);
-    set_2d_array(aa, 0.,SET1D_RECIP_IDX);
-    set_2d_array(bb, 0.,SET1D_RECIP_IDX);
-    set_2d_array(cc, 0.,SET1D_RECIP_IDX);
+        printf("Default initialization\n");
+        set_1d_array(a, LEN_1D, 1.,1);
+        set_1d_array(b, LEN_1D, 1.,1);
+        set_1d_array(c, LEN_1D, 1.,1);
+        set_1d_array(d, LEN_1D, 1.,1);
+        set_1d_array(e, LEN_1D, 1.,1);
+        set_1d_array(x, LEN_1D, 1.,1);
+        set_2d_array(aa, 0.,SET1D_RECIP_IDX);
+        set_2d_array(bb, 0.,SET1D_RECIP_IDX);
+        set_2d_array(cc, 0.,SET1D_RECIP_IDX);
+    }
+    else if (p->init_mode == INIT_RANDOM) {
+        //random_init = true;
+
+        int fd = open("/dev/urandom", O_RDONLY);
+        if (fd != -1) {
+            // read a random unsigned int seed from /dev/urandom
+            read(fd, &seed, sizeof(seed));
+            close(fd);
+        } else {
+            // if /dev/urandom is not available, fall back to using the current time as the seed
+            perror("Cannot open /dev/urandom, falling back to system time");
+            seed = (unsigned int)time(NULL);
+        }
+        srand(seed);
+
+        printf("Random seed initialization with seed: %u\n", seed);
+        set_init_arrays();
+    }
+    else if (p->init_mode == INIT_CUSTOM) {
+        //random_init = true;
+        seed = p->init_seed;
+        srand(seed);
+        printf("Custom seed initialization with seed: %u\n", seed);
+        set_init_arrays();
+    }
+    else {
+        fprintf(stderr, "Invalid initialization mode '%c'. Use 'd' for default, 'r' for random seed, or 'c' for custom seed.\n", p->init_mode);
+        exit(EXIT_FAILURE);
+    }
 
     for (int i = 0; i < LEN_1D; i++) {
         indx[i] = (i+1) % 4+1;
@@ -184,8 +267,28 @@ void init(int** ip, real_t* s1, real_t* s2){
     *s2 = 2.0;
 }
 
+void set_all_to_init_arrays(){
+    memcpy(flat_2d_array, flat_2d_array_init, sizeof(flat_2d_array));
+    memcpy(x, x_init, sizeof(x));
+    memcpy(a, a_init, sizeof(a));
+    memcpy(b, b_init, sizeof(b));
+    memcpy(c, c_init, sizeof(c));
+    memcpy(d, d_init, sizeof(d));
+    memcpy(e, e_init, sizeof(e));
+    memcpy(aa, aa_init, sizeof(aa));
+    memcpy(bb, bb_init, sizeof(bb));
+    memcpy(cc, cc_init, sizeof(cc));
+    memcpy(tt, tt_init, sizeof(tt));
+}
+
 int initialise_arrays(const char* name)
 {
+    if (params.init_mode == INIT_RANDOM || params.init_mode == INIT_CUSTOM) {
+        // for simplicity, we set all arrays to their corresponding init arrays
+        set_all_to_init_arrays();
+        return 0;
+    }
+
     real_t any=0.;
     real_t zero=0.;
     real_t half=.5;
@@ -1111,19 +1214,23 @@ static const struct { unsigned int flag; const char *name; } tag_names[] = {
 };
 #define NUM_TAGS (int)(sizeof(tag_names) / sizeof(tag_names[0]))
 
-run_params_t parse_args(int argc, char **argv)
+//run_params_t parse_args(int argc, char **argv)
+void parse_args(int argc, char **argv)
 {
-    run_params_t p = {0};
+    //run_params_t p = {0};
+    run_params_t* p = &params; // wcwang: use global variable to avoid returning struct by value
+    p->init_mode = INIT_DEFAULT; // wcwang: default initialization mode
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--list") == 0) {
-            p.list_only = 1;
+            p->list_only = 1;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             printf("Usage: %s [--list] [--help] [loop ...] [--tag=tag,...]\n\n", argv[0]);
             printf("  loop                 Run specific loop(s) by name (e.g. s000 s111)\n");
             printf("  --list               List selected loops without running them\n");
             printf("  --tag=tag,...        Run loops matching any of the given tags\n");
-            printf("  --help, -h           Show this help\n\n");
+            printf("  --help, -h           Show this help\n");
+            printf("  --init_mode=MODE     Specify initialization mode (default, random_seed, custom_seed=SEED)\n\n");
             printf("Available tags:\n");
             for (int t = 0; t < NUM_TAGS; t++)
                 printf("  %s\n", tag_names[t].name);
@@ -1137,7 +1244,7 @@ run_params_t parse_args(int argc, char **argv)
                 int found = 0;
                 for (int t = 0; t < NUM_TAGS; t++) {
                     if (strcmp(tok, tag_names[t].name) == 0) {
-                        p.tag_mask |= tag_names[t].flag;
+                        p->tag_mask |= tag_names[t].flag;
                         found = 1;
                         break;
                     }
@@ -1149,43 +1256,50 @@ run_params_t parse_args(int argc, char **argv)
                 tok = strtok(NULL, ",");
             }
         } else if (strncmp(argv[i], "--init_mode=", 12) == 0) { // wcwang: new option to specify initialization mode
-            //printf("param init_mode detected\n");
             char *mode_str = argv[i] + 12;
             if (strncmp(mode_str, "default", 7) == 0) {
-                p.init_mode = INIT_DEFAULT;
+                if (mode_str[7] != '\0') {
+                    fprintf(stderr, "Invalid default init mode format (should be --init_mode=default)\n");
+                    exit(1);
+                }
+                p->init_mode = INIT_DEFAULT;
                 printf("Default init mode selected\n");
             } else if (strncmp(mode_str, "random_seed", 11) == 0) {
-                p.init_mode = INIT_RANDOM;
+                if (mode_str[11] != '\0') {
+                    fprintf(stderr, "Invalid random seed init mode format (should be --init_mode=random_seed)\n");
+                    exit(1);
+                }
+                p->init_mode = INIT_RANDOM;
                 printf("Random seed init mode selected\n");
             } else if (strncmp(mode_str, "custom_seed", 11) == 0) {
                 if (mode_str[11] != '=') {
                     fprintf(stderr, "Invalid custom seed init mode format (should be --init_mode=custom_seed=SEED)\n");
                     exit(1);
                 }
-                p.init_mode = INIT_CUSTOM;
-                int items_parsed = sscanf(mode_str + 12, "%d%c", &p.init_seed, &(char){0});
+                p->init_mode = INIT_CUSTOM;
+                int items_parsed = sscanf(mode_str + 12, "%20u%c", &p->init_seed, &(char){0});
                 if (items_parsed != 1) {
-                    fprintf(stderr, "Invalid seed value for custom seed init mode (should be an integer in decimal)\n");
+                    fprintf(stderr, "Invalid seed value for custom seed init mode (should be an unsigned integer in decimal with max 20 characters)\n");
                     exit(1);
                 }
-                printf("Custom seed init mode selected with seed: %d\n", p.init_seed);
+                printf("Custom seed init mode selected with seed: %u\n", p->init_seed);
             } else {
                 fprintf(stderr, "Unknown init mode: %s\n", mode_str);
                 exit(1);
             }
         } else if (argv[i][0] != '-') {
-            if (p.loop_count >= MAX_LOOP_SELECTION) {
+            if (p->loop_count >= MAX_LOOP_SELECTION) {
                 fprintf(stderr, "Too many loops specified (max %d)\n", MAX_LOOP_SELECTION);
                 exit(1);
             }
-            p.loop_names[p.loop_count++] = argv[i];
+            p->loop_names[p->loop_count++] = argv[i];
         } else {
             fprintf(stderr, "Unknown option: %s\n", argv[i]);
             exit(1);
         }
     }
 
-    return p;
+    //return *p;
 }
 
 int is_selected(const char *name, unsigned int tags, const run_params_t *p)
