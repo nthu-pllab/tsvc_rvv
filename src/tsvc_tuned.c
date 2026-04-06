@@ -4177,20 +4177,64 @@ real_t s323_tuned(struct args_t * func_args)
 
 //    recurrences
 //    coupled recurrence
+//    b[i] = b[i-1] + c[i] * (d[i]+e[i]);
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s323");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
-        for (int i = 1; i < LEN_1D; i++) {
-            a[i] = b[i-1] + c[i] * d[i];
-            b[i] = a[i] + c[i] * e[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        real_t prev = b[0];
+        size_t avl  = LEN_1D - 1;
+        real_t *ptr_a = &a[1];
+        real_t *ptr_b = &b[1];
+        real_t *ptr_c = &c[1];
+        real_t *ptr_d = &d[1];
+        real_t *ptr_e = &e[1];
+
+        while(avl > 0){
+            size_t vl = __riscv_vsetvl_e32m4(avl);
+
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(ptr_c, vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(ptr_d, vl);
+            vfloat32m4_t ve = __riscv_vle32_v_f32m4(ptr_e, vl);
+
+            //vsum = c[i]*(d[i]+e[i])
+            vfloat32m4_t vsum = __riscv_vfadd_vv_f32m4(vd, ve, vl);
+            vsum = __riscv_vfmul_vv_f32m4(vc, vsum, vl);
+
+            //prefix scan: b[i] = b[i-1] + vsum[i]
+            for(size_t s = 1; s < vl; s *= 2){
+                vfloat32m4_t zero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+                vfloat32m4_t slid = __riscv_vslideup_vx_f32m4(zero, vsum, s, vl);
+                vsum = __riscv_vfadd_vv_f32m4(vsum, slid, vl);
+            }
+
+            //套用初始條件: vb[i] = vsum[i] + prev
+            vfloat32m4_t vb_result = __riscv_vfadd_vf_f32m4(vsum, prev, vl);
+
+            //a[i] = b[i-1] + c[i]*d[i]
+            //b[i-1] = vb_result 右移一格，最左補 prev
+            vfloat32m4_t vb_prev  = __riscv_vfmv_v_f_f32m4(prev, vl);
+            vfloat32m4_t vb_shift = __riscv_vslideup_vx_f32m4(vb_prev, vb_result, 1, vl);
+            vfloat32m4_t va_result = __riscv_vfmacc_vv_f32m4(vb_shift, vc, vd, vl);
+
+            //寫回
+            __riscv_vse32_v_f32m4(ptr_b, vb_result, vl);
+            __riscv_vse32_v_f32m4(ptr_a, va_result, vl);
+
+            //更新 prev
+            vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vb_result, vl - 1, vl);
+            prev = __riscv_vfmv_f_s_f32m4_f32(vlast);
+
+            ptr_a += vl; ptr_b += vl; ptr_c += vl;
+            ptr_d += vl; ptr_e += vl;
+            avl   -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s323");
 }
 
 real_t s331_tuned(struct args_t * func_args)
