@@ -17,4 +17,10 @@ extern __attribute__((aligned(ARRAY_ALIGNMENT))) int indx[LEN_1D];
 extern real_t* __restrict__ xx;
 extern real_t* yy;
 
+// initial array values for random init_mode
+extern real_t flat_2d_array_init[LEN_2D*LEN_2D];
+extern real_t x_init[LEN_1D];
+extern real_t a_init[LEN_1D],b_init[LEN_1D],c_init[LEN_1D],d_init[LEN_1D],e_init[LEN_1D],
+       aa_init[LEN_2D][LEN_2D],bb_init[LEN_2D][LEN_2D],cc_init[LEN_2D][LEN_2D],tt_init[LEN_2D][LEN_2D];
+
 #endif

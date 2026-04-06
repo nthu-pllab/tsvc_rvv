@@ -52,13 +52,6 @@ typedef float real_t;
 #define ABS fabsf
 #endif
 
-int dummy(real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_2D][LEN_2D], real_t[LEN_2D][LEN_2D], real_t[LEN_2D][LEN_2D], real_t);
-
-void init(int** ip, real_t* s1, real_t* s2);
-
-int initialise_arrays(const char* name);
-real_t calc_checksum(const char * name);
-
 /* ------------------------------------------------------------------ */
 /* CLI / dispatch                                                     */
 /* ------------------------------------------------------------------ */
@@ -70,10 +63,13 @@ typedef struct {
     unsigned int tag_mask;
     int          list_only;
     char         init_mode; // wcwang: 'd' for default, 'r' for random seed, 'c' for custom seed
-    int          init_seed; // wcwang: seed for random initialization
+    unsigned int init_seed; // wcwang: seed for random initialization
 } run_params_t;
 
-run_params_t parse_args(int argc, char **argv);
+extern run_params_t params;
+
+//run_params_t parse_args(int argc, char **argv);
+void parse_args(int argc, char **argv);
 
 #define LINEAR_DEPENDENCE      (1 << 0)
 #define INDUCTION_VARIABLE     (1 << 1)
@@ -101,5 +97,13 @@ run_params_t parse_args(int argc, char **argv);
 #define INIT_CUSTOM 'c'
 
 int is_selected(const char *name, unsigned int tags, const run_params_t *p);
+
+
+int dummy(real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_1D], real_t[LEN_2D][LEN_2D], real_t[LEN_2D][LEN_2D], real_t[LEN_2D][LEN_2D], real_t);
+
+void init(int** ip, real_t* s1, real_t* s2);
+
+int initialise_arrays(const char* name);
+real_t calc_checksum(const char * name);
 
 #endif
