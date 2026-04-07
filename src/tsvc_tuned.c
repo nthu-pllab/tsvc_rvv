@@ -3167,21 +3167,45 @@ real_t s1281_tuned(struct args_t * func_args)
 //    index set splitting
 //    reverse data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1281");
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
+        int n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+
+        for(size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            vfloat32m8_t res = __riscv_vfmacc_vv_f32m8(evec, avec, dvec, vl);   // e + a*d
+            vfloat32m8_t res1 = __riscv_vfmacc_vv_f32m8(res, bvec, cvec, vl);   // res + b*c
+
+            // ares = x - 1.0
+            vfloat32m8_t ares = __riscv_vfsub_vf_f32m8(res1, 1.0f, vl);
+
+            __riscv_vse32_v_f32m8(ptr_a, ares, vl);  // a[i] = x - 1.0
+            __riscv_vse32_v_f32m8(ptr_b, res1, vl);  // b[i] = x
+        }
+        /*for (int i = 0; i < LEN_1D; i++) {
             x = b[i]*c[i] + a[i]*d[i] + e[i];
             a[i] = x-(real_t)1.0;
             b[i] = x;
-        }
+        }*/
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1281");
 }
 
 // %2.9
