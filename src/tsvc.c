@@ -1091,7 +1091,7 @@ real_t s231(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; ++i) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j - 1][i] + bb[j][i];
@@ -4075,8 +4075,8 @@ int main(int argc, char ** argv){
         // LOOP(s1221_tuned, NULL, TUNED),
         LOOP(s222, NULL, 0),
         // LOOP(s222_tuned, NULL, TUNED),
-        LOOP(s231, NULL, 0),
-        // LOOP(s231_tuned, NULL, TUNED),
+        LOOP(s231, NULL, LOOP_RESTRUCTURING),
+        LOOP(s231_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s232, NULL, 0),
         // LOOP(s232_tuned, NULL, TUNED),
         LOOP(s1232, NULL, 0),

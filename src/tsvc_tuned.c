@@ -1652,20 +1652,29 @@ real_t s231_tuned(struct args_t * func_args)
 //    loop interchange
 //    loop with data dependency
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s231");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; ++i) {
-            for (int j = 1; j < LEN_2D; j++) {
-                aa[j][i] = aa[j - 1][i] + bb[j][i];
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            float *ptr_aa = aa[j - 1];
+            float *ptr_bb = bb[j];
+            float *ptr_des = aa[j];
+            vfloat32m8_t aavec, bbvec, temp;
+            size_t n = LEN_2D;
+            for (size_t vl; n > 0; n -= vl, ptr_aa += vl, ptr_bb += vl, ptr_des += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                aavec = __riscv_vle32_v_f32m8(ptr_aa, vl);
+                bbvec = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                temp = __riscv_vfadd_vv_f32m8(aavec, bbvec, vl);
+                __riscv_vse32_v_f32m8(ptr_des, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s231");
 }
 
 // %2.3
