@@ -1186,7 +1186,7 @@ real_t s2233(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -4083,8 +4083,8 @@ int main(int argc, char ** argv){
         // LOOP(s1232_tuned, NULL, TUNED),
         LOOP(s233, NULL, 0),
         // LOOP(s233_tuned, NULL, TUNED),
-        LOOP(s2233, NULL, 0),
-        // LOOP(s2233_tuned, NULL, TUNED),
+        LOOP(s2233, NULL, LOOP_RESTRUCTURING),
+        LOOP(s2233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s235, NULL, 0),
         // LOOP(s235_tuned, NULL, TUNED),
         LOOP(s241, NULL, 0),
