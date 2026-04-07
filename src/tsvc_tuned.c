@@ -1676,20 +1676,38 @@ real_t s232_tuned(struct args_t * func_args)
 //    loop interchange
 //    interchanging of triangular loops
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s232");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
-        for (int j = 1; j < LEN_2D; j++) {
-            for (int i = 1; i <= j; i++) {
-                aa[j][i] = aa[j][i-1]*aa[j][i-1]+bb[j][i];
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int i = 1; i < LEN_2D; i++) {
+            int j = i;
+            int n = LEN_2D - j;
+
+            // generate index [0, 1*stride, 2*stride, ...]
+            size_t vlmax = __riscv_vsetvlmax_e32m8();
+            uint32_t byte_stride = LEN_2D * sizeof(float);
+            vuint32m8_t v_index = __riscv_vid_v_u32m8(vlmax);
+            v_index = __riscv_vmul_vx_u32m8(v_index, byte_stride, vlmax);
+
+            float *ptr_aa = &aa[j][i - 1];
+            float *ptr_bb = &bb[j][i];
+            float *ptr_des = &aa[j][i];
+            vfloat32m8_t aavec, bbvec, temp;
+
+            for (size_t vl; n > 0; n -= vl, ptr_aa += vl * LEN_2D, ptr_bb += vl * LEN_2D, ptr_des += vl * LEN_2D) {
+                vl = __riscv_vsetvl_e32m8(n);
+                aavec = __riscv_vluxei32_v_f32m8(ptr_aa, v_index, vl);
+                bbvec = __riscv_vluxei32_v_f32m8(ptr_bb, v_index, vl);
+                temp = __riscv_vfmacc_vv_f32m8(bbvec, aavec, aavec, vl);
+                __riscv_vsuxei32_v_f32m8(ptr_des, v_index, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s232");
 }
 
 real_t s1232_tuned(struct args_t * func_args)

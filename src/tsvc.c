@@ -1115,7 +1115,7 @@ real_t s232(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i <= j; i++) {
                 aa[j][i] = aa[j][i-1]*aa[j][i-1]+bb[j][i];
@@ -4077,8 +4077,8 @@ int main(int argc, char ** argv){
         // LOOP(s222_tuned, NULL, TUNED),
         LOOP(s231, NULL, 0),
         // LOOP(s231_tuned, NULL, TUNED),
-        LOOP(s232, NULL, 0),
-        // LOOP(s232_tuned, NULL, TUNED),
+        LOOP(s232, NULL, LOOP_RESTRUCTURING),
+        LOOP(s232_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s1232, NULL, 0),
         // LOOP(s1232_tuned, NULL, TUNED),
         LOOP(s233, NULL, 0),
