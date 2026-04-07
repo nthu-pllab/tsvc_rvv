@@ -1722,23 +1722,42 @@ real_t s233_tuned(struct args_t * func_args)
 //    loop interchange
 //    interchanging with one of two inner loops
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s233");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
-        for (int i = 1; i < LEN_2D; i++) {
-            for (int j = 1; j < LEN_2D; j++) {
-                aa[j][i] = aa[j-1][i] + cc[j][i];
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            float *ptr_aa_curr = &aa[j][1];
+            float *ptr_aa_prev = &aa[j-1][1];
+            float *ptr_cc = &cc[j][1];
+            size_t n = LEN_2D - 1;
+            for (size_t vl; n > 0; n -= vl, ptr_aa_curr += vl, ptr_aa_prev += vl, ptr_cc += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t aavec = __riscv_vle32_v_f32m8(ptr_aa_prev, vl);
+                vfloat32m8_t ccvec   = __riscv_vle32_v_f32m8(ptr_cc, vl);
+                vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(aavec, ccvec, vl);
+                __riscv_vse32_v_f32m8(ptr_aa_curr, res, vl);
             }
-            for (int j = 1; j < LEN_2D; j++) {
-                bb[j][i] = bb[j][i-1] + cc[j][i];
+        }
+        for (int i = 1; i < LEN_2D; i++) {
+            float *ptr_bb_curr = &bb[1][i];
+            float *ptr_bb_prev = &bb[1][i-1];
+            float *ptr_cc = &cc[1][i];
+            size_t stride = LEN_2D * sizeof(float);
+            size_t n = LEN_2D - 1;
+            for (size_t vl; n > 0; n -= vl, ptr_bb_curr += vl * LEN_2D, ptr_bb_prev += vl * LEN_2D, ptr_cc += vl * LEN_2D) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t bbvec = __riscv_vlse32_v_f32m8(ptr_bb_prev, stride, vl);
+                vfloat32m8_t ccvec  = __riscv_vlse32_v_f32m8(ptr_cc, stride, vl);
+                vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(bbvec, ccvec, vl);
+                __riscv_vsse32_v_f32m8(ptr_bb_curr, stride, res, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s233");
 }
 
 real_t s2233_tuned(struct args_t * func_args)
