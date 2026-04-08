@@ -4210,19 +4210,104 @@ real_t s322_tuned(struct args_t * func_args)
 
 //    recurrences
 //    second order linear recurrence
+//    a[i]=a[i]+b[i]a[i−1]+c[i]a[i−2] -> V[i]=M[i]V[i−1]+A[i]
+//    (A2​,M2​)∘(A1​,M1​)=(A2​+M2​A1​,M2​M1​)
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s322");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
-        for (int i = 2; i < LEN_1D; i++) {
-            a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        //a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
+        // 初始條件：prev = [a[1], a[0]]^T
+        real_t prev0 = a[1];   // x[i-1]
+        real_t prev1 = a[0];   // x[i-2]
+
+        size_t avl = LEN_1D - 2;
+        real_t *ptr_a = &a[2];
+        real_t *ptr_b = &b[2];
+        real_t *ptr_c = &c[2];
+
+        while(avl > 0){
+            size_t vl = __riscv_vsetvl_e32m2(avl);
+            real_t prev0_before_chunk = prev0;
+
+            vfloat32m2_t va = __riscv_vle32_v_f32m2(ptr_a, vl);
+            vfloat32m2_t vb = __riscv_vle32_v_f32m2(ptr_b, vl);
+            vfloat32m2_t vc = __riscv_vle32_v_f32m2(ptr_c, vl);
+            /*
+            a[i]   =  b[i] c[i]  *  a[i-1]  + a[i]
+            a[i-1]    1    0        a[i-2]    0
+
+            V[i]   =  M[i]       *  V[i-1]  + A[i]
+            */
+            vfloat32m2_t vA0 = va;// A[i][0] = a[i]
+            vfloat32m2_t vA1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);// A[i][1] = 0
+            vfloat32m2_t vM00 = vb;// M[0][0] = b[i]
+            vfloat32m2_t vM01 = vc;// M[0][1] = c[i]
+            vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);  // M[1][0] = 1
+            vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);  // M[1][1] = 0
+
+            for (size_t s = 1; s < vl; s *= 2) {
+                // identity: A=(0,0), M=I=[[1,0],[0,1]]
+                vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+                vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
+
+                // slide left operand (index k-s)
+                vfloat32m2_t sA0  = __riscv_vslideup_vx_f32m2(zero, vA0,  s, vl);
+                vfloat32m2_t sA1  = __riscv_vslideup_vx_f32m2(zero, vA1,  s, vl);
+                
+                /*
+                補
+                1 0
+                0 1
+                */
+                vfloat32m2_t sM00 = __riscv_vslideup_vx_f32m2(one,  vM00, s, vl);
+                vfloat32m2_t sM01 = __riscv_vslideup_vx_f32m2(zero, vM01, s, vl);
+                vfloat32m2_t sM10 = __riscv_vslideup_vx_f32m2(zero, vM10, s, vl);
+                vfloat32m2_t sM11 = __riscv_vslideup_vx_f32m2(one,  vM11, s, vl);
+
+                // newA = A + M * sA
+                // [vA0] + [vM00 vM01] [sA0]
+                // [vA1]   [vM10 vM11] [sA1]
+                vfloat32m2_t newA0 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA0, vM00, sA0, vl), vM01, sA1, vl);
+                vfloat32m2_t newA1 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA1, vM10, sA0, vl), vM11, sA1, vl);
+
+                // newM00 = vM00*sM00 + vM01*sM10
+                // newM01 = vM00*sM01 + vM01*sM11
+                // newM10 = vM10*sM00 + vM11*sM10
+                // newM11 = vM10*sM01 + vM11*sM11
+                vfloat32m2_t newM00 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM00, vl), vM01, sM10, vl);
+                vfloat32m2_t newM01 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM01, vl), vM01, sM11, vl);
+                vfloat32m2_t newM10 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM00, vl), vM11, sM10, vl);
+                vfloat32m2_t newM11 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM01, vl),vM11, sM11, vl);
+
+                vA0 = newA0; vA1 = newA1;
+                vM00 = newM00; vM01 = newM01;
+                vM10 = newM10; vM11 = newM11;
+            }
+            // result = A + M * prev
+            // result[0] = A0 + M00*prev0 + M01*prev1
+            vfloat32m2_t vresult = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(vA0, prev0, vM00, vl), prev1, vM01, vl);
+            __riscv_vse32_v_f32m2(ptr_a, vresult, vl);
+
+            // 更新 prev：取最後兩個元素
+            vfloat32m2_t vlast  = __riscv_vslidedown_vx_f32m2(vresult, vl - 1, vl);
+            vfloat32m2_t vsecond = __riscv_vslidedown_vx_f32m2(vresult, vl - 2, vl);
+            prev0 = __riscv_vfmv_f_s_f32m2_f32(vlast);    // a[i-1]
+            prev1 = __riscv_vfmv_f_s_f32m2_f32(vsecond);  // a[i-2]
+            // vl=1 的邊界情況
+            if (vl == 1) prev1 = prev0_before_chunk; // 需額外保存
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s322");
 }
 
 // %3.2
