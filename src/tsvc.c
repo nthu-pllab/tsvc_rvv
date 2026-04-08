@@ -2714,7 +2714,7 @@ real_t s322(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 2; i < LEN_1D; i++) {
             a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
         }
@@ -4199,14 +4199,14 @@ int main(int argc, char ** argv){
         LOOP(s3113_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s321, NULL, RECURRENCES),
         LOOP(s321_tuned, NULL, RECURRENCES|TUNED),
-        LOOP(s322, NULL, 0),
-        // LOOP(s322_tuned, NULL, TUNED),
+        LOOP(s322, NULL, RECURRENCES),
+        LOOP(s322_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s323, NULL, RECURRENCES),
         LOOP(s323_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s331, NULL, SEARCHING),
         LOOP(s331_tuned, NULL, SEARCHING|TUNED),
         LOOP(s332, &s1, 0),
-        // LOOP(s332_tuned, &s1, TUNED),
+        //LOOP(s332_tuned, &s1, TUNED),
         LOOP(s341, NULL, PACKING),
         LOOP(s341_tuned, NULL, PACKING|TUNED),
         LOOP(s342, NULL, PACKING),
