@@ -3382,21 +3382,49 @@ real_t s2102_tuned(struct args_t * func_args)
 //    diagonals
 //    identity matrix, best results vectorize both inner and outer loops
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s2102");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                aa[j][i] = (real_t)0.;
+    const uint32_t stride_bytes = (LEN_2D+1)*sizeof(float);
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
+        for(int i = 0;i < LEN_2D; i++){
+            size_t avl = LEN_2D;
+            size_t j =0;
+
+            while(avl > 0){
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                //全部清0
+                vfloat32m8_t zero = __riscv_vfmv_v_f_f32m8(0., vl);
+                __riscv_vse32_v_f32m8(&aa[i][j], zero, vl);
+                j += vl;
+                avl -= vl;
             }
-            aa[i][i] = (real_t)1.;
         }
+        //對角線1
+        size_t avl = LEN_2D;
+        size_t i = 0;
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vuint32m8_t idx       = __riscv_vid_v_u32m8(vl);
+            vuint32m8_t idx_shift = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
+            vuint32m8_t offset = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
+
+            vfloat32m8_t one = __riscv_vfmv_v_f_f32m8(1.0f, vl);
+            __riscv_vsuxei32_v_f32m8((float *)aa, offset, one, vl);
+
+            i   += vl;
+            avl -= vl;
+        }
+        
+
+        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2102");
 }
 
 // %2.11
