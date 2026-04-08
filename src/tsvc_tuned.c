@@ -1758,23 +1758,42 @@ real_t s233_tuned(struct args_t * func_args)
 //    loop interchange
 //    interchanging with one of two inner loops
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s233");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
-        for (int i = 1; i < LEN_2D; i++) {
-            for (int j = 1; j < LEN_2D; j++) {
-                aa[j][i] = aa[j-1][i] + cc[j][i];
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int j = 1; j < LEN_2D; j++) {
+            float *ptr_aa_curr = &aa[j][1];
+            float *ptr_aa_prev = &aa[j-1][1];
+            float *ptr_cc = &cc[j][1];
+            size_t n = LEN_2D - 1;
+            for (size_t vl; n > 0; n -= vl, ptr_aa_curr += vl, ptr_aa_prev += vl, ptr_cc += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t aavec = __riscv_vle32_v_f32m8(ptr_aa_prev, vl);
+                vfloat32m8_t ccvec   = __riscv_vle32_v_f32m8(ptr_cc, vl);
+                vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(aavec, ccvec, vl);
+                __riscv_vse32_v_f32m8(ptr_aa_curr, res, vl);
             }
-            for (int j = 1; j < LEN_2D; j++) {
-                bb[j][i] = bb[j][i-1] + cc[j][i];
+        }
+        for (int i = 1; i < LEN_2D; i++) {
+            float *ptr_bb_curr = &bb[1][i];
+            float *ptr_bb_prev = &bb[1][i-1];
+            float *ptr_cc = &cc[1][i];
+            size_t stride = LEN_2D * sizeof(float);
+            size_t n = LEN_2D - 1;
+            for (size_t vl; n > 0; n -= vl, ptr_bb_curr += vl * LEN_2D, ptr_bb_prev += vl * LEN_2D, ptr_cc += vl * LEN_2D) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t bbvec = __riscv_vlse32_v_f32m8(ptr_bb_prev, stride, vl);
+                vfloat32m8_t ccvec  = __riscv_vlse32_v_f32m8(ptr_cc, stride, vl);
+                vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(bbvec, ccvec, vl);
+                __riscv_vsse32_v_f32m8(ptr_bb_curr, stride, res, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s233");
 }
 
 real_t s2233_tuned(struct args_t * func_args)
@@ -3167,21 +3186,45 @@ real_t s1281_tuned(struct args_t * func_args)
 //    index set splitting
 //    reverse data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1281");
+    BENCH_START(func_args);
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) {
+        int n = LEN_1D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        float *ptr_d = d;
+        float *ptr_e = e;
+
+        for(size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+            vfloat32m8_t evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+
+            vfloat32m8_t res = __riscv_vfmacc_vv_f32m8(evec, avec, dvec, vl);   // e + a*d
+            vfloat32m8_t res1 = __riscv_vfmacc_vv_f32m8(res, bvec, cvec, vl);   // res + b*c
+
+            // ares = x - 1.0
+            vfloat32m8_t ares = __riscv_vfsub_vf_f32m8(res1, 1.0f, vl);
+
+            __riscv_vse32_v_f32m8(ptr_a, ares, vl);  // a[i] = x - 1.0
+            __riscv_vse32_v_f32m8(ptr_b, res1, vl);  // b[i] = x
+        }
+        /*for (int i = 0; i < LEN_1D; i++) {
             x = b[i]*c[i] + a[i]*d[i] + e[i];
             a[i] = x-(real_t)1.0;
             b[i] = x;
-        }
+        }*/
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1281");
 }
 
 // %2.9
@@ -3192,21 +3235,34 @@ real_t s291_tuned(struct args_t * func_args)
 //    loop peeling
 //    wrap around variable, 1 level
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s291");
+    BENCH_START(func_args);
 
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
-        im1 = LEN_1D-1;
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + b[im1]) * (real_t).5;
-            im1 = i;
+        // i=0：邊界特例
+        a[0] = (b[0] + b[LEN_1D-1]) * 0.5f;
+
+        size_t avl = LEN_1D - 1;
+        size_t i = 1;
+
+        while(avl > 0){
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(&b[i], vl);
+            vfloat32m8_t bvec_im1 = __riscv_vle32_v_f32m8(&b[i-1], vl);
+            vfloat32m8_t res = __riscv_vfadd_vv_f32m8(bvec, bvec_im1, vl);
+            res = __riscv_vfmul_vf_f32m8(res, 0.5f, vl);
+            __riscv_vse32_v_f32m8(&a[i], res, vl);
+
+            avl -= vl;
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s291");
 }
 
 // %2.9
@@ -3218,23 +3274,35 @@ real_t s292_tuned(struct args_t * func_args)
 //    wrap around variable, 2 levels
 //    similar to S291
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s292");
+    BENCH_START(func_args);
 
-    int im1, im2;
+
     for (int nl = 0; nl < iterations; nl++) {
-        im1 = LEN_1D-1;
-        im2 = LEN_1D-2;
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + b[im1] + b[im2]) * (real_t).333;
-            im2 = im1;
-            im1 = i;
-        }
+        a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * 0.333f;
+        a[1] = (b[1] + b[0] + b[LEN_1D-1]) * 0.333f;
+
+        size_t avl = LEN_1D - 2;
+        size_t i = 2;
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(&b[i], vl);
+            vfloat32m8_t bvec_im1 = __riscv_vle32_v_f32m8(&b[i-1], vl);
+            vfloat32m8_t bvec_im2 = __riscv_vle32_v_f32m8(&b[i-2], vl);
+            vfloat32m8_t res = __riscv_vfadd_vv_f32m8(bvec, bvec_im1, vl);
+            res = __riscv_vfadd_vv_f32m8(res, bvec_im2, vl);
+            res = __riscv_vfmul_vf_f32m8(res, 0.333f, vl);
+            __riscv_vse32_v_f32m8(&a[i], res, vl);
+
+            avl -= vl;
+            i += vl;
+        }                   
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s292");
 }
 
 real_t s293_tuned(struct args_t * func_args)
@@ -3269,18 +3337,40 @@ real_t s2101_tuned(struct args_t * func_args)
 //    main diagonal calculation
 //    jump in data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s2101");
+    BENCH_START(func_args);
 
+    // 每跨一個對角元素 = (LEN_2D + 1) 個 float = (LEN_2D + 1) * 4 bytes
+    const uint32_t stride_bytes = (LEN_2D + 1) * sizeof(float);
     for (int nl = 0; nl < 10*iterations; nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            aa[i][i] += bb[i][i] * cc[i][i];
+        size_t avl = LEN_2D;
+        size_t i = 0;
+
+        while (avl > 0){
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            //產生 [0, 1, 2, ..., vl-1] 的 index 向量
+            vuint32m8_t idx        = __riscv_vid_v_u32m8(vl);
+            vuint32m8_t idx_shift  = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
+            vuint32m8_t offset     = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
+
+            vfloat32m8_t avec = __riscv_vluxei32_v_f32m8((const float*)aa, offset, vl); 
+            vfloat32m8_t bvec = __riscv_vluxei32_v_f32m8((const float*)bb, offset, vl);
+            vfloat32m8_t cvec = __riscv_vluxei32_v_f32m8((const float*)cc, offset, vl);
+
+            avec = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            
+            __riscv_vsuxei32_v_f32m8((float*)aa, offset, avec, vl); 
+
+            avl -= vl;
+            i += vl;
         }
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2101");
 }
 
 // %2.12
@@ -4238,19 +4328,104 @@ real_t s322_tuned(struct args_t * func_args)
 
 //    recurrences
 //    second order linear recurrence
+//    a[i]=a[i]+b[i]a[i−1]+c[i]a[i−2] -> V[i]=M[i]V[i−1]+A[i]
+//    (A2​,M2​)∘(A1​,M1​)=(A2​+M2​A1​,M2​M1​)
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s322");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
-        for (int i = 2; i < LEN_1D; i++) {
-            a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        //a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
+        // 初始條件：prev = [a[1], a[0]]^T
+        real_t prev0 = a[1];   // x[i-1]
+        real_t prev1 = a[0];   // x[i-2]
+
+        size_t avl = LEN_1D - 2;
+        real_t *ptr_a = &a[2];
+        real_t *ptr_b = &b[2];
+        real_t *ptr_c = &c[2];
+
+        while(avl > 0){
+            size_t vl = __riscv_vsetvl_e32m2(avl);
+            real_t prev0_before_chunk = prev0;
+
+            vfloat32m2_t va = __riscv_vle32_v_f32m2(ptr_a, vl);
+            vfloat32m2_t vb = __riscv_vle32_v_f32m2(ptr_b, vl);
+            vfloat32m2_t vc = __riscv_vle32_v_f32m2(ptr_c, vl);
+            /*
+            a[i]   =  b[i] c[i]  *  a[i-1]  + a[i]
+            a[i-1]    1    0        a[i-2]    0
+
+            V[i]   =  M[i]       *  V[i-1]  + A[i]
+            */
+            vfloat32m2_t vA0 = va;// A[i][0] = a[i]
+            vfloat32m2_t vA1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);// A[i][1] = 0
+            vfloat32m2_t vM00 = vb;// M[0][0] = b[i]
+            vfloat32m2_t vM01 = vc;// M[0][1] = c[i]
+            vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);  // M[1][0] = 1
+            vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);  // M[1][1] = 0
+
+            for (size_t s = 1; s < vl; s *= 2) {
+                // identity: A=(0,0), M=I=[[1,0],[0,1]]
+                vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+                vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
+
+                // slide left operand (index k-s)
+                vfloat32m2_t sA0  = __riscv_vslideup_vx_f32m2(zero, vA0,  s, vl);
+                vfloat32m2_t sA1  = __riscv_vslideup_vx_f32m2(zero, vA1,  s, vl);
+                
+                /*
+                補
+                1 0
+                0 1
+                */
+                vfloat32m2_t sM00 = __riscv_vslideup_vx_f32m2(one,  vM00, s, vl);
+                vfloat32m2_t sM01 = __riscv_vslideup_vx_f32m2(zero, vM01, s, vl);
+                vfloat32m2_t sM10 = __riscv_vslideup_vx_f32m2(zero, vM10, s, vl);
+                vfloat32m2_t sM11 = __riscv_vslideup_vx_f32m2(one,  vM11, s, vl);
+
+                // newA = A + M * sA
+                // [vA0] + [vM00 vM01] [sA0]
+                // [vA1]   [vM10 vM11] [sA1]
+                vfloat32m2_t newA0 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA0, vM00, sA0, vl), vM01, sA1, vl);
+                vfloat32m2_t newA1 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA1, vM10, sA0, vl), vM11, sA1, vl);
+
+                // newM00 = vM00*sM00 + vM01*sM10
+                // newM01 = vM00*sM01 + vM01*sM11
+                // newM10 = vM10*sM00 + vM11*sM10
+                // newM11 = vM10*sM01 + vM11*sM11
+                vfloat32m2_t newM00 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM00, vl), vM01, sM10, vl);
+                vfloat32m2_t newM01 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM01, vl), vM01, sM11, vl);
+                vfloat32m2_t newM10 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM00, vl), vM11, sM10, vl);
+                vfloat32m2_t newM11 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM01, vl),vM11, sM11, vl);
+
+                vA0 = newA0; vA1 = newA1;
+                vM00 = newM00; vM01 = newM01;
+                vM10 = newM10; vM11 = newM11;
+            }
+            // result = A + M * prev
+            // result[0] = A0 + M00*prev0 + M01*prev1
+            vfloat32m2_t vresult = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(vA0, prev0, vM00, vl), prev1, vM01, vl);
+            __riscv_vse32_v_f32m2(ptr_a, vresult, vl);
+
+            // 更新 prev：取最後兩個元素
+            vfloat32m2_t vlast  = __riscv_vslidedown_vx_f32m2(vresult, vl - 1, vl);
+            vfloat32m2_t vsecond = __riscv_vslidedown_vx_f32m2(vresult, vl - 2, vl);
+            prev0 = __riscv_vfmv_f_s_f32m2_f32(vlast);    // a[i-1]
+            prev1 = __riscv_vfmv_f_s_f32m2_f32(vsecond);  // a[i-2]
+            // vl=1 的邊界情況
+            if (vl == 1) prev1 = prev0_before_chunk; // 需額外保存
+
+            ptr_a += vl;
+            ptr_b += vl;
+            ptr_c += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s322");
 }
 
 // %3.2

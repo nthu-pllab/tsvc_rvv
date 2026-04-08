@@ -534,7 +534,7 @@ int initialise_arrays(const char* name)
         set_1d_array(a, LEN_1D,zero,unit);
         set_1d_array(b, LEN_1D, one,unit);
         set_1d_array(c, LEN_1D, one,unit);
-    } else if (!strcmp(name, "1s281")) {
+    } else if (!strcmp(name, "s1281")) {
         set_1d_array(a, LEN_1D,zero,unit);
         set_1d_array(b, LEN_1D, one,unit);
         set_1d_array(c, LEN_1D, one,unit);

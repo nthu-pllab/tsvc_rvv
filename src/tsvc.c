@@ -1161,7 +1161,7 @@ real_t s233(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -2714,7 +2714,7 @@ real_t s322(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 2; i < LEN_1D; i++) {
             a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
         }
@@ -4081,8 +4081,8 @@ int main(int argc, char ** argv){
         LOOP(s232_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s1232, NULL, LOOP_RESTRUCTURING),
         LOOP(s1232_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
-        LOOP(s233, NULL, 0),
-        // LOOP(s233_tuned, NULL, TUNED),
+        LOOP(s233, NULL, LOOP_RESTRUCTURING),
+        LOOP(s233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s2233, NULL, LOOP_RESTRUCTURING),
         LOOP(s2233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s235, NULL, 0),
@@ -4153,16 +4153,16 @@ int main(int argc, char ** argv){
         LOOP(s2712_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s281, NULL, CROSSING_THRESHOLDS),
         LOOP(s281_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
-        LOOP(s1281, NULL, 0),
-        // LOOP(s1281_tuned, NULL, TUNED),
-        LOOP(s291, NULL, 0),
-        // LOOP(s291_tuned, NULL, TUNED),
-        LOOP(s292, NULL, 0),
-        // LOOP(s292_tuned, NULL, TUNED),
+        LOOP(s1281, NULL, CROSSING_THRESHOLDS),
+        LOOP(s1281_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
+        LOOP(s291, NULL, CROSSING_THRESHOLDS),
+        LOOP(s291_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
+        LOOP(s292, NULL, CROSSING_THRESHOLDS),
+        LOOP(s292_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s293, NULL, CROSSING_THRESHOLDS),
         LOOP(s293_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
-        LOOP(s2101, NULL, 0),
-        // LOOP(s2101_tuned, NULL, TUNED),
+        LOOP(s2101, NULL, CROSSING_THRESHOLDS),
+        LOOP(s2101_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s2102, NULL, CROSSING_THRESHOLDS),
         LOOP(s2102_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s2111, NULL, 0),
@@ -4199,14 +4199,14 @@ int main(int argc, char ** argv){
         LOOP(s3113_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s321, NULL, RECURRENCES),
         LOOP(s321_tuned, NULL, RECURRENCES|TUNED),
-        LOOP(s322, NULL, 0),
-        // LOOP(s322_tuned, NULL, TUNED),
+        LOOP(s322, NULL, RECURRENCES),
+        LOOP(s322_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s323, NULL, RECURRENCES),
         LOOP(s323_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s331, NULL, SEARCHING),
         LOOP(s331_tuned, NULL, SEARCHING|TUNED),
         LOOP(s332, &s1, 0),
-        // LOOP(s332_tuned, &s1, TUNED),
+        //LOOP(s332_tuned, &s1, TUNED),
         LOOP(s341, NULL, PACKING),
         LOOP(s341_tuned, NULL, PACKING|TUNED),
         LOOP(s342, NULL, PACKING),
