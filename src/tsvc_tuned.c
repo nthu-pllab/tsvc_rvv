@@ -3242,23 +3242,35 @@ real_t s292_tuned(struct args_t * func_args)
 //    wrap around variable, 2 levels
 //    similar to S291
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s292");
+    BENCH_START(func_args);
 
-    int im1, im2;
+
     for (int nl = 0; nl < iterations; nl++) {
-        im1 = LEN_1D-1;
-        im2 = LEN_1D-2;
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + b[im1] + b[im2]) * (real_t).333;
-            im2 = im1;
-            im1 = i;
-        }
+        a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * 0.333f;
+        a[1] = (b[1] + b[0] + b[LEN_1D-1]) * 0.333f;
+
+        size_t avl = LEN_1D - 2;
+        size_t i = 2;
+
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(&b[i], vl);
+            vfloat32m8_t bvec_im1 = __riscv_vle32_v_f32m8(&b[i-1], vl);
+            vfloat32m8_t bvec_im2 = __riscv_vle32_v_f32m8(&b[i-2], vl);
+            vfloat32m8_t res = __riscv_vfadd_vv_f32m8(bvec, bvec_im1, vl);
+            res = __riscv_vfadd_vv_f32m8(res, bvec_im2, vl);
+            res = __riscv_vfmul_vf_f32m8(res, 0.333f, vl);
+            __riscv_vse32_v_f32m8(&a[i], res, vl);
+
+            avl -= vl;
+            i += vl;
+        }                   
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s292");
 }
 
 real_t s293_tuned(struct args_t * func_args)
