@@ -3269,18 +3269,40 @@ real_t s2101_tuned(struct args_t * func_args)
 //    main diagonal calculation
 //    jump in data access
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s2101");
+    BENCH_START(func_args);
 
+    // 每跨一個對角元素 = (LEN_2D + 1) 個 float = (LEN_2D + 1) * 4 bytes
+    const uint32_t stride_bytes = (LEN_2D + 1) * sizeof(float);
     for (int nl = 0; nl < 10*iterations; nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            aa[i][i] += bb[i][i] * cc[i][i];
+        size_t avl = LEN_2D;
+        size_t i = 0;
+
+        while (avl > 0){
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            //產生 [0, 1, 2, ..., vl-1] 的 index 向量
+            vuint32m8_t idx        = __riscv_vid_v_u32m8(vl);
+            vuint32m8_t idx_shift  = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
+            vuint32m8_t offset     = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
+
+            vfloat32m8_t avec = __riscv_vluxei32_v_f32m8((const float*)aa, offset, vl); 
+            vfloat32m8_t bvec = __riscv_vluxei32_v_f32m8((const float*)bb, offset, vl);
+            vfloat32m8_t cvec = __riscv_vluxei32_v_f32m8((const float*)cc, offset, vl);
+
+            avec = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            
+            __riscv_vsuxei32_v_f32m8((float*)aa, offset, avec, vl); 
+
+            avl -= vl;
+            i += vl;
         }
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2101");
 }
 
 // %2.12
