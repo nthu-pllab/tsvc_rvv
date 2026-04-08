@@ -2214,7 +2214,7 @@ real_t s2102(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 aa[j][i] = (real_t)0.;

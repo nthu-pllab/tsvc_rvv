@@ -3385,7 +3385,7 @@ real_t s2102_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     const uint32_t stride_bytes = (LEN_2D+1)*sizeof(float);
-    for (int nl = 0; nl < 100*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         for(int i = 0;i < LEN_2D; i++){
             size_t avl = LEN_2D;
             size_t j =0;
