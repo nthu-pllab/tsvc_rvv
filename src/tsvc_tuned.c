@@ -3235,21 +3235,34 @@ real_t s291_tuned(struct args_t * func_args)
 //    loop peeling
 //    wrap around variable, 1 level
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s291");
+    BENCH_START(func_args);
 
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
-        im1 = LEN_1D-1;
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + b[im1]) * (real_t).5;
-            im1 = i;
+        // i=0：邊界特例
+        a[0] = (b[0] + b[LEN_1D-1]) * 0.5f;
+
+        size_t avl = LEN_1D - 1;
+        size_t i = 1;
+
+        while(avl > 0){
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(&b[i], vl);
+            vfloat32m8_t bvec_im1 = __riscv_vle32_v_f32m8(&b[i-1], vl);
+            vfloat32m8_t res = __riscv_vfadd_vv_f32m8(bvec, bvec_im1, vl);
+            res = __riscv_vfmul_vf_f32m8(res, 0.5f, vl);
+            __riscv_vse32_v_f32m8(&a[i], res, vl);
+
+            avl -= vl;
+            i += vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s291");
 }
 
 // %2.9
