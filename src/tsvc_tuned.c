@@ -1848,21 +1848,42 @@ real_t s235_tuned(struct args_t * func_args)
 //    loop interchanging
 //    imperfectly nested loops
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s235");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            a[i] += b[i] * c[i];
-            for (int j = 1; j < LEN_2D; j++) {
-                aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
+    for (int nl = 0; nl < 200*BENCH_ITERS(1, LEN_2D); nl++) {
+        size_t n = LEN_2D;
+        float *ptr_a = a;
+        float *ptr_b = b;
+        float *ptr_c = c;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vfloat32m8_t bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            vfloat32m8_t cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            vfloat32m8_t res =  __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
+            __riscv_vse32_v_f32m8(ptr_a, res, vl);
+        }
+        for (int j = 1; j < LEN_2D; j++) {
+            float *ptr_aa_curr = &aa[j][0];
+            float *ptr_aa_prev = &aa[j-1][0];
+            float *ptr_bb = &bb[j][0];
+            ptr_a = a;
+            size_t n = LEN_2D - 1;
+            for (size_t vl; n > 0; n -= vl, ptr_aa_curr += vl, ptr_aa_prev += vl, ptr_bb += vl, ptr_a += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t v_prev = __riscv_vle32_v_f32m8(ptr_aa_prev, vl);
+                vfloat32m8_t v_bb   = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                vfloat32m8_t v_a    = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t v_res  = __riscv_vfmacc_vv_f32m8(v_prev, v_bb, v_a, vl);
+                __riscv_vse32_v_f32m8(ptr_aa_curr, v_res, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s235");
 }
 
 // %2.4
