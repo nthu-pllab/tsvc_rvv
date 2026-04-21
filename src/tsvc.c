@@ -1074,7 +1074,7 @@ real_t s222(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             e[i] = e[i - 1] * e[i - 1];
@@ -4081,8 +4081,8 @@ int main(int argc, char ** argv){
         LOOP(s221_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s1221, NULL, 0),
         // LOOP(s1221_tuned, NULL, TUNED),
-        LOOP(s222, NULL, 0),
-        // LOOP(s222_tuned, NULL, TUNED),
+        LOOP(s222, NULL, LOOP_RESTRUCTURING),
+        LOOP(s222_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s231, NULL, LOOP_RESTRUCTURING),
         LOOP(s231_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s232, NULL, LOOP_RESTRUCTURING),
