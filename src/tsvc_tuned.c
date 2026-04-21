@@ -4540,8 +4540,8 @@ real_t s332_tuned(struct args_t * func_args)
 
     int t = *(int*)func_args->arg_info;
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s332");
+    BENCH_START(func_args);
 
     int index;
     real_t value;
@@ -4549,19 +4549,24 @@ real_t s332_tuned(struct args_t * func_args)
     for (int nl = 0; nl < iterations; nl++) {
         index = -2;
         value = -1.;
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > t) {
-                index = i;
-                value = a[i];
-                goto L20;
+        int n = LEN_1D;
+        float *ptr_a = a;
+        for (size_t vl; n > 0; n -= vl, ptr_a += vl) {
+            vl = __riscv_vsetvl_e32m8(n);
+            vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(avec, t, vl);
+            long first = __riscv_vfirst_m_b4(mask, vl);
+            if (first != -1) {
+                vfloat32m8_t v_target = __riscv_vslidedown_vx_f32m8(avec, first, vl);
+                value = __riscv_vfmv_f_s_f32m8_f32(v_target);
+                break;
             }
-        }
-L20:
+        } 
         chksum = value + (real_t) index;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
-    gettimeofday(&func_args->t2, NULL);
+    BENCH_STOP(func_args);
     return value;
 }
 
