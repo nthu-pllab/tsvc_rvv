@@ -3458,23 +3458,54 @@ real_t s2102_tuned(struct args_t * func_args)
 
 real_t s2111_tuned(struct args_t * func_args)
 {
+    initialise_arrays("s2111");
+    BENCH_START(func_args);
 
-//    wavefronts, it will make jump in data access
+    // 反對角線 stride：(j,i) → (j+1, i-1) 差 (LEN_2D-1) 個 float
+    const ptrdiff_t stride_bytes = (LEN_2D - 1) * sizeof(float);
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
-        for (int j = 1; j < LEN_2D; j++) {
-            for (int i = 1; i < LEN_2D; i++) {
-                aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
+        for (int d = 2; d <= 2*(LEN_2D-1); d++) {
+            int j_lo = (d <= LEN_2D) ? 1           : (d - LEN_2D + 1);
+            int j_hi = (d <= LEN_2D) ? (d - 1)     : (LEN_2D - 1);
+            // i = d - j，需滿足 1 <= i <= LEN_2D-1
+            // → j_lo = max(1, d-LEN_2D+1), j_hi = min(d-1, LEN_2D-1)
+
+            int diag_len = j_hi - j_lo + 1;
+            if (diag_len <= 0) continue;
+
+            float *ptr_dst  = &aa[j_lo][d - j_lo];
+            float *ptr_left = &aa[j_lo][d - j_lo - 1];  // aa[j][i-1]
+            float *ptr_up   = &aa[j_lo - 1][d - j_lo];  // aa[j-1][i]
+
+            int avl = diag_len;
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+
+                // 固定 stride load，沿反對角線方向
+                vfloat32m8_t left = __riscv_vlse32_v_f32m8(ptr_left, stride_bytes, vl);
+                vfloat32m8_t up   = __riscv_vlse32_v_f32m8(ptr_up,   stride_bytes, vl);
+
+                vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(left, up, vl);
+                res = __riscv_vfdiv_vf_f32m8(res, 1.9f, vl);
+
+                // 固定 stride store
+                __riscv_vsse32_v_f32m8(ptr_dst, stride_bytes, res, vl);
+
+                // 沿對角線前進 vl 個點
+                ptr_left += vl * (LEN_2D - 1);
+                ptr_up   += vl * (LEN_2D - 1);
+                ptr_dst  += vl * (LEN_2D - 1);
+                avl      -= vl;
             }
         }
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s2111");
 }
 
 // **********************************************************
