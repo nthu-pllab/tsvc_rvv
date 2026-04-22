@@ -2244,7 +2244,7 @@ real_t s2111(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i < LEN_2D; i++) {
                 aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
@@ -4173,8 +4173,8 @@ int main(int argc, char ** argv){
         LOOP(s2101_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s2102, NULL, CROSSING_THRESHOLDS),
         LOOP(s2102_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
-        LOOP(s2111, NULL, 0),
-        // LOOP(s2111_tuned, NULL, TUNED),
+        LOOP(s2111, NULL, CROSSING_THRESHOLDS),
+        LOOP(s2111_tuned, NULL, CROSSING_THRESHOLDS|TUNED),
         LOOP(s311, NULL, REDUCTIONS),
         LOOP(s311_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s31111, NULL, REDUCTIONS),
