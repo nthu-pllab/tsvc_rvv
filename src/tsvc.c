@@ -1458,7 +1458,7 @@ real_t s3251(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++){
             a[i+1] = b[i]+c[i];
             b[i]   = c[i]*e[i];
@@ -4113,8 +4113,8 @@ int main(int argc, char ** argv){
         LOOP(s1251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s2251, NULL, EXPANSION),
         LOOP(s2251_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s3251, NULL, 0),
-        // LOOP(s3251_tuned, NULL, TUNED),
+        LOOP(s3251, NULL, EXPANSION),
+        LOOP(s3251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s252, NULL, 0),
         // LOOP(s252_tuned, NULL, TUNED),
         LOOP(s253, NULL, 0),
