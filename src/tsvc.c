@@ -1074,7 +1074,7 @@ real_t s222(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             e[i] = e[i - 1] * e[i - 1];
@@ -1218,7 +1218,7 @@ real_t s235(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 200*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < 200*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             a[i] += b[i] * c[i];
             for (int j = 1; j < LEN_2D; j++) {
@@ -4081,8 +4081,8 @@ int main(int argc, char ** argv){
         LOOP(s221_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s1221, NULL, LOOP_RESTRUCTURING),
         LOOP(s1221_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
-        LOOP(s222, NULL, 0),
-        // LOOP(s222_tuned, NULL, TUNED),
+        LOOP(s222, NULL, LOOP_RESTRUCTURING),
+        LOOP(s222_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s231, NULL, LOOP_RESTRUCTURING),
         LOOP(s231_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s232, NULL, LOOP_RESTRUCTURING),
@@ -4093,8 +4093,8 @@ int main(int argc, char ** argv){
         LOOP(s233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s2233, NULL, LOOP_RESTRUCTURING),
         LOOP(s2233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
-        LOOP(s235, NULL, 0),
-        // LOOP(s235_tuned, NULL, TUNED),
+        LOOP(s235, NULL, LOOP_RESTRUCTURING),
+        LOOP(s235_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s241, NULL, 0),
         // LOOP(s241_tuned, NULL, TUNED),
         LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING),
@@ -4213,8 +4213,8 @@ int main(int argc, char ** argv){
         LOOP(s323_tuned, NULL, RECURRENCES|TUNED),
         LOOP(s331, NULL, SEARCHING),
         LOOP(s331_tuned, NULL, SEARCHING|TUNED),
-        LOOP(s332, &s1, 0),
-        //LOOP(s332_tuned, &s1, TUNED),
+        LOOP(s332, &s1, SEARCHING),
+        LOOP(s332_tuned, &s1, SEARCHING|TUNED),
         LOOP(s341, NULL, PACKING),
         LOOP(s341_tuned, NULL, PACKING|TUNED),
         LOOP(s342, NULL, PACKING),
@@ -4257,8 +4257,8 @@ int main(int argc, char ** argv){
         LOOP(s471_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s481, NULL, CONTROL_FLOW),
         LOOP(s481_tuned, NULL, CONTROL_FLOW|TUNED),
-        LOOP(s482, NULL, 0),
-        // LOOP(s482_tuned, NULL, TUNED),
+        LOOP(s482, NULL, CONTROL_FLOW),
+        LOOP(s482_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s491, ip, INDIRECT_ADDRESSING),
         LOOP(s491_tuned, ip, INDIRECT_ADDRESSING|TUNED),
         LOOP(s4112, (&(struct{int*a;real_t b;}){ip, s1}), INDIRECT_ADDRESSING),
