@@ -2344,11 +2344,12 @@ real_t s253_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    scalar expansio assigned under if
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s253");
+    BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        /*
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 s = a[i] - b[i] * d[i];
@@ -2356,11 +2357,29 @@ real_t s253_tuned(struct args_t * func_args)
                 a[i] = s;
             }
         }
+        */
+        size_t avl = LEN_1D;
+        size_t base = 0;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);      // a[i]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);      // d[i]
+            vbool4_t mask = __riscv_vmfgt_vv_f32m8_b4(va, vb, vl);      // mask = a[i] > b[i]
+            vfloat32m8_t vs = __riscv_vfnmsac_vv_f32m8(va, vb, vd, vl); // s = a[i] - b[i] * d[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
+            vc = __riscv_vfadd_vv_f32m8(vc, vs, vl);                    // c[i] += s
+            __riscv_vse32_v_f32m8_m(mask, &c[base], vc, vl);            // if mask is true, write back c[i]
+            __riscv_vse32_v_f32m8_m(mask, &a[base], vs, vl);            // if mask is true, write back a[i] = s
+        
+            base += vl;
+            avl -= vl;
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s253");
 }
 
 // %2.5
