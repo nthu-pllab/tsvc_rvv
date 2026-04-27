@@ -2318,22 +2318,36 @@ real_t s252_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    loop with ambiguous scalar temporary
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s252");
+    BENCH_START(func_args);
 
     real_t t, s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         t = (real_t) 0.;
-        for (int i = 0; i < LEN_1D; i++) {
-            s = b[i] * c[i];
-            a[i] = s + t;
-            t = s;
+        
+        a[0] = b[0] * c[0];
+        size_t avl = LEN_1D - 1;
+        size_t base = 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
+            vfloat32m8_t vb1 = __riscv_vle32_v_f32m8(&b[base-1], vl);   // b[i-1]
+            vfloat32m8_t vc1 = __riscv_vle32_v_f32m8(&c[base-1], vl);   // c[i-1]
+            vfloat32m8_t vs = __riscv_vfmul_vv_f32m8(vb, vc, vl);       // s = b[i] * c[i]
+            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vb1, vc1, vl);     // t = b[i-1] * c[i-1]
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vs, vt, vl);       // a[i] = s + t
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+
+            base += vl;
+            avl -= vl;
         }
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s252");
 }
 
 // %2.5
