@@ -1612,7 +1612,7 @@ real_t s257(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 a[i] = aa[j][i] - a[i-1];
@@ -4125,8 +4125,8 @@ int main(int argc, char ** argv){
         // LOOP(s255_tuned, NULL, TUNED),
         LOOP(s256, NULL, EXPANSION),
         LOOP(s256_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s257, NULL, 0),
-        // LOOP(s257_tuned, NULL, TUNED),
+        LOOP(s257, NULL, EXPANSION),
+        LOOP(s257_tuned, NULL, EXPANSION|TUNED),
         LOOP(s258, NULL, EXPANSION),
         LOOP(s258_tuned, NULL, EXPANSION|TUNED),
         LOOP(s261, NULL, 0),

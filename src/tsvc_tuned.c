@@ -2497,21 +2497,38 @@ real_t s257_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    array expansion
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s257");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
+        ptrdiff_t stride = (ptrdiff_t)(sizeof(real_t) * LEN_2D); // stride to move from aa[j][i] to aa[j+1][i]
         for (int i = 1; i < LEN_2D; i++) {
-            for (int j = 0; j < LEN_2D; j++) {
-                a[i] = aa[j][i] - a[i-1];
-                aa[j][i] = a[i] + bb[j][i];
+            size_t avl = LEN_2D;
+            size_t base = 0;
+            real_t ai_new = aa[LEN_2D-1][i] - a[i-1]; // a[i] depends on the old aa[LEN_2D-1][i]
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va_prev = __riscv_vfmv_v_f_f32m8(a[i-1], vl);              // broadcast a[i-1]
+                //vuint32m8_t vidx = __riscv_vfmv_v_f_f32m8(LEN_2D, vl);                // broadcast LEN_2D for index calculation
+                //vfloat32m8_t vbb = __riscv_vloxei32_v_f32m8(&bb[base][i], vidx, vl);  // gather bb[j][i]
+                vfloat32m8_t vbb = __riscv_vlse32_v_f32m8(&bb[base][i], stride, vl);    // gather bb[j][i] with strided load
+                //vfloat32m8_t vaa = __riscv_vloxei32_v_f32m8(&aa[base][i], vidx, vl);  // gather aa[j][i]
+                vfloat32m8_t vaa = __riscv_vlse32_v_f32m8(&aa[base][i], stride, vl);    // gather aa[j][i] with strided load
+                vaa = __riscv_vfsub_vv_f32m8(vaa, va_prev, vl);                         // aa[j][i] - a[i-1]
+                vaa = __riscv_vfadd_vv_f32m8(vaa, vbb, vl);                             // aa[j][i] - a[i-1] + bb[j][i]
+                //__riscv_vsoxei32_v_f32m8(&aa[base][i], vidx, vaa, vl);                // scatter to aa[j][i]
+                __riscv_vsse32_v_f32m8(&aa[base][i], stride, vaa, vl);                  // scatter to aa[j][i] with strided store
+                
+                base += vl;
+                avl -= vl;
             }
+            a[i] = ai_new; // last element's value after scatter
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s257");
 }
 
 real_t s258_tuned(struct args_t * func_args)
