@@ -2396,23 +2396,41 @@ real_t s255_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    carry around variables, 2 levels
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s255");
+    BENCH_START(func_args);
 
     real_t x, y;
-    for (int nl = 0; nl < iterations; nl++) {
-        x = b[LEN_1D-1];
-        y = b[LEN_1D-2];
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + x + y) * (real_t).333;
-            y = x;
-            x = b[i];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        //x = b[LEN_1D-1];
+        //y = b[LEN_1D-2];
+        a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * (real_t).333;
+        //a[0] = (b[0] + x + y) * (real_t).333;
+        //y = x;
+        //x = b[0];
+        a[1] = (b[1] + b[0] + b[LEN_1D-1]) * (real_t).333;
+        //a[1] = (b[1] + x + y) * (real_t).333;
+        //y = x;
+        //x = b[1];
+        size_t avl = LEN_1D - 2;
+        size_t base = 2;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
+            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);    // x = b[i-1]
+            vfloat32m8_t vy = __riscv_vle32_v_f32m8(&b[base-2], vl);    // y = b[i-2]
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);       // b[i] + x
+            va = __riscv_vfadd_vv_f32m8(va, vy, vl);       // b[i] + x + y
+            va = __riscv_vfmul_vf_f32m8(va, (real_t).333, vl); // (b[i] + x + y) * 0.333
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+
+            base += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s255");
 }
 
 // %2.5
