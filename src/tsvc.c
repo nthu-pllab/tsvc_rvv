@@ -1367,7 +1367,7 @@ real_t s2244(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i+1] = b[i] + e[i];
             a[i] = b[i] + c[i];
@@ -4105,8 +4105,8 @@ int main(int argc, char ** argv){
         // LOOP(s244_tuned, NULL, TUNED),
         LOOP(s1244, NULL, 0),
         // LOOP(s1244_tuned, NULL, TUNED),
-        LOOP(s2244, NULL, 0),
-        // LOOP(s2244_tuned, NULL, TUNED),
+        LOOP(s2244, NULL, NODE_SPLITTING),
+        LOOP(s2244_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s251, NULL, EXPANSION),
         LOOP(s251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s1251, NULL, EXPANSION),
