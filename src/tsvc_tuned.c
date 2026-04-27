@@ -2085,19 +2085,33 @@ real_t s1244_tuned(struct args_t * func_args)
 //    node splitting
 //    cycle with ture and anti dependency
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s1244");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) {
-            a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];
-            d[i] = a[i] + a[i+1];
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        size_t base = 0;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);          // b[i]
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);          // c[i]
+            vfloat32m8_t va_next = __riscv_vle32_v_f32m8(&a[base + 1], vl); // a[i+1]
+            
+            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vc, vl);      // b[i] + c[i] * c[i] 
+            va = __riscv_vfmacc_vv_f32m8(va, vb, vb, vl);                   // + b[i]*b[i]
+            va = __riscv_vfadd_vv_f32m8(va, vc, vl);                        // + c[i]
+            __riscv_vse32_v_f32m8(&a[base], va, vl);                  
+            vfloat32m8_t vd = __riscv_vfadd_vv_f32m8(va, va_next, vl);      // a[i] + a[i+1]
+            __riscv_vse32_v_f32m8(&d[base], vd, vl);
+
+            base += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s1244");
 }
 
 real_t s2244_tuned(struct args_t * func_args)
