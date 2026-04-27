@@ -1536,7 +1536,7 @@ real_t s254(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         x = b[LEN_1D-1];
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + x) * (real_t).5;
@@ -4119,8 +4119,8 @@ int main(int argc, char ** argv){
         LOOP(s252_tuned, NULL, EXPANSION|TUNED),
         LOOP(s253, NULL, 0),
         // LOOP(s253_tuned, NULL, TUNED),
-        LOOP(s254, NULL, 0),
-        // LOOP(s254_tuned, NULL, TUNED),
+        LOOP(s254, NULL, EXPANSION),
+        LOOP(s254_tuned, NULL, EXPANSION|TUNED),
         LOOP(s255, NULL, 0),
         // LOOP(s255_tuned, NULL, TUNED),
         LOOP(s256, NULL, EXPANSION),
