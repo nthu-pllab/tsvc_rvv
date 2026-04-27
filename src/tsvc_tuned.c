@@ -1900,19 +1900,33 @@ real_t s241_tuned(struct args_t * func_args)
 //    node splitting
 //    preloading necessary to allow vectorization
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s241");
+    BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) {
-            a[i] = b[i] * c[i  ] * d[i];
-            b[i] = a[i] * a[i+1] * d[i];
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        size_t avl = LEN_1D - 1;
+        size_t base = 0;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(&a[base+1], vl); // preload a[i+1]
+            vfloat32m8_t va = __riscv_vfmul_vv_f32m8(vb, vc, vl);
+            va = __riscv_vfmul_vv_f32m8(va, vd, vl);
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+            va1 = __riscv_vfmul_vv_f32m8(va, va1, vl); // a[i] * a[i+1]
+            vb = __riscv_vfmul_vv_f32m8(va1, vd, vl); // a[i] * a[i+1] * d[i]
+            __riscv_vse32_v_f32m8(&b[base], vb, vl);
+
+            base += vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s241");
 }
 
 // %2.4
