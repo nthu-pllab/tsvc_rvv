@@ -2371,21 +2371,37 @@ real_t s254_tuned(struct args_t * func_args)
 //    scalar and array expansion
 //    carry around variable
 
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
+    initialise_arrays("s254");
+    BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        /*
         x = b[LEN_1D-1];
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + x) * (real_t).5;
             x = b[i];
         }
+        */
+        a[0] = (b[0] + b[LEN_1D-1]) * (real_t).5;
+        size_t avl = LEN_1D - 1;
+        size_t base = 1;
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
+            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);    // x = b[i-1]
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);      // b[i] + x
+            va = __riscv_vfmul_vf_f32m8(va, (real_t).5, vl);    // (b[i] + x) * 0.5
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+
+            base += vl;
+            avl -= vl;
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    gettimeofday(&func_args->t2, NULL);
-    return calc_checksum(__func__);
+    BENCH_STOP(func_args);
+    return calc_checksum("s254");
 }
 
 // %2.5
