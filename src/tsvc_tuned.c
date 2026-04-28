@@ -3165,7 +3165,7 @@ real_t s279_tuned(struct args_t * func_args)
     initialise_arrays("s279");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
         float *ptr_a = a;
         float *ptr_b = b;
@@ -3191,6 +3191,9 @@ real_t s279_tuned(struct args_t * func_args)
             mask1 = __riscv_vmand_mm_b4(mask2, mask3, vl);
             temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
             __riscv_vse32_v_f32m8_m(mask1, ptr_c, temp, vl);
+            bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
             temp = __riscv_vfmacc_vv_f32m8(bvec, cvec, dvec, vl);
             __riscv_vse32_v_f32m8(ptr_a, temp, vl);
         }
