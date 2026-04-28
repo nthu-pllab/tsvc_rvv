@@ -1117,7 +1117,7 @@ real_t s161_tuned(struct args_t * func_args)
         size_t n = LEN_1D - 1;
         float *ptr_a = a;
         float *ptr_b = b;
-        float *ptr_c = c + 1;
+        float *ptr_c = c;
         float *ptr_d = d;
         float *ptr_e = e;
         vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
