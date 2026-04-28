@@ -1509,7 +1509,7 @@ real_t s253(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 s = a[i] - b[i] * d[i];
@@ -4117,8 +4117,8 @@ int main(int argc, char ** argv){
         LOOP(s3251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s252, NULL, EXPANSION),
         LOOP(s252_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s253, NULL, 0),
-        // LOOP(s253_tuned, NULL, TUNED),
+        LOOP(s253, NULL, EXPANSION),
+        LOOP(s253_tuned, NULL, EXPANSION|TUNED),
         LOOP(s254, NULL, EXPANSION),
         LOOP(s254_tuned, NULL, EXPANSION|TUNED),
         LOOP(s255, NULL, EXPANSION),
