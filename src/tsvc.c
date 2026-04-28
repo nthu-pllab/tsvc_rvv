@@ -1300,7 +1300,7 @@ real_t s243(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] + c[i  ] * d[i];
             b[i] = a[i] + d[i  ] * e[i];
@@ -4099,8 +4099,8 @@ int main(int argc, char ** argv){
         LOOP(s241_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING),
         LOOP(s242_tuned, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING|TUNED),
-        LOOP(s243, NULL, 0),
-        // LOOP(s243_tuned, NULL, TUNED),
+        LOOP(s243, NULL, NODE_SPLITTING),
+        LOOP(s243_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s244, NULL, NODE_SPLITTING),
         LOOP(s244_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s1244, NULL, NODE_SPLITTING),
