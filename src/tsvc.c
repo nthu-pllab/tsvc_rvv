@@ -1927,7 +1927,7 @@ real_t s279(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/2; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 goto L20;
