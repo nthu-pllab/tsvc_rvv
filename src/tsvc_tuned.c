@@ -3263,7 +3263,7 @@ real_t s2710_tuned(struct args_t * func_args)
             cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
             dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
             evec = __riscv_vle32_v_f32m8(ptr_e, vl);
-            mask1 = __riscv_vmflt_vv_f32m8_b4(avec, bvec, vl);
+            mask1 = __riscv_vmfgt_vv_f32m8_b4(avec, bvec, vl);
             temp = __riscv_vfmacc_vv_f32m8(avec, bvec, dvec, vl);
             __riscv_vse32_v_f32m8_m(mask1, ptr_a, temp, vl);
             if (LEN_1D > 10) {
