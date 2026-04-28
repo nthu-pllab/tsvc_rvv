@@ -1561,7 +1561,7 @@ real_t s255(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x, y;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         x = b[LEN_1D-1];
         y = b[LEN_1D-2];
         for (int i = 0; i < LEN_1D; i++) {
@@ -4121,8 +4121,8 @@ int main(int argc, char ** argv){
         // LOOP(s253_tuned, NULL, TUNED),
         LOOP(s254, NULL, EXPANSION),
         LOOP(s254_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s255, NULL, 0),
-        // LOOP(s255_tuned, NULL, TUNED),
+        LOOP(s255, NULL, EXPANSION),
+        LOOP(s255_tuned, NULL, EXPANSION|TUNED),
         LOOP(s256, NULL, EXPANSION),
         LOOP(s256_tuned, NULL, EXPANSION|TUNED),
         LOOP(s257, NULL, EXPANSION),
