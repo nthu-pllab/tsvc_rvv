@@ -527,7 +527,7 @@ real_t s121_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     for (int nl = 0; nl < 3*iterations; nl++) {
-        size_t n = LEN_1D;
+        size_t n = LEN_1D - 1;
         float *ptr_a = a;
         float *ptr_b = b;
         for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl) {
