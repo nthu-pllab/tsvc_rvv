@@ -2957,24 +2957,18 @@ real_t s275_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 
     for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
-        size_t n = LEN_2D;
-        float *ptr_aa, *ptr_bb, *ptr_cc;
-        float *ptr_if = *aa;
-        vfloat32m8_t aavec, bbvec, ccvec, ifvec, temp;
-        vbool4_t mask;
+        int n = LEN_2D;
         size_t vl;
-        for (int i = 0; i < LEN_2D; i += vl, ptr_if += vl) {
-            vl = __riscv_vsetvl_e32m8(n - i);
-            ifvec = __riscv_vle32_v_f32m8(ptr_if, vl);
-            ptr_aa = *(aa + 1) + i;
-            ptr_bb = *(bb + 1) + i;
-            ptr_cc = *(cc + 1) + i;
-            for (int j = 1; j < LEN_2D; j++, ptr_aa += n, ptr_bb += n, ptr_cc += n) {
-                aavec = __riscv_vle32_v_f32m8(ptr_aa - n, vl);
-                bbvec = __riscv_vle32_v_f32m8(ptr_bb, vl);
-                ccvec = __riscv_vle32_v_f32m8(ptr_cc, vl);
-                temp = __riscv_vfmacc_vv_f32m8(aavec, bbvec, ccvec, vl);
-                __riscv_vse32_v_f32m8_m(mask, ptr_aa, temp, vl);
+        for (int i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m1(n - i);
+            vfloat32m8_t aa0vec = __riscv_vle32_v_f32m8(&aa[0][i], vl);
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(aa0vec, 0.0f, vl);
+            for (int j = 1; j < LEN_2D; j++) {
+                vfloat32m8_t aavec = __riscv_vle32_v_f32m8_m(mask, &aa[j-1][i], vl);
+                vfloat32m8_t bbvec = __riscv_vle32_v_f32m8_m(mask, &bb[j][i], vl);
+                vfloat32m8_t ccvec = __riscv_vle32_v_f32m8_m(mask, &cc[j][i], vl);
+                vfloat32m8_t res = __riscv_vfmacc_vv_f32m8_m(mask, aavec, bbvec, ccvec, vl);
+                __riscv_vse32_v_f32m8_m(mask, &aa[j][i], res, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
