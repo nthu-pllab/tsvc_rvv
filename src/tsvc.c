@@ -1243,7 +1243,7 @@ real_t s241(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] * c[i  ] * d[i];
             b[i] = a[i] * a[i+1] * d[i];
@@ -1324,7 +1324,7 @@ real_t s244(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             a[i] = b[i] + c[i] * d[i];
             b[i] = c[i] + b[i];
@@ -1346,7 +1346,7 @@ real_t s1244(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];
             d[i] = a[i] + a[i+1];
@@ -1367,7 +1367,7 @@ real_t s2244(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i+1] = b[i] + e[i];
             a[i] = b[i] + c[i];
@@ -1483,7 +1483,7 @@ real_t s252(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t t, s;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         t = (real_t) 0.;
         for (int i = 0; i < LEN_1D; i++) {
             s = b[i] * c[i];
@@ -1536,7 +1536,7 @@ real_t s254(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         x = b[LEN_1D-1];
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + x) * (real_t).5;
@@ -1612,7 +1612,7 @@ real_t s257(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*(iterations/LEN_2D); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 a[i] = aa[j][i] - a[i-1];
@@ -1664,7 +1664,7 @@ real_t s261(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t t;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             t = a[i] + b[i];
             a[i] = t + c[i-1];
@@ -4095,18 +4095,18 @@ int main(int argc, char ** argv){
         LOOP(s2233_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
         LOOP(s235, NULL, LOOP_RESTRUCTURING),
         LOOP(s235_tuned, NULL, LOOP_RESTRUCTURING|TUNED),
-        LOOP(s241, NULL, 0),
-        // LOOP(s241_tuned, NULL, TUNED),
+        LOOP(s241, NULL, NODE_SPLITTING),
+        LOOP(s241_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s242, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING),
         LOOP(s242_tuned, (&(struct{real_t a;real_t b;}){s1, s2}), NODE_SPLITTING|TUNED),
         LOOP(s243, NULL, NODE_SPLITTING),
         LOOP(s243_tuned, NULL, NODE_SPLITTING|TUNED),
-        LOOP(s244, NULL, 0),
-        // LOOP(s244_tuned, NULL, TUNED),
-        LOOP(s1244, NULL, 0),
-        // LOOP(s1244_tuned, NULL, TUNED),
-        LOOP(s2244, NULL, 0),
-        // LOOP(s2244_tuned, NULL, TUNED),
+        LOOP(s244, NULL, NODE_SPLITTING),
+        LOOP(s244_tuned, NULL, NODE_SPLITTING|TUNED),
+        LOOP(s1244, NULL, NODE_SPLITTING),
+        LOOP(s1244_tuned, NULL, NODE_SPLITTING|TUNED),
+        LOOP(s2244, NULL, NODE_SPLITTING),
+        LOOP(s2244_tuned, NULL, NODE_SPLITTING|TUNED),
         LOOP(s251, NULL, EXPANSION),
         LOOP(s251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s1251, NULL, EXPANSION),
@@ -4115,22 +4115,22 @@ int main(int argc, char ** argv){
         LOOP(s2251_tuned, NULL, EXPANSION|TUNED),
         LOOP(s3251, NULL, EXPANSION),
         LOOP(s3251_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s252, NULL, 0),
-        // LOOP(s252_tuned, NULL, TUNED),
+        LOOP(s252, NULL, EXPANSION),
+        LOOP(s252_tuned, NULL, EXPANSION|TUNED),
         LOOP(s253, NULL, 0),
         // LOOP(s253_tuned, NULL, TUNED),
-        LOOP(s254, NULL, 0),
-        // LOOP(s254_tuned, NULL, TUNED),
+        LOOP(s254, NULL, EXPANSION),
+        LOOP(s254_tuned, NULL, EXPANSION|TUNED),
         LOOP(s255, NULL, 0),
         // LOOP(s255_tuned, NULL, TUNED),
         LOOP(s256, NULL, EXPANSION),
         LOOP(s256_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s257, NULL, 0),
-        // LOOP(s257_tuned, NULL, TUNED),
+        LOOP(s257, NULL, EXPANSION),
+        LOOP(s257_tuned, NULL, EXPANSION|TUNED),
         LOOP(s258, NULL, EXPANSION),
         LOOP(s258_tuned, NULL, EXPANSION|TUNED),
-        LOOP(s261, NULL, 0),
-        // LOOP(s261_tuned, NULL, TUNED),
+        LOOP(s261, NULL, EXPANSION),
+        LOOP(s261_tuned, NULL, EXPANSION|TUNED),
         LOOP(s271, NULL, CONTROL_FLOW),
         LOOP(s271_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s272, &s1, CONTROL_FLOW),
