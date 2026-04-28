@@ -508,6 +508,11 @@ int initialise_arrays(const char* name)
         set_1d_array(b, LEN_1D, one,unit);
         set_1d_array(c, LEN_1D,small,unit);
         set_1d_array(d, LEN_1D,small,unit);
+    } else if (!strcmp(name, "s1244")) {
+        set_1d_array(a, LEN_1D,zero,unit);
+        set_1d_array(b, LEN_1D, one,unit);
+        set_1d_array(c, LEN_1D,small,unit);
+        set_1d_array(d, LEN_1D,small,unit);
     } else if (!strcmp(name, "s2244")) {
         set_1d_array(a, LEN_1D,zero,unit);
         set_1d_array(b, LEN_1D, one,unit);
