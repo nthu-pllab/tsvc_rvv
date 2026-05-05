@@ -2247,7 +2247,7 @@ real_t s2111(struct args_t * func_args)
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 1; i < LEN_2D; i++) {
-                aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9;
+                aa[j][i] = (aa[j][i-1] + aa[j-1][i])/1.9f;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
