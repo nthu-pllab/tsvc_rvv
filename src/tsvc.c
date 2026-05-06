@@ -2578,7 +2578,7 @@ real_t s3110(struct args_t * func_args)
     return max + xindex+1 + yindex+1;
 }
 
-real_t s13110(struct args_t * func_args)
+/*real_t s13110(struct args_t * func_args)
 {
 
 //    reductions
@@ -2608,7 +2608,7 @@ real_t s13110(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
-}
+}*/
 
 // %3.1
 
@@ -4197,7 +4197,7 @@ int main(int argc, char ** argv){
         LOOP(s319_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3110, NULL, REDUCTIONS),
         LOOP(s3110_tuned, NULL, REDUCTIONS|TUNED),
-        LOOP(s13110, NULL, 0),
+        //LOOP(s13110, NULL, 0),
         // LOOP(s13110_tuned, NULL, TUNED),
         LOOP(s3111, NULL, REDUCTIONS),
         LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
