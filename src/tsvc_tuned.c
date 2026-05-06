@@ -4361,7 +4361,7 @@ real_t s3110_tuned(struct args_t * func_args)
     return max + xindex+1 + yindex+1;
 }
 
-real_t s13110_tuned(struct args_t * func_args)
+/*real_t s13110_tuned(struct args_t * func_args)
 {
 
 //    reductions
@@ -4391,7 +4391,7 @@ real_t s13110_tuned(struct args_t * func_args)
 
     gettimeofday(&func_args->t2, NULL);
     return max + xindex+1 + yindex+1;
-}
+}*/
 
 // %3.1
 
@@ -4438,44 +4438,51 @@ real_t s3111_tuned(struct args_t * func_args)
 
 // %3.1
 
+
 real_t s3112_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3112");
     BENCH_START(func_args);
 
+    // max chunks: LEN_1D / vlmin, vlmin = VLEN_min(128b)*LMUL(8)/SEW(32) = 32
+    float carries[LEN_1D / 32 + 1];
+
     real_t sum = 0.0f;
     for (int nl = 0; nl < iterations; nl++) {
-        size_t i = 0;
-        real_t carry = 0.0f;
 
-        while (i < LEN_1D) {
+        // Pass 1: vfredusum per chunk → compute carries
+        size_t num_chunks = 0;
+        real_t running = 0.0f;
+        for (size_t i = 0; i < LEN_1D; ) {
             size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
 
-            vfloat32m8_t v   = __riscv_vle32_v_f32m8(&a[i], vl);
-            vuint32m8_t  idx = __riscv_vid_v_u32m8(vl);
+            carries[num_chunks++] = running;
 
-            for (size_t step = 1; step < vl; step <<= 1) {
-                vfloat32m8_t shifted = __riscv_vslideup_vx_f32m8(
-                    __riscv_vfmv_v_f_f32m8(0.0f, vl),
-                    v, step, vl
-                );
-
-                // m8 → mask ratio = 32/8 = 4 → vbool4_t
-                vbool4_t mask = __riscv_vmsgeu_vx_u32m8_b4(idx, step, vl);
-
-                v = __riscv_vfadd_vv_f32m8_m(mask, v, shifted, vl);
-            }
-
-            if (carry != 0.0f) {
-                vfloat32m8_t vc = __riscv_vfmv_v_f_f32m8(carry, vl);
-                v = __riscv_vfadd_vv_f32m8(v, vc, vl);
-            }
-
-            __riscv_vse32_v_f32m8(&b[i], v, vl);
-            carry = b[i + vl - 1];
+            vfloat32m1_t vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+            vfloat32m1_t vchunk_sum = __riscv_vfredusum_vs_f32m8_f32m1(va, vzero, vl);
+            running += __riscv_vfmv_f_s_f32m1_f32(vchunk_sum);
             i += vl;
         }
-        sum = carry;
+        sum = running;
+
+        // Pass 2: within-chunk Hillis-Steele (no mask) + add carry
+        size_t chunk_idx = 0;
+        for (size_t i = 0; i < LEN_1D; ) {
+            size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
+            vfloat32m8_t v = __riscv_vle32_v_f32m8(&a[i], vl);
+
+            vfloat32m8_t zero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+            for (size_t step = 1; step < vl; step <<= 1) {
+                vfloat32m8_t shifted = __riscv_vslideup_vx_f32m8(zero, v, step, vl);
+                v = __riscv_vfadd_vv_f32m8(v, shifted, vl);
+            }
+
+            v = __riscv_vfadd_vf_f32m8(v, carries[chunk_idx++], vl);
+            __riscv_vse32_v_f32m8(&b[i], v, vl);
+            i += vl;
+        }
+
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
@@ -4626,11 +4633,9 @@ real_t s322_tuned(struct args_t * func_args)
             vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);  // M[1][0] = 1
             vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);  // M[1][1] = 0
 
+            vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+            vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
             for (size_t s = 1; s < vl; s *= 2) {
-                // identity: A=(0,0), M=I=[[1,0],[0,1]]
-                vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
-                vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
-
                 // slide left operand (index k-s)
                 vfloat32m2_t sA0  = __riscv_vslideup_vx_f32m2(zero, vA0,  s, vl);
                 vfloat32m2_t sA1  = __riscv_vslideup_vx_f32m2(zero, vA1,  s, vl);
@@ -4669,13 +4674,8 @@ real_t s322_tuned(struct args_t * func_args)
             vfloat32m2_t vresult = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(vA0, prev0, vM00, vl), prev1, vM01, vl);
             __riscv_vse32_v_f32m2(ptr_a, vresult, vl);
 
-            // 更新 prev：取最後兩個元素
-            vfloat32m2_t vlast  = __riscv_vslidedown_vx_f32m2(vresult, vl - 1, vl);
-            vfloat32m2_t vsecond = __riscv_vslidedown_vx_f32m2(vresult, vl - 2, vl);
-            prev0 = __riscv_vfmv_f_s_f32m2_f32(vlast);    // a[i-1]
-            prev1 = __riscv_vfmv_f_s_f32m2_f32(vsecond);  // a[i-2]
-            // vl=1 的邊界情況
-            if (vl == 1) prev1 = prev0_before_chunk; // 需額外保存
+            prev0 = ptr_a[vl - 1];
+            prev1 = (vl >= 2) ? ptr_a[vl - 2] : prev0_before_chunk;
 
             ptr_a += vl;
             ptr_b += vl;
@@ -4688,7 +4688,6 @@ real_t s322_tuned(struct args_t * func_args)
     BENCH_STOP(func_args);
     return calc_checksum("s322");
 }
-
 // %3.2
 
 real_t s323_tuned(struct args_t * func_args)
