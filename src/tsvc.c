@@ -60,7 +60,7 @@ real_t s000(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + 1;
         }
@@ -3967,14 +3967,15 @@ void time_function(test_function_t vector_func, void * arg_info)
 
 #ifdef SIMULATOR
     uint64_t count = func_args.c2 - func_args.c1;
-    printf("%12lu\t%f\n", count, result);
+    //printf("%12lu\t%f\n", count, result);
+    printf("%22lu | %16.9g | %16a\n", count, result, result);
 #else
     double tic=func_args.t1.tv_sec+(func_args.t1.tv_usec/1000000.0);
     double toc=func_args.t2.tv_sec+(func_args.t2.tv_usec/1000000.0);
 
     double taken = toc-tic;
 
-    printf("%10.3f\t%f\n", taken, result);
+    printf("%22.3f | %16.9g | %16a\n", taken, result, result);
 #endif
 }
 
@@ -4310,14 +4311,16 @@ int main(int argc, char ** argv){
     printf("num_loops = %d (%d/%d tuned)\n", num_loops, num_loops - 151, 151);
 
 #ifdef SIMULATOR
-    printf("%-12s\tInstCount \tChecksum\n", "Loop");
+    //printf("%-14sInstCount \tChecksum\n", "Loop");
+    printf("%-14s | %-22s | %-16s | %-16s\n", "Loop", "InstCount", "Checksum", "Checksum(Hex)");
 #else
-    printf("%-12s\tTime(sec) \tChecksum\n", "Loop");
+    //printf("%-14sTime(sec) \tChecksum\n", "Loop");
+    printf("%-14s | %-22s | %-16s | %-16s\n", "Loop", "Time(sec)", "Checksum", "Checksum(Hex)");
 #endif
 
     for (int i = 0; i < num_loops; i++) {
         if (is_selected(all_loops[i].name, all_loops[i].tags, &params)) {
-            printf("  %-12s\t", all_loops[i].name);
+            printf("%-14s | ", all_loops[i].name);
             time_function(all_loops[i].func, all_loops[i].arg);
         }
     }

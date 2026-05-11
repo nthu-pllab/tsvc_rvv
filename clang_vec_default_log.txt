@@ -1,0 +1,5 @@
+Default initialization
+num_loops = 299 (148/151 tuned)
+Loop           | InstCount              | Checksum         | Checksum(Hex)   
+s3110          |              295839622 |              514 |        0x1.01p+9
+s3110_tuned    |                7234223 |              514 |        0x1.01p+9
