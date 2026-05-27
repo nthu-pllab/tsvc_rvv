@@ -17,6 +17,25 @@ extern __attribute__((aligned(ARRAY_ALIGNMENT))) int indx[LEN_1D];
 extern real_t* __restrict__ xx;
 extern real_t* yy;
 
+// Bitmasks of arrays to save for MaxDV
+#define ARRAY_FLAT_2D_ARRAY  (1 << 0)
+#define ARRAY_X  (1 << 1)
+#define ARRAY_A  (1 << 2)
+#define ARRAY_B  (1 << 3)
+#define ARRAY_C  (1 << 4)
+#define ARRAY_D  (1 << 5)
+#define ARRAY_E  (1 << 6)
+#define ARRAY_AA (1 << 7)
+#define ARRAY_BB (1 << 8)
+#define ARRAY_CC (1 << 9)
+#define ARRAY_TT (1 << 10)
+#define ARRAY_INDX (1 << 11)
+#define ARRAY_XX (1 << 12)
+#define ARRAY_YY (1 << 13)
+
+#define NUM_ARRAYS 14
+extern char* array_names[]; // Array names for printing
+
 // initial array values for random init_mode
 extern real_t flat_2d_array_init[LEN_2D*LEN_2D];
 extern real_t x_init[LEN_1D];

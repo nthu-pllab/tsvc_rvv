@@ -55,9 +55,9 @@ def parse_log(path: str) -> Dict[str, Dict[str, float]]:
                 continue
             # parts = [name, Time/InsC, Check, Check (hex)]
             parts = [e.strip() for e in line.split("|")]
-            if len(parts) != 4:
-                mode_list = False
-                continue
+            #if len(parts) != 4:
+            #    mode_list = False
+            #    continue
             if parts[0] == "Loop" and parts[2] == "Checksum" and parts[3] == "Checksum(Hex)":
                 mode_list = True
                 #print("{:14} | {:16} | {:16}".format(parts[0], parts[2], parts[3]))
@@ -112,19 +112,19 @@ def find_mismatches(pairs: Dict[str, Dict[str, float]], tol: float) -> Tuple[Dic
     considered; others are skipped.
     """
     mismatches = {}
-    corrupted = {}
+    nonfinite = {}
     for base, entry in pairs.items():
         if "scalar" not in entry or "tuned" not in entry:
             continue
         a = entry["scalar"]
         b = entry["tuned"]
         if not math.isfinite(a) or not math.isfinite(b):
-            corrupted[base] = (a, b)
+            nonfinite[base] = (a, b)
             continue
         r = error_ratio(a, b)
         if not math.isfinite(r) or r > tol:
             mismatches[base] = (a, b, r)
-    return mismatches, corrupted
+    return mismatches, nonfinite
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,15 +136,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv[1:])
 
     pairs = parse_log(args.logfile)
-    mismatches, corrupted = find_mismatches(pairs, args.tolerance)
+    mismatches, nonfinite = find_mismatches(pairs, args.tolerance)
 
     if not pairs:
         print("No valid results found in the log file.")
         return 1
     
-    if corrupted:
-        print("Number of corrupted checksum pairs (non-finite values): {}".format(len(corrupted)))
-        for base, (a, b) in sorted(corrupted.items()):
+    if nonfinite:
+        print("Number of non-finite checksum pairs: {}".format(len(nonfinite)))
+        for base, (a, b) in sorted(nonfinite.items()):
             print("{:8} -> scalar: {!r}, tuned: {!r}".format(base, a, b))
         print()
 
@@ -157,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("All pairs within tolerance.")
 
-    if mismatches or corrupted:
+    if mismatches or nonfinite:
         return 1
     
     return 0
