@@ -368,8 +368,8 @@ real_t s114_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    /* transpose vectorization is a strided (vlse) capability, realized by the intrinsic; no source-transform
-       rung (scalar_expansion+distribute needs a temp array = deferred, and isn't the transpose intent) */
+    /* transpose self-alias aa[i][j]/aa[j][i]; intrinsic = strided vlse with disjointness hand-proven.
+       Compiler fix = distribute via a temp (deferred, new array). */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
