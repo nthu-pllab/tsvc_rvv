@@ -2172,6 +2172,16 @@ real_t s221_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
+#if XFORM_STAGE >= 1
+    /* distribute: S1 (a[i]+=c*d) vectorizes elementwise; S2 (b[i]=b[i-1]+a[i]+d[i]) is a scan and
+       stays SCALAR. Partial win only -- the residual scan is a capability gap unrealized even by
+       the intrinsic (which does exactly this: vfmacc S1 + scalar S2). */
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        for (int i = 1; i < LEN_1D; i++) a[i] += c[i] * d[i];
+        for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] + a[i] + d[i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += c[i] * d[i];
@@ -2179,6 +2189,7 @@ real_t s221_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s221");
