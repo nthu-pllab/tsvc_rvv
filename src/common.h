@@ -26,8 +26,25 @@ static inline uint64_t read_instret(void) {
     return val;
 }
 
+/* Cycle counter (rdcycle) = the real cost metric on vector hardware: `instret`
+   counts a vector op as 1 regardless of VL/LMUL, so it undercounts vector cost.
+   `instret` stays the default (microarch-neutral WORK metric); build with
+   -DUSE_CYCLE to benchmark in CYCLES instead.
+   NOTE: RISC-V Linux may disable userspace `cycle`/`instret` reads (side-channel);
+   enable the kernel userspace-counter access (or use perf_event) on the board. */
+static inline uint64_t read_cycle(void) {
+    uint64_t val;
+    __asm__ volatile("csrr %0, cycle" : "=r"(val));
+    return val;
+}
+
+#ifdef USE_CYCLE
+#define BENCH_START(args) ((args)->c1 = read_cycle())
+#define BENCH_STOP(args)  ((args)->c2 = read_cycle())
+#else
 #define BENCH_START(args) ((args)->c1 = read_instret())
 #define BENCH_STOP(args)  ((args)->c2 = read_instret())
+#endif
 
 #else /* !SIMULATOR */
 

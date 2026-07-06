@@ -1,0 +1,50 @@
+# RISC-V Vector target for a real Linux board (glibc), using a user-installed
+# RVV LLVM/Clang whose default target is riscv64-unknown-linux-gnu.
+#
+# Unlike Makefile.clang_rvv (which targets bare-metal riscv64-unknown-elf and
+# runs under spike+pk), this produces a normal Linux executable that runs
+# natively on the board (e.g. BPI-F3 / SpacemiT X60).
+#
+# Required variable:
+#   RVV_CLANG_LINUX  path to the clang binary (default target riscv64-*-linux-gnu)
+#                    e.g. RVV_CLANG_LINUX=/home/hmlai/rvv/llvm/riscv/bin/clang
+#
+# Example (real board, wall-clock timing via gettimeofday):
+#   make COMPILER=clang_rvv_linux NO_OMP=1 SIMULATOR=0 \
+#        RVV_CLANG_LINUX=/home/hmlai/rvv/llvm/riscv/bin/clang
+
+RVV_CLANG_LINUX ?= /home/hmlai/rvv/llvm/riscv/bin/clang
+
+ifeq ($(wildcard $(RVV_CLANG_LINUX)),)
+$(error RVV_CLANG_LINUX does not point to a clang binary: $(RVV_CLANG_LINUX))
+endif
+
+# -static avoids any glibc/loader version mismatch between the build sysroot
+# and the board's runtime.
+CC  = $(RVV_CLANG_LINUX) -march=rv64gcv -static
+CXX = $(RVV_CLANG_LINUX)++ -march=rv64gcv -static
+FC  =
+
+flags       = -std=c99 -O3 -fstrict-aliasing
+
+# Real board (SIMULATOR=0) -> gettimeofday wall-clock timing.
+# Simulator   (SIMULATOR=1) -> instret CSR instruction count.
+SIMULATOR ?= 1
+ifeq ($(SIMULATOR),1)
+flags += -DSIMULATOR
+endif
+
+vecflags    = -fvectorize -fslp-vectorize-aggressive
+novecflags  = -fno-vectorize
+omp_flags   =
+
+ifdef VEC_REPORT
+vecflags += -Rpass=loop-vectorize -Rpass-missed=loop-vectorize
+endif
+
+ieee_math_flags =
+fast_math_flags = -ffast-math
+
+ifdef PRECISE_MATH
+$(warning No 'precise' math flags for clang_rvv_linux!)
+endif

@@ -22,3 +22,9 @@ __pycache__/
 # Logs
 *.log
 *_log.txt
+
+# Paper working artifacts (drafts, results, refs, figures) — not committed
+paper/
+
+# Scratch: manual scalar-transform variant (being folded into tsvc_tuned.c's ladder)
+src/tsvc_transformed.c
