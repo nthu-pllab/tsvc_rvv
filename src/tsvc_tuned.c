@@ -1871,13 +1871,15 @@ real_t s2233_tuned(struct args_t * func_args)
 real_t s235_tuned(struct args_t * func_args)
 {
 
-//    loop interchanging
-//    imperfectly nested loops
+//    loop interchanging / imperfectly nested loops
+//    LVP: distribute -> interchange -> vectorize
 
     initialise_arrays("s235");
     BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*BENCH_ITERS(1, LEN_2D); nl++) {
+#ifndef LADDER
+        /* --- capability rung: RVV intrinsic (distribute + interchange, both loops vectorized) --- */
         size_t n = LEN_2D;
         float *ptr_a = a;
         float *ptr_b = b;
@@ -1905,6 +1907,28 @@ real_t s235_tuned(struct args_t * func_args)
                 __riscv_vse32_v_f32m8(ptr_aa_curr, v_res, vl);
             }
         }
+#else
+  #if XFORM_STAGE >= 2
+        /* stage 2 -- distribute + interchange: j-outer / i-inner vectorizes over i (strided) */
+        for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
+        for (int j = 1; j < LEN_2D; j++)
+            for (int i = 0; i < LEN_2D; i++)
+                aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
+  #elif XFORM_STAGE >= 1
+        /* stage 1 -- distribute only: a-update split out, but j-inner recurrence remains -> no vec */
+        for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
+        for (int i = 0; i < LEN_2D; i++)
+            for (int j = 1; j < LEN_2D; j++)
+                aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
+  #else
+        /* stage 0 -- original: imperfectly nested (a-update fused with the j-recurrence) */
+        for (int i = 0; i < LEN_2D; i++) {
+            a[i] += b[i] * c[i];
+            for (int j = 1; j < LEN_2D; j++)
+                aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
+        }
+  #endif
+#endif
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
