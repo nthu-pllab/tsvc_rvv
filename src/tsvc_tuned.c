@@ -368,8 +368,7 @@ real_t s114_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    /* transpose self-alias aa[i][j]/aa[j][i]; intrinsic = strided vlse with disjointness hand-proven.
-       Compiler fix = distribute via a temp (deferred, new array). */
+    /* intrinsic uses strided vlse for the transpose read aa[j][i] */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
