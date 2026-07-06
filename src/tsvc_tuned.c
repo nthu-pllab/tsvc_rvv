@@ -9,16 +9,32 @@
 #include <riscv_vector.h>
 #endif
 
+/* ============================================================================
+ * Unified tuned source with a transform LADDER (conditional compilation).
+ * Each sNNN_tuned encodes the loop's LVP path as rungs:
+ *   default (no flag)          -> RVV-intrinsic realization = the benchmark.
+ *   -DLADDER [-DXFORM_STAGE=k]  -> scalar transform ladder:
+ *        stage 0 = original loop; stages 1..k = successive scalar transforms.
+ *        '>=' caps each loop at its deepest scalar rung; the intrinsic is NEVER
+ *        selected under LADDER, so a scalar sweep stays pure compiler auto-vec.
+ * Read a function top-down = the LVP: capability (intrinsic) first, then the
+ * scalar rungs down to the original. For a transform-gap loop the top scalar rung
+ * auto-vectorizes; for a capability-gap loop it stays scalar (only the intrinsic
+ * realizes the idiom) -- that transform/capability boundary is visible in-source.
+ * ============================================================================ */
+
 real_t s000_tuned(struct args_t *func_args)
 {
 
-//    linear dependence testing
-//    no dependence - vectorizable (RVV tuned)
+//    linear dependence testing / no dependence
+//    LVP: vectorize   (trivial; no transform -- ladder has only stage 0)
 
     initialise_arrays("s000");
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+#ifndef LADDER
+        /* --- capability rung: RVV intrinsic (default / benchmark) --- */
         int i = 0;
         int n = LEN_1D;
         while (i < n) {
@@ -28,7 +44,11 @@ real_t s000_tuned(struct args_t *func_args)
             __riscv_vse32_v_f32m8(&a[i], va, vl);
             i += vl;
         }
-        dummy((real_t*)a, (real_t*)b, (real_t*)c, (real_t*)d, (real_t*)e, aa, bb, cc, 0.);
+#else
+        /* --- ladder: directly vectorizable, no transform (XFORM_STAGE irrelevant) --- */
+        for (int i = 0; i < LEN_1D; i++) a[i] = b[i] + 1;
+#endif
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
     BENCH_STOP(func_args);
