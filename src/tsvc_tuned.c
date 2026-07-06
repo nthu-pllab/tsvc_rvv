@@ -1918,12 +1918,14 @@ real_t s241_tuned(struct args_t * func_args)
 {
 
 //    node splitting
-//    preloading necessary to allow vectorization
+//    LVP: node_split -> vectorize   (cross-statement backward anti on a[i+1])
 
     initialise_arrays("s241");
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+#ifndef LADDER
+        /* --- capability rung: RVV intrinsic (preload a[i+1] = node_split in a vector reg) --- */
         size_t avl = LEN_1D - 1;
         size_t base = 0;
         while (avl > 0) {
@@ -1938,10 +1940,25 @@ real_t s241_tuned(struct args_t * func_args)
             va1 = __riscv_vfmul_vv_f32m8(va, va1, vl); // a[i] * a[i+1]
             vb = __riscv_vfmul_vv_f32m8(va1, vd, vl); // a[i] * a[i+1] * d[i]
             __riscv_vse32_v_f32m8(&b[base], vb, vl);
-
             base += vl;
             avl -= vl;
         }
+#else
+  #if XFORM_STAGE >= 1
+        /* stage 1 -- node_split: hoist the a[i+1] read ABOVE the a[i] store (lexically-forward anti) */
+        for (int i = 0; i < LEN_1D-1; i++) {
+            real_t anext = a[i+1];
+            a[i] = b[i] * c[i] * d[i];
+            b[i] = a[i] * anext * d[i];
+        }
+  #else
+        /* stage 0 -- original: cross-statement backward anti on a[i+1]; LAA refuses to vectorize */
+        for (int i = 0; i < LEN_1D-1; i++) {
+            a[i] = b[i] * c[i] * d[i];
+            b[i] = a[i] * a[i+1] * d[i];
+        }
+  #endif
+#endif
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
