@@ -5518,7 +5518,7 @@ real_t s451_tuned(struct args_t * func_args)
     initialise_arrays(__func__);
     gettimeofday(&func_args->t1, NULL);
 
-    for (int nl = 0; nl < iterations/5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
         }

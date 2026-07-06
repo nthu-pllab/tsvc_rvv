@@ -3282,7 +3282,7 @@ real_t s451(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations/5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
         }
@@ -4249,7 +4249,7 @@ int main(int argc, char ** argv){
         LOOP(s443, NULL, CONTROL_FLOW),
         LOOP(s443_tuned, NULL, CONTROL_FLOW|TUNED),
         LOOP(s451, NULL, 0),
-        // LOOP(s451_tuned, NULL, TUNED),
+        LOOP(s451_tuned, NULL, TUNED),
         LOOP(s452, NULL, GLOBAL_DATA_FLOW),
         LOOP(s452_tuned, NULL, GLOBAL_DATA_FLOW|TUNED),
         LOOP(s453, NULL, INDUCTION_VARIABLE),
