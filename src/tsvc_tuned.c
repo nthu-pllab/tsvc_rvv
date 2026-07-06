@@ -1051,7 +1051,7 @@ real_t s126_tuned(struct args_t * func_args)
 #else
 #if XFORM_STAGE >= 2
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        /* stage 2 -- + interchange: j outer -> the strided inner i-loop vectorizes */
+        /* stage 2: + interchange (j outer) */
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
                 bb[j][i] = bb[j-1][i] + flat_2d_array[i*LEN_2D + j-1] * cc[j][i];
@@ -1059,8 +1059,7 @@ real_t s126_tuned(struct args_t * func_args)
     }
 #elif XFORM_STAGE >= 1
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        /* stage 1 -- induction_substitution only (k-1 = i*LEN_2D + j-1): the aux IV is gone,
-           but the inner-j recurrence (bb[j] <- bb[j-1]) remains -> still does NOT vectorize */
+        /* stage 1: induction_substitution only (k-1 = i*LEN_2D + j-1) */
         for (int i = 0; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
                 bb[j][i] = bb[j-1][i] + flat_2d_array[i*LEN_2D + j-1] * cc[j][i];
@@ -2173,9 +2172,7 @@ real_t s221_tuned(struct args_t * func_args)
     }
 #else
 #if XFORM_STAGE >= 1
-    /* distribute: S1 (a[i]+=c*d) vectorizes elementwise; S2 (b[i]=b[i-1]+a[i]+d[i]) is a scan and
-       stays SCALAR. Partial win only -- the residual scan is a capability gap unrealized even by
-       the intrinsic (which does exactly this: vfmacc S1 + scalar S2). */
+    /* distribute: S1 vectorizes; S2 (b-scan) stays scalar */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) a[i] += c[i] * d[i];
         for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] + a[i] + d[i];
@@ -2526,7 +2523,7 @@ real_t s2233_tuned(struct args_t * func_args)
 #else
 #if XFORM_STAGE >= 2
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        /* stage 2 -- + interchange the aa-nest (j outer): its inner i-loop now vectorizes; bb-nest already did */
+        /* stage 2: + interchange the aa-nest (j outer) */
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -2537,8 +2534,7 @@ real_t s2233_tuned(struct args_t * func_args)
     }
 #elif XFORM_STAGE >= 1
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        /* stage 1 -- distribute (fission the i-loop into the aa-nest and bb-nest): bb-nest vectorizes
-           (inner j elementwise), but the aa-nest still has its inner-j recurrence -> aa still NOT vec */
+        /* stage 1: distribute (fission the i-loop) */
         for (int i = 1; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
                 aa[j][i] = aa[j-1][i] + cc[j][i];
