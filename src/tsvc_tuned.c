@@ -368,16 +368,8 @@ real_t s114_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-#if XFORM_STAGE >= 1
-    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {   /* scalar_expansion+distribute: copy transposed column to a temp -> breaks aa[i][j]/aa[j][i] may-alias */
-            real_t t[LEN_2D];
-            for (int j = 0; j < i; j++) t[j] = aa[j][i];
-            for (int j = 0; j < i; j++) aa[i][j] = t[j] + bb[i][j];
-        }
-        dummy(a, b, c, d, e, aa, bb, cc, 0.);
-    }
-#else
+    /* transpose vectorization is a strided (vlse) capability, realized by the intrinsic; no source-transform
+       rung (scalar_expansion+distribute needs a temp array = deferred, and isn't the transpose intent) */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
@@ -386,7 +378,6 @@ real_t s114_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s114");
