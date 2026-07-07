@@ -2227,11 +2227,39 @@ real_t s222_tuned(struct args_t * func_args)
 //    Valid distribution (SCC = {S2}): S1(a+=b*c) vec | S2(b=b[i-1]^2*a) scalar recurrence | S3(a-=b*c) vec.
 //    Distribution is EXACT vs the fused loop (S1 reads original b; S2 identical scalar; S3 reads new b).
 #ifndef LADDER
-    /* oracle: distributed partial vectorization */
+    /* oracle: distributed partial vectorization. Loop range i=1..LEN_1D-1 (avl=LEN_1D-1, base index 1).
+       S1 (a+=b*c) and S3 (a-=b*c) vectorized via intrinsics; S2 (b=b[i-1]^2*a) is the scalar recurrence. */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
-        for (int i = 1; i < LEN_1D; i++) a[i] += b[i] * c[i];               /* S1 vectorizable */
-        for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i]; /* S2 scalar recurrence */
-        for (int i = 1; i < LEN_1D; i++) a[i] -= b[i] * c[i];               /* S3 vectorizable */
+        /* S1: a[i] += b[i] * c[i]  (vfmacc) */
+        {
+            size_t avl = LEN_1D - 1;
+            real_t *ptr_a = &a[1], *ptr_b = &b[1], *ptr_c = &c[1];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+                vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+                va = __riscv_vfmacc_vv_f32m8(va, vb, vc, vl);
+                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+                ptr_a += vl; ptr_b += vl; ptr_c += vl; avl -= vl;
+            }
+        }
+        /* S2: scalar recurrence */
+        for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i];
+        /* S3: a[i] -= b[i] * c[i]  (vfnmsac: va = va - vb*vc) */
+        {
+            size_t avl = LEN_1D - 1;
+            real_t *ptr_a = &a[1], *ptr_b = &b[1], *ptr_c = &c[1];
+            while (avl > 0) {
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+                vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
+                va = __riscv_vfnmsac_vv_f32m8(va, vb, vc, vl);
+                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+                ptr_a += vl; ptr_b += vl; ptr_c += vl; avl -= vl;
+            }
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
