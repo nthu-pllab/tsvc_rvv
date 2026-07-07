@@ -4145,28 +4145,37 @@ real_t s277_tuned(struct args_t * func_args)
 //    test for dependences arising from guard variable computation.
 
 
+    /* distribute: S2 (b[i+1], gated by a[i]<0) must fully complete before S1's guard reads the updated b[i] */
     for (int nl = 0; nl < iterations; nl++) {
-        size_t n = LEN_1D - 1;
-        float *ptr_a = a;
-        float *ptr_b = b;
-        float *ptr_c = c;
-        float *ptr_d = d;
-        float *ptr_e = e;
-        vfloat32m8_t avec, bvec, cvec, dvec, evec, temp;
-        vbool4_t mask, mask1, mask2;
-        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
-            vl = __riscv_vsetvl_e32m8(n);
-            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
-            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
-            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
-            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
-            mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
-            mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
-            mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
-            temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
-            __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
-            temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
-            __riscv_vse32_v_f32m8_m(mask1, ptr_b + 1, temp, vl);
+        {   /* pass 1 (S2): b[i+1] = (a[i]<0) ? c[i]+d[i]*e[i] : b[i+1] */
+            size_t n = LEN_1D - 1;
+            float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d, *ptr_e = e;
+            for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+                vfloat32m8_t dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+                vfloat32m8_t evec = __riscv_vle32_v_f32m8(ptr_e, vl);
+                vbool4_t mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+                vfloat32m8_t temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
+                __riscv_vse32_v_f32m8_m(mask1, ptr_b + 1, temp, vl);
+            }
+        }
+        {   /* pass 2 (S1): a[i] += c[i]*d[i] under (a[i]<0 && b[i]<0), b now updated */
+            size_t n = LEN_1D - 1;
+            float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d;
+            for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
+                vfloat32m8_t bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
+                vfloat32m8_t cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
+                vfloat32m8_t dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
+                vbool4_t mask1 = __riscv_vmflt_vf_f32m8_b4(avec, 0, vl);
+                vbool4_t mask2 = __riscv_vmflt_vf_f32m8_b4(bvec, 0, vl);
+                vbool4_t mask = __riscv_vmand_mm_b4(mask1, mask2, vl);
+                vfloat32m8_t temp = __riscv_vfmacc_vv_f32m8(avec, cvec, dvec, vl);
+                __riscv_vse32_v_f32m8_m(mask, ptr_a, temp, vl);
+            }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
