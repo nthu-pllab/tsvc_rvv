@@ -702,6 +702,9 @@ int initialise_arrays(const char* name)
     } else if (!strcmp(name, "s3110")) {
         set_2d_array(aa, any,frac);
         aa[LEN_2D-1][LEN_2D-1] = two;
+    } else if (!strcmp(name, "s13110")) {
+        set_2d_array(aa, any,frac);
+        aa[LEN_2D-1][LEN_2D-1] = two;
     } else if (!strcmp(name, "s3111")) {
         set_1d_array(a, LEN_1D, any,frac);
     } else if (!strcmp(name, "s3112")) {

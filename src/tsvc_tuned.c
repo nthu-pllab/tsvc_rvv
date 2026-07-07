@@ -2222,32 +2222,33 @@ real_t s222_tuned(struct args_t * func_args)
 {
     initialise_arrays("s222");
     BENCH_START(func_args);
-#ifndef LADDER
 //    loop distribution
-//    partial loop vectorizatio recurrence in middle
-
-
+//    partial loop vectorization, recurrence in middle (RESTORED original semantics: b[i]=b[i-1]*b[i-1]*a[i])
+//    Valid distribution (SCC = {S2}): S1(a+=b*c) vec | S2(b=b[i-1]^2*a) scalar recurrence | S3(a-=b*c) vec.
+//    Distribution is EXACT vs the fused loop (S1 reads original b; S2 identical scalar; S3 reads new b).
+#ifndef LADDER
+    /* oracle: distributed partial vectorization */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
-        for (int i = 1; i < LEN_1D; i++) {
-            e[i] = e[i - 1] * e[i - 1];
-        }
+        for (int i = 1; i < LEN_1D; i++) a[i] += b[i] * c[i];               /* S1 vectorizable */
+        for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i]; /* S2 scalar recurrence */
+        for (int i = 1; i < LEN_1D; i++) a[i] -= b[i] * c[i];               /* S3 vectorizable */
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
 #if XFORM_STAGE >= 1
+    /* rung 1: loop distribution -> unlocks vectorization of S1 and S3 (S2 stays scalar). */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
-        /* STALE under -ffast-math: (a+x)-x -> a, so clang 21 AND gcc 15 both DCE the a round-trip entirely
-           (verified in asm), leaving only the scalar NONLINEAR e[i]=e[i-1]^2 recurrence. The designed
-           "distribute the a-part and partially vectorize" only survives under strict FP. Nothing vectorizes. */
-        for (int i = 1; i < LEN_1D; i++) { a[i] += b[i] * c[i]; a[i] -= b[i] * c[i]; }
-        for (int i = 1; i < LEN_1D; i++) e[i] = e[i - 1] * e[i - 1];
+        for (int i = 1; i < LEN_1D; i++) a[i] += b[i] * c[i];
+        for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i];
+        for (int i = 1; i < LEN_1D; i++) a[i] -= b[i] * c[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
+    /* rung 0: as-written fused loop */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
-            e[i] = e[i - 1] * e[i - 1];
+            b[i] = b[i - 1] * b[i - 1] * a[i];
             a[i] -= b[i] * c[i];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);

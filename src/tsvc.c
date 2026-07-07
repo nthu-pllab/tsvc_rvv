@@ -1069,7 +1069,13 @@ real_t s222(struct args_t * func_args)
 {
 
 //    loop distribution
-//    partial loop vectorizatio recurrence in middle
+//    partial loop vectorization, recurrence in middle
+//    NOTE: restored to the ORIGINAL Fortran semantics. Maleki's C port (kept by TSVC_2) degraded the middle
+//    statement to e[i]=e[i-1]*e[i-1] (disconnected from a,b): that made the a round-trip cancel exactly (a
+//    no-op) and left the checksum (sum_a+sum_b) blind to the only written array. Original middle statement
+//    b[i]=b[i-1]*b[i-1]*a[i] MUTATES b between the two a-statements, so a does NOT cancel; it is a genuine
+//    partial-vec test (distribute: vec S1 | scalar S2 recurrence | vec S3). The recurrence is a squaring map,
+//    so the init keeps |b|<=1 (b=1) to stay bounded -- randomized-init differential testing must respect this.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1077,7 +1083,7 @@ real_t s222(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
-            e[i] = e[i - 1] * e[i - 1];
+            b[i] = b[i - 1] * b[i - 1] * a[i];
             a[i] -= b[i] * c[i];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -2578,37 +2584,36 @@ real_t s3110(struct args_t * func_args)
     return max + xindex+1 + yindex+1;
 }
 
-/*real_t s13110(struct args_t * func_args)
+real_t s13110(struct args_t * func_args)
 {
 
 //    reductions
-//    if to max with index reductio 2 dimensions
+//    max reduction, 2 dimensions
+//    NOTE: corrected in this suite. Maleki's s13110 was a max-only reduction mislabeled with s3110's
+//    "index reduction" comment; TSVC_2 "fixed" it toward the comment (added xindex/yindex), making it a
+//    byte-identical DUPLICATE of s3110. We restore a correct, distinct 2D max-reduction: comment, loop, and
+//    checksum all agree (no index). Standard TSVC_2's s13110 == s3110 (duplicate); ours is the intended max-only.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    int xindex, yindex;
     real_t max, chksum;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         max = aa[(0)][0];
-        xindex = 0;
-        yindex = 0;
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 if (aa[i][j] > max) {
                     max = aa[i][j];
-                    xindex = i;
-                    yindex = j;
                 }
             }
         }
-        chksum = max + (real_t) xindex + (real_t) yindex;
+        chksum = max;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
     BENCH_STOP(func_args);
-    return max + xindex+1 + yindex+1;
-}*/
+    return max;
+}
 
 // %3.1
 
@@ -4198,8 +4203,8 @@ int main(int argc, char ** argv){
         LOOP(s319_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3110, NULL, REDUCTIONS),
         LOOP(s3110_tuned, NULL, REDUCTIONS|TUNED),
-        //LOOP(s13110, NULL, 0),
-        // LOOP(s13110_tuned, NULL, TUNED),
+        LOOP(s13110, NULL, REDUCTIONS),
+        // LOOP(s13110_tuned, NULL, TUNED),  // TODO: trivial vfredmax oracle (follow-up)
         LOOP(s3111, NULL, REDUCTIONS),
         LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3112, NULL, REDUCTIONS),
