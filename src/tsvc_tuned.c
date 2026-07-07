@@ -5211,6 +5211,7 @@ real_t s312_tuned(struct args_t *func_args)
         dummy(a, b, c, d, e, aa, bb, cc, prod);
     }
 
+    BENCH_STOP(func_args);
     return prod;
 #else
     real_t prod;
@@ -5222,6 +5223,7 @@ real_t s312_tuned(struct args_t *func_args)
         dummy(a, b, c, d, e, aa, bb, cc, prod);
     }
 
+    BENCH_STOP(func_args);
     return prod;
 #endif
     BENCH_STOP(func_args);
@@ -5265,6 +5267,7 @@ real_t s313_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #else
     real_t dot;
@@ -5276,6 +5279,7 @@ real_t s313_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #endif
     BENCH_STOP(func_args);
@@ -5317,6 +5321,7 @@ real_t s314_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #else
 #if XFORM_STAGE >= 1
@@ -5328,6 +5333,7 @@ real_t s314_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #else
     real_t x;
@@ -5341,6 +5347,7 @@ real_t s314_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #endif
 #endif
@@ -5465,6 +5472,7 @@ real_t s315_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return index + x + 1;
 #else
     for (int i = 0; i < LEN_1D; i++)
@@ -5485,6 +5493,7 @@ real_t s315_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return index + x + 1;
 #endif
     BENCH_STOP(func_args);
@@ -5527,6 +5536,7 @@ real_t s316_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #else
 #if XFORM_STAGE >= 1
@@ -5538,6 +5548,7 @@ real_t s316_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #else
     real_t x;
@@ -5551,6 +5562,7 @@ real_t s316_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
 
+    BENCH_STOP(func_args);
     return x;
 #endif
 #endif
@@ -5602,6 +5614,7 @@ real_t s317_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, q);
     }
 
+    BENCH_STOP(func_args);
     return q;
 #else
     real_t q;
@@ -5613,6 +5626,7 @@ real_t s317_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, q);
     }
 
+    BENCH_STOP(func_args);
     return q;
 #endif
     BENCH_STOP(func_args);
@@ -5676,6 +5690,7 @@ real_t s318_tuned(struct args_t * func_args)
         chksum = max + (real_t) index;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
+    BENCH_STOP(func_args);
     return max + index + 1;
 #else
 #if XFORM_STAGE >= 1
@@ -5697,6 +5712,7 @@ real_t s318_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return max + index + 1;
 #else
     int inc = *(int*)func_args->arg_info;
@@ -5722,6 +5738,7 @@ L5:
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return max + index + 1;
 #endif
 #endif
@@ -5771,6 +5788,7 @@ real_t s319_tuned(struct args_t * func_args)
 
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     real_t sum;
@@ -5785,6 +5803,7 @@ real_t s319_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -5912,6 +5931,7 @@ real_t s3110_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
 #else
     int xindex, yindex;
@@ -5933,6 +5953,7 @@ real_t s3110_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
 #endif
     BENCH_STOP(func_args);
@@ -6028,6 +6049,7 @@ real_t s3111_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     real_t sum;
@@ -6041,6 +6063,7 @@ real_t s3111_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -6097,6 +6120,7 @@ real_t s3112_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     real_t sum;
@@ -6109,6 +6133,7 @@ real_t s3112_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -6151,6 +6176,7 @@ real_t s3113_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
 
+    BENCH_STOP(func_args);
     return max;
 #else
 #if XFORM_STAGE >= 1
@@ -6162,6 +6188,7 @@ real_t s3113_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
 
+    BENCH_STOP(func_args);
     return max;
 #else
     real_t max;
@@ -6175,6 +6202,7 @@ real_t s3113_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
 
+    BENCH_STOP(func_args);
     return max;
 #endif
 #endif
@@ -6462,6 +6490,7 @@ real_t s331_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return j+1;
 #else
     int j;
@@ -6477,6 +6506,7 @@ real_t s331_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return j+1;
 #endif
     BENCH_STOP(func_args);
@@ -6517,6 +6547,7 @@ real_t s332_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return value;
 #else
     int t = *(int*)func_args->arg_info;
@@ -6540,6 +6571,7 @@ L20:
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
 
+    BENCH_STOP(func_args);
     return value;
 #endif
     BENCH_STOP(func_args);
@@ -6870,6 +6902,7 @@ real_t s352_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #else
     real_t dot;
@@ -6882,6 +6915,7 @@ real_t s352_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #endif
     BENCH_STOP(func_args);
@@ -7998,6 +8032,7 @@ real_t s4115_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     int * __restrict__ ip = func_args->arg_info;
@@ -8012,6 +8047,7 @@ real_t s4115_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -8065,6 +8101,7 @@ real_t s4116_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     struct{int * __restrict__ a;int b;int c;} * x = func_args->arg_info;
@@ -8084,6 +8121,7 @@ real_t s4116_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -8661,6 +8699,7 @@ real_t vsumr_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #else
     real_t sum;
@@ -8672,6 +8711,7 @@ real_t vsumr_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
 
+    BENCH_STOP(func_args);
     return sum;
 #endif
     BENCH_STOP(func_args);
@@ -8711,6 +8751,7 @@ real_t vdotr_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #else
     real_t dot;
@@ -8722,6 +8763,7 @@ real_t vdotr_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
 
+    BENCH_STOP(func_args);
     return dot;
 #endif
     BENCH_STOP(func_args);
