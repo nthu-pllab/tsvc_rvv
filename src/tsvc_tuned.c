@@ -5939,37 +5939,55 @@ real_t s3110_tuned(struct args_t * func_args)
     return calc_checksum("s3110");
 }
 
-/*real_t s13110_tuned(struct args_t * func_args)
+real_t s13110_tuned(struct args_t * func_args)
 {
-
+    initialise_arrays("s13110");
+    BENCH_START(func_args);
 //    reductions
-//    if to max with index reductio 2 dimensions
-
-    initialise_arrays(__func__);
-    gettimeofday(&func_args->t1, NULL);
-
-    int xindex, yindex;
+//    max reduction, 2 dimensions (no index) -- distinct from s3110's argmax
+#ifndef LADDER
+    /* oracle: vfmax accumulate across all rows into a vector, then one vfredmax to scalar */
     real_t max, chksum;
-    for (int nl = 0; nl < 100*(iterations/(LEN_2D)); nl++) {
-        max = aa[(0)][0];
-        xindex = 0;
-        yindex = 0;
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
+        max = aa[0][0];
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vfloat32m8_t vmax = __riscv_vfmv_v_f_f32m8(max, vlmax);
+        for (int i = 0; i < LEN_2D; i++) {
+            size_t n = LEN_2D;
+            float *ptr = &aa[i][0];
+            size_t vl;
+            for (; n > 0; n -= vl, ptr += vl) {
+                vl = __riscv_vsetvl_e32m8(n);
+                vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr, vl);
+                vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
+            }
+        }
+        vfloat32m1_t vinit = __riscv_vfmv_v_f_f32m1(aa[0][0], 1);
+        vfloat32m1_t vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
+        max = __riscv_vfmv_f_s_f32m1_f32(vred);
+        chksum = max;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+    BENCH_STOP(func_args);
+    return max;
+#else
+    real_t max, chksum;
+    for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
+        max = aa[0][0];
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
                 if (aa[i][j] > max) {
                     max = aa[i][j];
-                    xindex = i;
-                    yindex = j;
                 }
             }
         }
-        chksum = max + (real_t) xindex + (real_t) yindex;
+        chksum = max;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
-
-    gettimeofday(&func_args->t2, NULL);
-    return max + xindex+1 + yindex+1;
-}*/
+    BENCH_STOP(func_args);
+    return max;
+#endif
+}
 
 // %3.1
 

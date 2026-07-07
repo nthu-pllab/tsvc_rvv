@@ -4204,7 +4204,7 @@ int main(int argc, char ** argv){
         LOOP(s3110, NULL, REDUCTIONS),
         LOOP(s3110_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s13110, NULL, REDUCTIONS),
-        // LOOP(s13110_tuned, NULL, TUNED),  // TODO: trivial vfredmax oracle (follow-up)
+        LOOP(s13110_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3111, NULL, REDUCTIONS),
         LOOP(s3111_tuned, NULL, REDUCTIONS|TUNED),
         LOOP(s3112, NULL, REDUCTIONS),
