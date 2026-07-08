@@ -1919,7 +1919,7 @@ real_t s176_tuned(struct args_t * func_args)
 //    convolution
 
 
-    int m = LEN_1D / 2;
+    int m = LEN_1D/16;
     for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
         for (int j = 0; j < m; j++) {
             real_t cj     = c[j];
@@ -1942,9 +1942,9 @@ real_t s176_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    int m = LEN_1D/2;
+    int m = LEN_1D/16;
     for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
-        for (int j = 0; j < (LEN_1D/2); j++) {
+        for (int j = 0; j < (LEN_1D/16); j++) {
             for (int i = 0; i < m; i++) {
                 a[i] += b[i+m-j-1] * c[j];
             }

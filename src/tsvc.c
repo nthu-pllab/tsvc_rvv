@@ -934,9 +934,9 @@ real_t s176(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    int m = LEN_1D/2;
+    int m = LEN_1D/16;
     for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
-        for (int j = 0; j < (LEN_1D/2); j++) {
+        for (int j = 0; j < (LEN_1D/16); j++) {
             for (int i = 0; i < m; i++) {
                 a[i] += b[i+m-j-1] * c[j];
             }
