@@ -1335,6 +1335,20 @@ real_t s141_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
+#if XFORM_STAGE >= 1
+    /* rung 1: loop INTERCHANGE (j outer, i inner). Index k(i,j)=i+j*(j+1)/2 becomes base+i (unit-stride in i)
+       and bb[j][i] becomes a row walk (unit-stride) -> compiler auto-vectorizes with plain vle/vse. Valid: all
+       k are distinct (packed upper triangle), so reordering the += is exact (each flat[k] touched once). */
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
+        for (int j = 0; j < LEN_2D; j++) {
+            int base = j * (j + 1) / 2;
+            for (int i = 0; i <= j; i++) {
+                flat_2d_array[base + i] += bb[j][i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     int k;
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -1346,6 +1360,7 @@ real_t s141_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s141");
