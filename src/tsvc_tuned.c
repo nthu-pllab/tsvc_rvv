@@ -62,12 +62,13 @@ real_t s000_tuned(struct args_t *func_args)
 
 real_t s111_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s111");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    no dependence - vectorizable
 
+    initialise_arrays("s111");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t avl = LEN_1D / 2;
@@ -103,12 +104,13 @@ real_t s111_tuned(struct args_t * func_args)
 
 real_t s1111_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1111");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    no dependence - vectorizable
 //    jump in data access
 
+    initialise_arrays("s1111");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t avl = LEN_1D/2;
@@ -155,12 +157,13 @@ real_t s1111_tuned(struct args_t * func_args)
 
 real_t s112_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s112");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    loop reversal
 
+    initialise_arrays("s112");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -191,12 +194,13 @@ real_t s112_tuned(struct args_t * func_args)
 
 real_t s1112_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1112");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    loop reversal
 
+    initialise_arrays("s1112");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
         size_t avl = LEN_1D;
@@ -225,12 +229,13 @@ real_t s1112_tuned(struct args_t * func_args)
 
 real_t s113_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s113");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    a(i)=a(1) but no actual dependence cycle
 
+    initialise_arrays("s113");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -257,12 +262,13 @@ real_t s113_tuned(struct args_t * func_args)
 
 real_t s1113_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1113");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    one iteration dependency on a(LEN_1D/2) but still vectorizable
 
+    initialise_arrays("s1113");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         size_t mid_point = LEN_1D/2;
@@ -324,12 +330,13 @@ real_t s1113_tuned(struct args_t * func_args)
 
 real_t s114_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s114");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    transpose vectorization
 
+    initialise_arrays("s114");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         const ptrdiff_t col_stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
@@ -372,12 +379,13 @@ real_t s114_tuned(struct args_t * func_args)
 
 real_t s115_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s115");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    triangular saxpy loop
 
+    initialise_arrays("s115");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1000, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
@@ -416,12 +424,13 @@ real_t s115_tuned(struct args_t * func_args)
 
 real_t s1115_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1115");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    triangular saxpy loop
 
+    initialise_arrays("s1115");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -465,11 +474,12 @@ real_t s1115_tuned(struct args_t * func_args)
 
 real_t s116_tuned(struct args_t * func_args)
 {
+
+//    linear dependence testing
+
     initialise_arrays("s116");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    linear dependence testing
-
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl = ((LEN_1D - 5 + 4) / 5) * 5;
@@ -514,12 +524,13 @@ real_t s116_tuned(struct args_t * func_args)
 
 real_t s118_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s118");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    potential dot product recursion
 
+    initialise_arrays("s118");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -563,12 +574,13 @@ real_t s118_tuned(struct args_t * func_args)
 
 real_t s119_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s119");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    no dependence - vectorizable
 
+    initialise_arrays("s119");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -607,12 +619,13 @@ real_t s119_tuned(struct args_t * func_args)
 
 real_t s1119_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1119");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    linear dependence testing
 //    no dependence - vectorizable
 
+    initialise_arrays("s1119");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -651,12 +664,13 @@ real_t s1119_tuned(struct args_t * func_args)
 
 real_t s121_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s121");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    loop with possible ambiguity because of scalar store
 
+    initialise_arrays("s121");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 3*iterations; nl++) {
         size_t n = LEN_1D - 1;
@@ -687,16 +701,17 @@ real_t s121_tuned(struct args_t * func_args)
 
 real_t s122_tuned(struct args_t * func_args)
 {
+
+//    induction variable recognition
+//    variable lower and upper bound, and stride
+
     initialise_arrays("s122");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    induction variable recognition
-//    variable lower and upper bound, and stride
 
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
-
 
     ptrdiff_t neg_stride = -(ptrdiff_t)sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -740,7 +755,6 @@ real_t s122_tuned(struct args_t * func_args)
     int n1 = x->a;
     int n3 = x->b;
 
-
     int j, k;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = 1;
@@ -753,7 +767,6 @@ real_t s122_tuned(struct args_t * func_args)
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
-
 
     int j, k;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -775,12 +788,13 @@ real_t s122_tuned(struct args_t * func_args)
 
 real_t s123_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s123");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    induction variable under an if
 
+    initialise_arrays("s123");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = LEN_1D / 2;
@@ -848,12 +862,13 @@ real_t s123_tuned(struct args_t * func_args)
 
 real_t s124_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s124");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    induction variable under both sides of if (same value)
 
+    initialise_arrays("s124");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -906,12 +921,13 @@ real_t s124_tuned(struct args_t * func_args)
 // %1.2
 real_t s125_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s125");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    induction variable in two loops; collapsing possible
 
+    initialise_arrays("s125");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         size_t avl       = LEN_2D * LEN_2D;
@@ -955,12 +971,13 @@ real_t s125_tuned(struct args_t * func_args)
 // %1.2
 real_t s126_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s126");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    induction variable in two loops; recurrence in inner loop
 
+    initialise_arrays("s126");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     ptrdiff_t flat_stride = LEN_2D * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
@@ -1028,12 +1045,13 @@ real_t s126_tuned(struct args_t * func_args)
 
 real_t s127_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s127");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variable recognition
 //    induction variable with multiple increments
 
+    initialise_arrays("s127");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     ptrdiff_t stride = 2 * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
@@ -1085,12 +1103,13 @@ real_t s127_tuned(struct args_t * func_args)
 
 real_t s128_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s128");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    induction variables
 //    coupled induction variables
 
+    initialise_arrays("s128");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     ptrdiff_t stride = 2 * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
@@ -1141,12 +1160,13 @@ real_t s128_tuned(struct args_t * func_args)
 
 real_t s131_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s131");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    global data flow analysis
 //    forward substitution
 
+    initialise_arrays("s131");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -1184,12 +1204,13 @@ real_t s131_tuned(struct args_t * func_args)
 
 real_t s132_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s132");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
 
+    initialise_arrays("s132");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int m = 0;
     int j = m;
@@ -1233,12 +1254,13 @@ real_t s132_tuned(struct args_t * func_args)
 
 real_t s141_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s141");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    nonlinear dependence testing
 //    walk a row in a symmetric packed array
 
+    initialise_arrays("s141");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     ptrdiff_t bb_col_stride = LEN_2D * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
@@ -1307,12 +1329,13 @@ real_t s141_tuned(struct args_t * func_args)
 
 real_t s151_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s151");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    interprocedural data flow analysis
 //    passing parameter information into a subroutine
 
+    initialise_arrays("s151");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -1354,12 +1377,13 @@ real_t s151_tuned(struct args_t * func_args)
 
 real_t s152_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s152");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    interprocedural data flow analysis
 //    collecting information from a subroutine
 
+    initialise_arrays("s152");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D;
@@ -1413,12 +1437,13 @@ real_t s152_tuned(struct args_t * func_args)
 
 real_t s161_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s161");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    tests for recognition of loop independent dependences
 
+    initialise_arrays("s161");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D - 1;
@@ -1475,12 +1500,13 @@ L10:
 
 real_t s1161_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1161");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    tests for recognition of loop independent dependences
 
+    initialise_arrays("s1161");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D - 1;
@@ -1539,14 +1565,15 @@ L10:
 //int s162(int k)
 real_t s162_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s162");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    deriving assertions
 
-    int k = *(int*)func_args->arg_info;
+    initialise_arrays("s162");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int k = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < iterations; nl++) {
         if (k > 0) {
@@ -1569,7 +1596,6 @@ real_t s162_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int k = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         if (k > 0) {
             for (int i = 0; i < LEN_1D-1; i++) {
@@ -1588,14 +1614,15 @@ real_t s162_tuned(struct args_t * func_args)
 //int s171(int inc)
 real_t s171_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s171");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    symbolics
 //    symbolic dependence tests
 
-    int inc = *(int*)func_args->arg_info;
+    initialise_arrays("s171");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int inc = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         int i = 0;
@@ -1616,7 +1643,6 @@ real_t s171_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int inc = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i * inc] += b[i];
@@ -1633,16 +1659,17 @@ real_t s171_tuned(struct args_t * func_args)
 //int s172( int n1, int n3)
 real_t s172_tuned(struct args_t * func_args)
 {
+
+//    symbolics
+//    vectorizable if n3 .ne. 0
+
     initialise_arrays("s172");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    symbolics
-//    vectorizable if n3 .ne. 0
 
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
-
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         int i = n1 - 1;
@@ -1667,7 +1694,6 @@ real_t s172_tuned(struct args_t * func_args)
     int n1 = x->a;
     int n3 = x->b;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         if (n3 == 1) for (int i = n1-1; i < LEN_1D; i++)     a[i] += b[i];
         else         for (int i = n1-1; i < LEN_1D; i += n3) a[i] += b[i];
@@ -1677,7 +1703,6 @@ real_t s172_tuned(struct args_t * func_args)
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
-
 
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = n1-1; i < LEN_1D; i += n3) {
@@ -1695,12 +1720,13 @@ real_t s172_tuned(struct args_t * func_args)
 
 real_t s173_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s173");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    symbolics
 //    expression in loop bounds and subscripts
 
+    initialise_arrays("s173");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int k = LEN_1D/2;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
@@ -1737,14 +1763,15 @@ real_t s173_tuned(struct args_t * func_args)
 //int s174(int M)
 real_t s174_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s174");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    symbolics
 //    loop with subscript that may seem ambiguous
 
-    int M = *(int*)func_args->arg_info;
+    initialise_arrays("s174");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int M = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         int i = 0;
@@ -1765,7 +1792,6 @@ real_t s174_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int M = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < 10*iterations; nl++) {
         for (int i = 0; i < M; i++) {
             a[i+M] = a[i] + b[i];
@@ -1782,14 +1808,15 @@ real_t s174_tuned(struct args_t * func_args)
 //int s175(int inc)
 real_t s175_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s175");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    symbolics
 //    symbolic dependence tests
 
-    int inc = *(int*)func_args->arg_info;
+    initialise_arrays("s175");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int inc = *(int*)func_args->arg_info;
 
     ptrdiff_t stride = (ptrdiff_t)(inc * sizeof(real_t));
 
@@ -1817,7 +1844,6 @@ real_t s175_tuned(struct args_t * func_args)
 #if XFORM_STAGE >= 1  /* stage 1: versioned */
     int inc = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         if (inc == 1) for (int i = 0; i < LEN_1D-1; i++)      a[i] = a[i + 1]   + b[i];
         else          for (int i = 0; i < LEN_1D-1; i += inc) a[i] = a[i + inc] + b[i];
@@ -1825,7 +1851,6 @@ real_t s175_tuned(struct args_t * func_args)
     }
 #else
     int inc = *(int*)func_args->arg_info;
-
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i += inc) {
@@ -1843,12 +1868,13 @@ real_t s175_tuned(struct args_t * func_args)
 
 real_t s176_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s176");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    symbolics
 //    convolution
 
+    initialise_arrays("s176");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int m = LEN_1D/16;
     for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
@@ -1889,12 +1915,13 @@ real_t s176_tuned(struct args_t * func_args)
 
 real_t s211_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s211");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    statement reordering
 //    statement reordering allows vectorization
 
+    initialise_arrays("s211");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 2;
@@ -1953,12 +1980,13 @@ real_t s211_tuned(struct args_t * func_args)
 
 real_t s212_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s212");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    statement reordering
 //    dependency needing temporary
 
+    initialise_arrays("s212");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -2013,12 +2041,13 @@ real_t s212_tuned(struct args_t * func_args)
 
 real_t s1213_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1213");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    statement reordering
 //    dependency needing temporary
 
+    initialise_arrays("s1213");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 2;
@@ -2073,12 +2102,13 @@ real_t s1213_tuned(struct args_t * func_args)
 
 real_t s221_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s221");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop distribution
 //    loop that is partially recursive
 
+    initialise_arrays("s221");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
@@ -2121,11 +2151,12 @@ real_t s221_tuned(struct args_t * func_args)
 
 real_t s1221_tuned(struct args_t * func_args)
 {
+
+//    run-time symbolic resolution
+
     initialise_arrays("s1221");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    run-time symbolic resolution
-
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D - 4;
@@ -2157,10 +2188,12 @@ real_t s1221_tuned(struct args_t * func_args)
 
 real_t s222_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s222");
-    BENCH_START(func_args);
+
 //    loop distribution
 //    partial loop vectorization, recurrence in middle
+
+    initialise_arrays("s222");
+    BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         {
@@ -2219,12 +2252,13 @@ real_t s222_tuned(struct args_t * func_args)
 
 real_t s231_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s231");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop interchange
 //    loop with data dependency
 
+    initialise_arrays("s231");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -2272,12 +2306,13 @@ real_t s231_tuned(struct args_t * func_args)
 
 real_t s232_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s232");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop interchange
 //    interchanging of triangular loops
 
+    initialise_arrays("s232");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
@@ -2331,12 +2366,13 @@ real_t s232_tuned(struct args_t * func_args)
 
 real_t s1232_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1232");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop interchange
 //    interchanging of triangular loops
 
+    initialise_arrays("s1232");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
@@ -2373,12 +2409,13 @@ real_t s1232_tuned(struct args_t * func_args)
 
 real_t s233_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s233");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop interchange
 //    interchanging with one of two inner loops
 
+    initialise_arrays("s233");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -2429,12 +2466,13 @@ real_t s233_tuned(struct args_t * func_args)
 
 real_t s2233_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2233");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop interchange
 //    interchanging with one of two inner loops
 
+    initialise_arrays("s2233");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -2623,16 +2661,17 @@ real_t s241_tuned(struct args_t * func_args)
 
 real_t s242_tuned(struct args_t * func_args)
 {
+
+//    node splitting
+//    Mathematically equivalent but different result due to different operation order
+
     initialise_arrays("s242");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    node splitting
-//    Mathematically equivalent but different result due to different operation order
 
     struct{real_t a;real_t b;} * x = func_args->arg_info;
     real_t s1 = x->a;
     real_t s2 = x->b;
-
 
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         size_t avl = LEN_1D -1;
@@ -2653,8 +2692,7 @@ real_t s242_tuned(struct args_t * func_args)
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
-            
-            
+
             vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl);
             vfloat32m8_t vzero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
             for(int shift=1; shift < vl; shift*=2){
@@ -2679,7 +2717,6 @@ real_t s242_tuned(struct args_t * func_args)
     real_t s1 = x->a;
     real_t s2 = x->b;
 
-
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
@@ -2695,12 +2732,13 @@ real_t s242_tuned(struct args_t * func_args)
 
 real_t s243_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s243");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    node splitting
 //    false dependence cycle breaking
 
+    initialise_arrays("s243");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D -1;
@@ -2742,12 +2780,13 @@ real_t s243_tuned(struct args_t * func_args)
 
 real_t s244_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s244");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    node splitting
 //    false dependence cycle breaking
 
+    initialise_arrays("s244");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -2795,12 +2834,13 @@ real_t s244_tuned(struct args_t * func_args)
 
 real_t s1244_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1244");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    node splitting
 //    cycle with ture and anti dependency
 
+    initialise_arrays("s1244");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -2849,12 +2889,13 @@ real_t s1244_tuned(struct args_t * func_args)
 
 real_t s2244_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2244");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    node splitting
 //    cycle with ture and anti dependency
 
+    initialise_arrays("s2244");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -2889,12 +2930,13 @@ real_t s2244_tuned(struct args_t * func_args)
 
 real_t s251_tuned(struct args_t * func_args)
 {
+
+//    scalar and array expansion
+//    scalar expansion
+
     initialise_arrays("s251");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    scalar and array expansion
-//    scalar expansion
-    
 
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
@@ -2938,12 +2980,13 @@ real_t s251_tuned(struct args_t * func_args)
 
 real_t s1251_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1251");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    scalar expansion
 
+    initialise_arrays("s1251");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
@@ -2995,12 +3038,13 @@ real_t s1251_tuned(struct args_t * func_args)
 
 real_t s2251_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2251");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    scalar expansion
 
+    initialise_arrays("s2251");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         real_t s = (real_t)0.0;
@@ -3057,12 +3101,13 @@ real_t s2251_tuned(struct args_t * func_args)
 
 real_t s3251_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s3251");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    scalar expansion
 
+    initialise_arrays("s3251");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         a[LEN_1D-1] = b[LEN_1D-2] + c[LEN_1D-2];
@@ -3108,12 +3153,13 @@ real_t s3251_tuned(struct args_t * func_args)
 
 real_t s252_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s252");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    loop with ambiguous scalar temporary
 
+    initialise_arrays("s252");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t t, s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -3159,12 +3205,13 @@ real_t s252_tuned(struct args_t * func_args)
 
 real_t s253_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s253");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    scalar expansio assigned under if
 
+    initialise_arrays("s253");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -3208,12 +3255,13 @@ real_t s253_tuned(struct args_t * func_args)
 
 real_t s254_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s254");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    carry around variable
 
+    initialise_arrays("s254");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
@@ -3252,12 +3300,13 @@ real_t s254_tuned(struct args_t * func_args)
 
 real_t s255_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s255");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    carry around variables, 2 levels
 
+    initialise_arrays("s255");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x, y;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -3301,12 +3350,13 @@ real_t s255_tuned(struct args_t * func_args)
 
 real_t s256_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s256");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    array expansion
 
+    initialise_arrays("s256");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
@@ -3361,12 +3411,13 @@ real_t s256_tuned(struct args_t * func_args)
 
 real_t s257_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s257");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    array expansion
 
+    initialise_arrays("s257");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         ptrdiff_t stride = (ptrdiff_t)(sizeof(real_t) * LEN_2D);
@@ -3407,12 +3458,13 @@ real_t s257_tuned(struct args_t * func_args)
 
 real_t s258_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s258");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
+    initialise_arrays("s258");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -3493,12 +3545,13 @@ real_t s258_tuned(struct args_t * func_args)
 
 real_t s261_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s261");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
+    initialise_arrays("s261");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t t;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -3553,12 +3606,13 @@ real_t s261_tuned(struct args_t * func_args)
 
 real_t s271_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s271");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    loop with singularity handling
 
+    initialise_arrays("s271");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         size_t n = LEN_1D;
@@ -3596,14 +3650,15 @@ real_t s271_tuned(struct args_t * func_args)
 
 real_t s272_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s272");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    loop with independent conditional
 
-    int t = *(int*)func_args->arg_info;
+    initialise_arrays("s272");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int t = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -3632,7 +3687,6 @@ real_t s272_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int t = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (e[i] >= t) {
@@ -3651,12 +3705,13 @@ real_t s272_tuned(struct args_t * func_args)
 
 real_t s273_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s273");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    simple loop with dependent conditional
 
+    initialise_arrays("s273");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -3703,12 +3758,13 @@ real_t s273_tuned(struct args_t * func_args)
 
 real_t s274_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s274");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    complex loop with dependent conditional
 
+    initialise_arrays("s274");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -3758,12 +3814,13 @@ real_t s274_tuned(struct args_t * func_args)
 
 real_t s275_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s275");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    if around inner loop, interchanging needed
 
+    initialise_arrays("s275");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         int n = LEN_2D;
@@ -3812,11 +3869,12 @@ real_t s275_tuned(struct args_t * func_args)
 
 real_t s2275_tuned(struct args_t * func_args)
 {
+
+//    loop distribution is needed to be able to interchange
+
     initialise_arrays("s2275");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    loop distribution is needed to be able to interchange
-
 
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         float *ptr_aa = *aa;
@@ -3866,12 +3924,13 @@ real_t s2275_tuned(struct args_t * func_args)
 
 real_t s276_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s276");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    if test using loop index
 
+    initialise_arrays("s276");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int mid = (LEN_1D/2);
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -3920,12 +3979,13 @@ real_t s276_tuned(struct args_t * func_args)
 // %2.7
 real_t s277_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s277");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    test for dependences arising from guard variable computation.
 
+    initialise_arrays("s277");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     /* distribute: S2 (b[i+1], gated by a[i]<0) must fully complete before S1's guard reads the updated b[i] */
     for (int nl = 0; nl < iterations; nl++) {
@@ -3995,12 +4055,13 @@ L20:
 
 real_t s278_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s278");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    if/goto to block if-then-else
 
+    initialise_arrays("s278");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -4055,12 +4116,13 @@ L30:
 
 real_t s279_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s279");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    vector if/gotos
 
+    initialise_arrays("s279");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
@@ -4122,12 +4184,13 @@ L30:
 
 real_t s1279_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1279");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    vector if/gotos
 
+    initialise_arrays("s1279");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -4174,14 +4237,15 @@ real_t s1279_tuned(struct args_t * func_args)
 //int s2710( real_t x)
 real_t s2710_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2710");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    scalar and vector ifs
 
-    int x = *(int*)func_args->arg_info;
+    initialise_arrays("s2710");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int x = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
@@ -4225,7 +4289,6 @@ real_t s2710_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int x = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
@@ -4255,12 +4318,13 @@ real_t s2710_tuned(struct args_t * func_args)
 
 real_t s2711_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2711");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    semantic if removal
 
+    initialise_arrays("s2711");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         size_t n = LEN_1D;
@@ -4298,12 +4362,13 @@ real_t s2711_tuned(struct args_t * func_args)
 
 real_t s2712_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2712");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control flow
 //    if to elemental min
 
+    initialise_arrays("s2712");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         size_t n = LEN_1D;
@@ -4339,12 +4404,13 @@ real_t s2712_tuned(struct args_t * func_args)
 
 real_t s281_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s281");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    crossing thresholds
 //    index set splitting
 
+    initialise_arrays("s281");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x;
     for (int nl = 0; nl < iterations; nl++) {
@@ -4410,12 +4476,13 @@ real_t s281_tuned(struct args_t * func_args)
 
 real_t s1281_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1281");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    crossing thresholds
 //    index set splitting
 
+    initialise_arrays("s1281");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
@@ -4463,12 +4530,13 @@ real_t s1281_tuned(struct args_t * func_args)
 
 real_t s291_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s291");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop peeling
 //    wrap around variable, 1 level
 
+    initialise_arrays("s291");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
@@ -4519,13 +4587,13 @@ real_t s291_tuned(struct args_t * func_args)
 
 real_t s292_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s292");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop peeling
 //    wrap around variable, 2 levels
 
-
+    initialise_arrays("s292");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * 0.333f;
@@ -4579,12 +4647,13 @@ real_t s292_tuned(struct args_t * func_args)
 
 real_t s293_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s293");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop peeling
 //    a(i)=a(0) with actual dependence cycle, loop is vectorizable
 
+    initialise_arrays("s293");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 4*iterations; nl++) {
         size_t n = LEN_1D;
@@ -4612,12 +4681,13 @@ real_t s293_tuned(struct args_t * func_args)
 
 real_t s2101_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2101");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    diagonals
 //    main diagonal calculation
 
+    initialise_arrays("s2101");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     const uint32_t stride_bytes = (LEN_2D + 1) * sizeof(float);
     for (int nl = 0; nl < 10*iterations; nl++) {
@@ -4661,12 +4731,13 @@ real_t s2101_tuned(struct args_t * func_args)
 
 real_t s2102_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s2102");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    diagonals
 //    identity matrix, best results vectorize both inner and outer loops
 
+    initialise_arrays("s2102");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     const uint32_t stride_bytes = (LEN_2D+1)*sizeof(float);
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
@@ -4698,9 +4769,7 @@ real_t s2102_tuned(struct args_t * func_args)
             i   += vl;
             avl -= vl;
         }
-        
 
-        
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
@@ -4722,6 +4791,13 @@ real_t s2102_tuned(struct args_t * func_args)
 
 real_t s2111_tuned(struct args_t * func_args)
 {
+
+// **********************************************************
+//                                *
+//            IDIOM RECOGNITION            *
+//                                *
+// **********************************************************
+
     initialise_arrays("s2111");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
@@ -4787,21 +4863,17 @@ real_t s2111_tuned(struct args_t * func_args)
     return calc_checksum("s2111");
 }
 
-// **********************************************************
-//                                *
-//            IDIOM RECOGNITION            *
-//                                *
-// **********************************************************
-
 // %3.1
 
 real_t s311_tuned(struct args_t *func_args)
 {
+
+//    reductions
+//    sum reduction
+
     initialise_arrays("s311");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    reductions
-//    sum reduction
 
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
@@ -4849,12 +4921,13 @@ real_t test_tuned(real_t* A){
 
 real_t s31111_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s31111");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    sum reduction
 
+    initialise_arrays("s31111");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t sum;
     for (int nl = 0; nl < 2000*iterations; nl++) {
@@ -4902,12 +4975,13 @@ real_t s31111_tuned(struct args_t * func_args)
 
 real_t s312_tuned(struct args_t *func_args)
 {
-    initialise_arrays("s312");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    product reduction
 
+    initialise_arrays("s312");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t prod = 0.0f;
 
@@ -4960,12 +5034,13 @@ real_t s312_tuned(struct args_t *func_args)
 // %3.1
 real_t s313_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s313");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    dot product
 
+    initialise_arrays("s313");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t dot;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -5016,12 +5091,13 @@ real_t s313_tuned(struct args_t * func_args)
 // %3.1
 real_t s314_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s314");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    if to max reduction
 
+    initialise_arrays("s314");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -5085,6 +5161,9 @@ real_t s314_tuned(struct args_t * func_args)
 
 real_t s315_tuned(struct args_t * func_args)
 {
+
+// %3.1
+
     initialise_arrays("s315");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
@@ -5176,16 +5255,15 @@ real_t s315_tuned(struct args_t * func_args)
     return calc_checksum("s315");
 }
 
-// %3.1
-
 real_t s316_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s316");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    if to min reduction
 
+    initialise_arrays("s316");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
@@ -5248,12 +5326,13 @@ real_t s316_tuned(struct args_t * func_args)
 
 real_t s317_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s317");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    product reduction
 
+    initialise_arrays("s317");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t q;
     for (int nl = 0; nl < 5*iterations; nl++) {
@@ -5310,14 +5389,15 @@ real_t s317_tuned(struct args_t * func_args)
 
 real_t s318_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s318");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    isamax, max absolute value, increments not equal to 1
 
-    int inc = *(int*)func_args->arg_info;
+    initialise_arrays("s318");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int inc = *(int*)func_args->arg_info;
 
     int k, index;
     real_t max, chksum;
@@ -5368,7 +5448,6 @@ real_t s318_tuned(struct args_t * func_args)
 #if XFORM_STAGE >= 1  /* stage 1: if_conversion */
     int inc = *(int*)func_args->arg_info;
 
-
     int k, index;
     real_t max, chksum;
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
@@ -5388,7 +5467,6 @@ real_t s318_tuned(struct args_t * func_args)
     return max + index + 1;
 #else
     int inc = *(int*)func_args->arg_info;
-
 
     int k, index;
     real_t max, chksum;
@@ -5422,12 +5500,13 @@ L5:
 
 real_t s319_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s319");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    coupled reductions
 
+    initialise_arrays("s319");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t sum;
     for (int nl = 0; nl < 2*iterations; nl++){
@@ -5486,12 +5565,13 @@ real_t s319_tuned(struct args_t * func_args)
 
 real_t s3110_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s3110");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    if to max with index reductio 2 dimensions
 
+    initialise_arrays("s3110");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int xindex, yindex;
     real_t max, chksum;
@@ -5588,10 +5668,12 @@ real_t s3110_tuned(struct args_t * func_args)
 
 real_t s13110_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s13110");
-    BENCH_START(func_args);
+
 //    reductions
 //    max reduction, 2 dimensions (no index) -- distinct from s3110's argmax
+
+    initialise_arrays("s13110");
+    BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
     real_t max, chksum;
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
@@ -5639,12 +5721,13 @@ real_t s13110_tuned(struct args_t * func_args)
 
 real_t s3111_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s3111");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    reductions
 //    conditional sum reduction
 
+    initialise_arrays("s3111");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t sum;
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
@@ -5697,9 +5780,11 @@ real_t s3111_tuned(struct args_t * func_args)
 
 // %3.1
 
-
 real_t s3112_tuned(struct args_t * func_args)
 {
+
+// %3.1
+
     initialise_arrays("s3112");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
@@ -5762,15 +5847,15 @@ real_t s3112_tuned(struct args_t * func_args)
     return calc_checksum("s3112");
 }
 
-// %3.1
-
 real_t s3113_tuned(struct args_t * func_args)
 {
+
+//    reductions
+//    maximum of absolute value
+
     initialise_arrays("s3113");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    reductions
-//    maximum of absolute value
 
     real_t max;
     for (int nl = 0; nl < iterations*4; nl++){
@@ -5835,12 +5920,13 @@ real_t s3113_tuned(struct args_t * func_args)
 
 real_t s321_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s321");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    recurrences
 //    first order linear recurrence
 
+    initialise_arrays("s321");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         real_t prev = a[0];
@@ -5892,12 +5978,13 @@ real_t s321_tuned(struct args_t * func_args)
 
 real_t s322_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s322");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    recurrences
 //    second order linear recurrence
 
+    initialise_arrays("s322");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         real_t prev0 = a[1];
@@ -5973,12 +6060,13 @@ real_t s322_tuned(struct args_t * func_args)
 
 real_t s323_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s323");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    recurrences
 //    coupled recurrence
 
+    initialise_arrays("s323");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         real_t prev = b[0];
@@ -6039,12 +6127,13 @@ real_t s323_tuned(struct args_t * func_args)
 
 real_t s331_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s331");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    search loops
 //    if to last-1
 
+    initialise_arrays("s331");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int j;
     real_t chksum;
@@ -6094,14 +6183,15 @@ real_t s331_tuned(struct args_t * func_args)
 
 real_t s332_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s332");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    search loops
 //    first value greater than threshold
 
-    int t = *(int*)func_args->arg_info;
+    initialise_arrays("s332");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int t = *(int*)func_args->arg_info;
 
     int index;
     real_t value;
@@ -6130,7 +6220,6 @@ real_t s332_tuned(struct args_t * func_args)
     return value;
 #else  /* ladder (scalar) */
     int t = *(int*)func_args->arg_info;
-
 
     int index;
     real_t value;
@@ -6161,12 +6250,13 @@ L20:
 
 real_t s341_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s341");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    packing
 //    pack positive values
 
+    initialise_arrays("s341");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for(int nl=0;nl<iterations;nl++){
         int j = 0;
@@ -6212,12 +6302,13 @@ real_t s341_tuned(struct args_t * func_args)
 
 real_t s342_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s342");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    packing
 //    unpacking
 
+    initialise_arrays("s342");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         int j = 0;
@@ -6262,7 +6353,6 @@ real_t s342_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
-    
 #else  /* ladder (scalar) */
     int j = 0;
     for (int nl = 0; nl < iterations; nl++) {
@@ -6284,15 +6374,15 @@ real_t s342_tuned(struct args_t * func_args)
 
 real_t s343_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s343");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    packing
 //    pack 2-d array into one dimension
 
+    initialise_arrays("s343");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     ptrdiff_t stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
-
 
     for (int nl = 0; nl < 10*(BENCH_ITERS(1, 2)); nl++) {
         int out = 0;
@@ -6340,17 +6430,17 @@ real_t s343_tuned(struct args_t * func_args)
     return calc_checksum("s343");
 }
 
-
 // %3.5
 
 real_t s351_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s351");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop rerolling
 //    unrolled saxpy
 
+    initialise_arrays("s351");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t alpha = c[0];
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
@@ -6390,11 +6480,12 @@ real_t s351_tuned(struct args_t * func_args)
 
 real_t s1351_tuned(struct args_t * func_args)
 {
+
+//    induction pointer recognition
+
     initialise_arrays("s1351");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    induction pointer recognition
-
 
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -6438,12 +6529,13 @@ real_t s1351_tuned(struct args_t * func_args)
 
 real_t s352_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s352");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop rerolling
 //    unrolled dot product
 
+    initialise_arrays("s352");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t dot = 0.;
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
@@ -6491,14 +6583,15 @@ real_t s352_tuned(struct args_t * func_args)
 // %3.5
 real_t s353_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s353");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    loop rerolling
 //    unrolled sparse saxpy
 
-    int * __restrict__ ip = func_args->arg_info;
+    initialise_arrays("s353");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int * __restrict__ ip = func_args->arg_info;
 
     real_t alpha = c[0];
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -6523,7 +6616,6 @@ real_t s353_tuned(struct args_t * func_args)
     }
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
-
 
     real_t alpha = c[0];
     for (int nl = 0; nl < iterations; nl++) {
@@ -6552,12 +6644,13 @@ real_t s353_tuned(struct args_t * func_args)
 
 real_t s421_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s421");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    storage classes and equivalencing
 //    equivalence- no overlap
 
+    initialise_arrays("s421");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     xx = flat_2d_array;
 
@@ -6600,12 +6693,13 @@ real_t s421_tuned(struct args_t * func_args)
 
 real_t s1421_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s1421");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    storage classes and equivalencing
 //    equivalence- no overlap
 
+    initialise_arrays("s1421");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     xx = &b[LEN_1D/2];
 
@@ -6646,12 +6740,13 @@ real_t s1421_tuned(struct args_t * func_args)
 
 real_t s422_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s422");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    storage classes and equivalencing
 //    common and equivalence statement
 
+    initialise_arrays("s422");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     xx = flat_2d_array + 4;
 
@@ -6692,15 +6787,16 @@ real_t s422_tuned(struct args_t * func_args)
 
 real_t s423_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s423");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    storage classes and equivalencing
 //    common and equivalenced variables - with anti-dependence
 
+    initialise_arrays("s423");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
+
     int vl = 64;
     xx = flat_2d_array + vl;
-
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl = LEN_1D - 1;
@@ -6725,7 +6821,6 @@ real_t s423_tuned(struct args_t * func_args)
     int vl = 64;
     xx = flat_2d_array + vl;
 
-
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             flat_2d_array[i+1] = xx[i] + a[i];
@@ -6741,16 +6836,16 @@ real_t s423_tuned(struct args_t * func_args)
 
 real_t s424_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s424");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    storage classes and equivalencing
 //    common and equivalenced variables - overlap
 
+    initialise_arrays("s424");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     int vl = 63;
     xx = flat_2d_array + vl;
-
 
     for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
         size_t avl = LEN_1D -1;
@@ -6776,7 +6871,6 @@ real_t s424_tuned(struct args_t * func_args)
     int vl = 63;
     xx = flat_2d_array + vl;
 
-
     for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             xx[i+1] = flat_2d_array[i] + a[i];
@@ -6792,12 +6886,13 @@ real_t s424_tuned(struct args_t * func_args)
 
 real_t s431_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s431");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    parameters
 //    parameter statement
 
+    initialise_arrays("s431");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -6822,7 +6917,6 @@ real_t s431_tuned(struct args_t * func_args)
     int k2=2;
     int k=2*k1-k2;
 
-
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i+k] + b[i];
@@ -6838,12 +6932,13 @@ real_t s431_tuned(struct args_t * func_args)
 
 real_t s441_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s441");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    non-logical if's
 //    arithmetic if
 
+    initialise_arrays("s441");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -6893,12 +6988,13 @@ real_t s441_tuned(struct args_t * func_args)
 
 real_t s442_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s442");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    non-logical if's
 //    computed goto
 
+    initialise_arrays("s442");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
@@ -6968,12 +7064,13 @@ L50:
 
 real_t s443_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s443");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    non-logical if's
 //    arithmetic if
 
+    initialise_arrays("s443");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < 2*iterations; nl++) {
         size_t n = LEN_1D;
@@ -7025,11 +7122,13 @@ L50:
 
 real_t s451_tuned(struct args_t * func_args)
 {
+
+//    intrinsic functions
+//    intrinsics
+
     initialise_arrays("s451");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    intrinsic functions
-//    intrinsics
 #ifdef USE_SLEEF
     extern vfloat32m2_t Sleef_sinfx_u10rvvm2(vfloat32m2_t);
     extern vfloat32m2_t Sleef_cosfx_u10rvvm2(vfloat32m2_t);
@@ -7069,12 +7168,13 @@ real_t s451_tuned(struct args_t * func_args)
 
 real_t s452_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s452");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    intrinsic functions
 //    seq function
 
+    initialise_arrays("s452");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7119,11 +7219,12 @@ real_t s452_tuned(struct args_t * func_args)
 
 real_t s453_tuned(struct args_t * func_args)
 {
+
+//    induction varibale recognition
+
     initialise_arrays("s453");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    induction varibale recognition
-
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7154,14 +7255,12 @@ real_t s453_tuned(struct args_t * func_args)
 #if XFORM_STAGE >= 1  /* stage 1: induction-substituted */
     real_t s;
 
-
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) a[i] = (real_t)(2.0*(i+1)) * b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
     real_t s;
-
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         s = 0.;
@@ -7231,12 +7330,13 @@ real_t s471_tuned(struct args_t * func_args){
 
 real_t s481_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s481");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    non-local goto's
 //    stop statement
 
+    initialise_arrays("s481");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -7282,12 +7382,13 @@ real_t s481_tuned(struct args_t * func_args)
 // %4.8
 real_t s482_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s482");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    non-local goto's
 //    other loop exit with code before exit
 
+    initialise_arrays("s482");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t n = LEN_1D;
@@ -7329,14 +7430,15 @@ real_t s482_tuned(struct args_t * func_args)
 
 real_t s491_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s491");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    vector semantics
 //    indirect addressing on lhs, store in sequence
 
+    initialise_arrays("s491");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
+
     int * __restrict__ ip = func_args->arg_info;
-    
 
     for(int nl=0;nl<iterations;nl++){
         int i = 0;
@@ -7360,7 +7462,6 @@ real_t s491_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[i] + c[i] * d[i];
@@ -7376,16 +7477,17 @@ real_t s491_tuned(struct args_t * func_args)
 
 real_t s4112_tuned(struct args_t * func_args)
 {
+
+//    indirect addressing
+//    sparse saxpy
+
     initialise_arrays("s4112");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    indirect addressing
-//    sparse saxpy
 
     struct{int * __restrict__ a;real_t b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     real_t s = x->b;
-
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t i = 0;
@@ -7413,7 +7515,6 @@ real_t s4112_tuned(struct args_t * func_args)
     int * __restrict__ ip = x->a;
     real_t s = x->b;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[ip[i]] * s;
@@ -7429,14 +7530,15 @@ real_t s4112_tuned(struct args_t * func_args)
 
 real_t s4113_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s4113");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    indirect addressing
 //    indirect addressing on rhs and lhs
 
-    int * __restrict__ ip = func_args->arg_info;
+    initialise_arrays("s4113");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int * __restrict__ ip = func_args->arg_info;
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t i = 0;
@@ -7460,7 +7562,6 @@ real_t s4113_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
-
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[ip[i]] + c[i];
@@ -7476,17 +7577,17 @@ real_t s4113_tuned(struct args_t * func_args)
 
 real_t s4114_tuned(struct args_t * func_args)
 {
+
+//    indirect addressing
+//    mix indirect addressing with variable lower and upper bounds
+
     initialise_arrays("s4114");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    indirect addressing
-//    mix indirect addressing with variable lower and upper bounds
 
     struct{int * __restrict__ a;int b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     int n1 = x->b;
-
-
 
     int k;
     for (int nl = 0; nl < iterations; nl++) {
@@ -7518,7 +7619,6 @@ real_t s4114_tuned(struct args_t * func_args)
     int * __restrict__ ip = x->a;
     int n1 = x->b;
 
-
     int k;
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = n1-1; i < LEN_1D; i++) {
@@ -7537,14 +7637,15 @@ real_t s4114_tuned(struct args_t * func_args)
 
 real_t s4115_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s4115");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    indirect addressing
 //    sparse dot product
 
-    int * __restrict__ ip = func_args->arg_info;
+    initialise_arrays("s4115");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int * __restrict__ ip = func_args->arg_info;
 
     real_t sum = 0.0f;
     for (int nl = 0; nl < iterations; nl++) {
@@ -7578,7 +7679,6 @@ real_t s4115_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
-
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
         sum = 0.;
@@ -7599,17 +7699,18 @@ real_t s4115_tuned(struct args_t * func_args)
 
 real_t s4116_tuned(struct args_t * func_args)
 {
+
+//    indirect addressing
+//    more complicated sparse sdot
+
     initialise_arrays("s4116");
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
-//    indirect addressing
-//    more complicated sparse sdot
 
     struct{int * __restrict__ a;int b;int c;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     int j = x->b;
     int inc = x->c;
-
 
     real_t sum = 0.0f;
     real_t *row = aa[j-1];
@@ -7648,7 +7749,6 @@ real_t s4116_tuned(struct args_t * func_args)
     int j = x->b;
     int inc = x->c;
 
-
     real_t sum;
     int off;
     for (int nl = 0; nl < 100*iterations; nl++) {
@@ -7671,12 +7771,13 @@ real_t s4116_tuned(struct args_t * func_args)
 
 real_t s4117_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s4117");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    indirect addressing
 //    seq function
 
+    initialise_arrays("s4117");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < iterations; nl++) {
         size_t i = 0;
@@ -7721,12 +7822,13 @@ real_t f_tuned(real_t a, real_t b){
 
 real_t s4121_tuned(struct args_t * func_args)
 {
-    initialise_arrays("s4121");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    statement functions
 //    elementwise multiplication
 
+    initialise_arrays("s4121");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7772,12 +7874,13 @@ real_t s4121_tuned(struct args_t * func_args)
 
 real_t va_tuned(struct args_t * func_args)
 {
-    initialise_arrays("va");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector assignment
 
+    initialise_arrays("va");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7811,14 +7914,15 @@ real_t va_tuned(struct args_t * func_args)
 
 real_t vag_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vag");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector assignment, gather
 
-    int * __restrict__ ip = func_args->arg_info;
+    initialise_arrays("vag");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int * __restrict__ ip = func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t avl      = LEN_1D;
@@ -7841,7 +7945,6 @@ real_t vag_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
-
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[ip[i]];
@@ -7857,14 +7960,15 @@ real_t vag_tuned(struct args_t * func_args)
 
 real_t vas_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vas");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector assignment, scatter
 
-    int * __restrict__ ip = func_args->arg_info;
+    initialise_arrays("vas");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    int * __restrict__ ip = func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t avl     = LEN_1D;
@@ -7887,7 +7991,6 @@ real_t vas_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
-
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[i];
@@ -7903,12 +8006,13 @@ real_t vas_tuned(struct args_t * func_args)
 
 real_t vif_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vif");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector if
 
+    initialise_arrays("vif");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7945,12 +8049,13 @@ real_t vif_tuned(struct args_t * func_args)
 
 real_t vpv_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vpv");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector plus vector
 
+    initialise_arrays("vpv");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -7986,12 +8091,13 @@ real_t vpv_tuned(struct args_t * func_args)
 
 real_t vtv_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vtv");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector times vector
 
+    initialise_arrays("vtv");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -8027,12 +8133,13 @@ real_t vtv_tuned(struct args_t * func_args)
 
 real_t vpvtv_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vpvtv");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector plus vector times vector
 
+    initialise_arrays("vpvtv");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -8071,14 +8178,15 @@ real_t vpvtv_tuned(struct args_t * func_args)
 
 real_t vpvts_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vpvts");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector plus vector times scalar
 
-    real_t s = *(int*)func_args->arg_info;
+    initialise_arrays("vpvts");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
+    real_t s = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -8101,7 +8209,6 @@ real_t vpvts_tuned(struct args_t * func_args)
 #else  /* ladder (scalar) */
     real_t s = *(int*)func_args->arg_info;
 
-
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * s;
@@ -8117,12 +8224,13 @@ real_t vpvts_tuned(struct args_t * func_args)
 
 real_t vpvpv_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vpvpv");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector plus vector plus vector
 
+    initialise_arrays("vpvpv");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -8161,12 +8269,13 @@ real_t vpvpv_tuned(struct args_t * func_args)
 
 real_t vtvtv_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vtvtv");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector times vector times vector
 
+    initialise_arrays("vtvtv");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         size_t avl    = LEN_1D;
@@ -8205,12 +8314,13 @@ real_t vtvtv_tuned(struct args_t * func_args)
 
 real_t vsumr_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vsumr");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector sum reduction
 
+    initialise_arrays("vsumr");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t sum = 0.;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
@@ -8254,12 +8364,13 @@ real_t vsumr_tuned(struct args_t * func_args)
 
 real_t vdotr_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vdotr");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    vector dot product reduction
 
+    initialise_arrays("vdotr");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     real_t dot = 0.;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
@@ -8306,12 +8417,13 @@ real_t vdotr_tuned(struct args_t * func_args)
 
 real_t vbor_tuned(struct args_t * func_args)
 {
-    initialise_arrays("vbor");
-    BENCH_START(func_args);
-#ifndef LADDER  /* intrinsic (benchmark) */
+
 //    control loops
 //    basic operations rates, isolate arithmetic from memory traffic
 
+    initialise_arrays("vbor");
+    BENCH_START(func_args);
+#ifndef LADDER  /* intrinsic (benchmark) */
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl      = LEN_2D;
