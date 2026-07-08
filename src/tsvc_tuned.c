@@ -7494,14 +7494,33 @@ real_t s451_tuned(struct args_t * func_args)
 #ifndef LADDER
 //    intrinsic functions
 //    intrinsics
-
-
+//    Vector realization needs a vector math library (glibc libmvec has no RVV support; SLEEF does).
+//    Guarded by USE_SLEEF: build with -DUSE_SLEEF -fveclib=SLEEF and link SLEEF's RVV kernels
+//    (Sleef_sinfx/cosfx_u10rvvm2). Default build is portable scalar libm. Verified on spike: SLEEF u10 (1 ULP)
+//    matches scalar libm within relaxed-FP tolerance; tail (vl<vlmax) handled correctly.
+#ifdef USE_SLEEF
+    extern vfloat32m2_t Sleef_sinfx_u10rvvm2(vfloat32m2_t);
+    extern vfloat32m2_t Sleef_cosfx_u10rvvm2(vfloat32m2_t);
+    for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
+        for (int i = 0; i < LEN_1D; ) {
+            size_t vl = __riscv_vsetvl_e32m2(LEN_1D - i);
+            vfloat32m2_t vb = __riscv_vle32_v_f32m2(&b[i], vl);
+            vfloat32m2_t vc = __riscv_vle32_v_f32m2(&c[i], vl);
+            vfloat32m2_t vs = Sleef_sinfx_u10rvvm2(vb);
+            vfloat32m2_t vco = Sleef_cosfx_u10rvvm2(vc);
+            __riscv_vse32_v_f32m2(&a[i], __riscv_vfadd_vv_f32m2(vs, vco, vl), vl);
+            i += (int)vl;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #else
     for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
