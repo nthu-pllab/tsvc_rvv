@@ -34,14 +34,12 @@ real_t s000_tuned(struct args_t *func_args)
 {
 
 //    linear dependence testing / no dependence
-//    LVP: vectorize   (trivial; no transform -- ladder has only stage 0)
 
     initialise_arrays("s000");
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-#ifndef LADDER
-        /* --- capability rung: RVV intrinsic (default / benchmark) --- */
+#ifndef LADDER  /* intrinsic (benchmark) */
         int i = 0;
         int n = LEN_1D;
         while (i < n) {
@@ -51,8 +49,7 @@ real_t s000_tuned(struct args_t *func_args)
             __riscv_vse32_v_f32m8(&a[i], va, vl);
             i += vl;
         }
-#else
-        /* --- ladder: directly vectorizable, no transform (XFORM_STAGE irrelevant) --- */
+#else  /* ladder (scalar) */
         for (int i = 0; i < LEN_1D; i++) a[i] = b[i] + 1;
 #endif
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -67,18 +64,17 @@ real_t s111_tuned(struct args_t * func_args)
 {
     initialise_arrays("s111");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    no dependence - vectorizable
 
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-        // stride of 2
         size_t avl = LEN_1D / 2;
         real_t *ptr_a_even = &a[0];
         real_t *ptr_a_odd = &a[1];
         real_t *ptr_b_odd = &b[1];
-        const ptrdiff_t stride = (ptrdiff_t)(2 * sizeof(real_t)); // stride of 2 in bytes
+        const ptrdiff_t stride = (ptrdiff_t)(2 * sizeof(real_t));
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t va_even = __riscv_vlse32_v_f32m8(ptr_a_even, stride, vl);
@@ -93,7 +89,7 @@ real_t s111_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 1; i < LEN_1D; i += 2) {
             a[i] = a[i - 1] + b[i];
@@ -109,7 +105,7 @@ real_t s1111_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1111");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    no dependence - vectorizable
 //    jump in data access
 
@@ -134,7 +130,7 @@ real_t s1111_tuned(struct args_t * func_args)
             va = __riscv_vfmacc_vv_f32m8(va, vd, vb, vl);
             va = __riscv_vfmacc_vv_f32m8(va, vd, vc, vl);
             
-            __riscv_vsse32_v_f32m8(ptr_a_even, stride_a, va, vl); // strided store for even indices of a
+            __riscv_vsse32_v_f32m8(ptr_a_even, stride_a, va, vl);
             ptr_a_even += vl*2;
             ptr_b += vl;
             ptr_c += vl;
@@ -143,7 +139,7 @@ real_t s1111_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
             a[2*i] = c[i] * b[i] + d[i] * b[i] + c[i] * c[i] + d[i] * b[i] + d[i] * c[i];
@@ -161,7 +157,7 @@ real_t s112_tuned(struct args_t * func_args)
 {
     initialise_arrays("s112");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    loop reversal
 
@@ -172,9 +168,6 @@ real_t s112_tuned(struct args_t * func_args)
             size_t vl = __riscv_vsetvl_e32m8(avl);
             size_t base = avl - vl;
 
-            //real_t *ptr_a_old = &a[base];
-            //real_t *ptr_b = &b[base];
-            //real_t *ptr_a_new = &a[base + 1];
             vfloat32m8_t va_old = __riscv_vle32_v_f32m8(&a[base], vl);
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
             vfloat32m8_t va_new = __riscv_vfadd_vv_f32m8(va_old, vb, vl);
@@ -184,7 +177,7 @@ real_t s112_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
         for (int i = LEN_1D - 2; i >= 0; i--) {
             a[i+1] = a[i] + b[i];
@@ -200,7 +193,7 @@ real_t s1112_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1112");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    loop reversal
 
@@ -216,7 +209,7 @@ real_t s1112_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
         for (int i = LEN_1D - 1; i >= 0; i--) {
             a[i] = b[i] + (real_t) 1.;
@@ -234,7 +227,7 @@ real_t s113_tuned(struct args_t * func_args)
 {
     initialise_arrays("s113");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    a(i)=a(1) but no actual dependence cycle
 
@@ -250,7 +243,7 @@ real_t s113_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] = a[0] + b[i];
@@ -266,7 +259,7 @@ real_t s1113_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1113");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    one iteration dependency on a(LEN_1D/2) but still vectorizable
 
@@ -274,7 +267,6 @@ real_t s1113_tuned(struct args_t * func_args)
     for (int nl = 0; nl < 2*iterations; nl++) {
         size_t mid_point = LEN_1D/2;
 
-        // Loop 1: [0, mid_point]
         float val = a[LEN_1D/2];
         size_t avl = mid_point + 1;
         float *ptr_a = a;
@@ -290,11 +282,8 @@ real_t s1113_tuned(struct args_t * func_args)
             avl -= vl;
         }
 
-        // Loop 2: [mid_point+1, LEN_1D)
-        val = a[mid_point]; // updated value
+        val = a[mid_point];
         avl = LEN_1D - (mid_point + 1);
-        //ptr_a = a + mid_point + 1; // already
-        //ptr_b = b + mid_point + 1; // already
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
@@ -307,8 +296,8 @@ real_t s1113_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: node-split */
     for (int nl = 0; nl < 2*iterations; nl++) {
         {   /* split at the single-point dep a[N/2]: iters up to N/2 read OLD a[N/2], after read NEW */
             real_t amid = a[LEN_1D/2];
@@ -337,14 +326,12 @@ real_t s114_tuned(struct args_t * func_args)
 {
     initialise_arrays("s114");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    transpose vectorization
-//    Jump in data access - not vectorizable
 
 
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
-        // Strided version
         const ptrdiff_t col_stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
         for (int i = 0; i < LEN_2D; i++) {
             size_t avl = (size_t)i;
@@ -367,8 +354,7 @@ real_t s114_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-    /* intrinsic uses strided vlse for the transpose read aa[j][i] */
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
@@ -388,7 +374,7 @@ real_t s115_tuned(struct args_t * func_args)
 {
     initialise_arrays("s115");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    triangular saxpy loop
 
@@ -403,7 +389,7 @@ real_t s115_tuned(struct args_t * func_args)
                 size_t vl = __riscv_vsetvl_e32m8(avl);
                 vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
                 vfloat32m8_t vaa = __riscv_vle32_v_f32m8(ptr_aa, vl);
-                va = __riscv_vfmacc_vf_f32m8(va, scalar_neg_a_j, vaa, vl); // va = va - aa[j][i] * a[j]
+                va = __riscv_vfmacc_vf_f32m8(va, scalar_neg_a_j, vaa, vl);
                 __riscv_vse32_v_f32m8(ptr_a, va, vl);
 
                 ptr_a += vl;
@@ -414,7 +400,7 @@ real_t s115_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1000, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
             for (int i = j+1; i < LEN_2D; i++) {
@@ -432,7 +418,7 @@ real_t s1115_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1115");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    triangular saxpy loop
 
@@ -450,7 +436,7 @@ real_t s1115_tuned(struct args_t * func_args)
                 vfloat32m8_t vaa = __riscv_vle32_v_f32m8(ptr_aa, vl);
                 vfloat32m8_t vbb = __riscv_vle32_v_f32m8(ptr_bb, vl);
                 vfloat32m8_t vcc = __riscv_vlse32_v_f32m8(ptr_cc, stride_cc, vl);
-                vaa = __riscv_vfmacc_vv_f32m8(vbb, vcc, vaa, vl); // vaa = vbb = vcc*vaa + vbb
+                vaa = __riscv_vfmacc_vv_f32m8(vbb, vcc, vaa, vl);
                 __riscv_vse32_v_f32m8(ptr_aa, vaa, vl);
 
                 ptr_aa += vl;
@@ -461,7 +447,7 @@ real_t s1115_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -481,29 +467,28 @@ real_t s116_tuned(struct args_t * func_args)
 {
     initialise_arrays("s116");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
-        // in the scalar version, last i is eqaul to 31990, and the last element updated is a[31994]=a[LEN_1D-6]
-        size_t avl = ((LEN_1D - 5 + 4) / 5) * 5; // round down to nearest multiple of 5
+        size_t avl = ((LEN_1D - 5 + 4) / 5) * 5;
         real_t* ptr_a = a;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
             vfloat32m8_t va_shift1 = __riscv_vle32_v_f32m8(ptr_a + 1, vl);
-            va = __riscv_vfmul_vv_f32m8(va_shift1, va, vl); // a[i] = a[i+1] * a[i]
+            va = __riscv_vfmul_vv_f32m8(va_shift1, va, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
             ptr_a += vl;
             avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: rerolled */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
-        for (int i = 0; i < LEN_1D - 1; i++) {   /* reroll: 5x-unrolled -> full stride-1 loop */
+        for (int i = 0; i < LEN_1D - 1; i++) {
             a[i] = a[i + 1] * a[i];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -531,7 +516,7 @@ real_t s118_tuned(struct args_t * func_args)
 {
     initialise_arrays("s118");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    potential dot product recursion
 
@@ -541,35 +526,26 @@ real_t s118_tuned(struct args_t * func_args)
             size_t avl = (size_t)i;
             real_t *ptr_a_reversed = &a[i-1];
             real_t *ptr_bb_col = &bb[0][i];
-            const ptrdiff_t stride_a_reversed = -(ptrdiff_t)sizeof(real_t); // reverse direction
-            const ptrdiff_t stride_bb_col = (ptrdiff_t)(LEN_2D*sizeof(real_t)); // column access in bb
-            /*
-            Accumulate from a[i] and do redused sum in each step to avoid precision issue.
-            Faster but less accurate version: only accumulate in vector register and do reduced sum at the end.
-            */
-            //vfloat32m8_t vacc = __riscv_vfmv_v_f_f32m8(0.0f, __riscv_vsetvlmax_e32m8()); // reduction seed, accumulator
-            vfloat32m1_t vacc = __riscv_vfmv_v_f_f32m1(a[i], 1); // seed with current a[i]
+            const ptrdiff_t stride_a_reversed = -(ptrdiff_t)sizeof(real_t);
+            const ptrdiff_t stride_bb_col = (ptrdiff_t)(LEN_2D*sizeof(real_t));
+            vfloat32m1_t vacc = __riscv_vfmv_v_f_f32m1(a[i], 1);
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
                 vfloat32m8_t vbb_col = __riscv_vlse32_v_f32m8(ptr_bb_col, stride_bb_col, vl);
                 vfloat32m8_t va_reversed = __riscv_vlse32_v_f32m8(ptr_a_reversed, stride_a_reversed, vl);
                 
-                //vacc = __riscv_vfmacc_vv_f32m8(vacc, vbb_col, va_reversed, vl);
                 vfloat32m8_t vprod = __riscv_vfmul_vv_f32m8(vbb_col, va_reversed, vl);
-                vacc = __riscv_vfredusum_vs_f32m8_f32m1(vprod, vacc, vl);// use vfredosum for more accuracy
+                vacc = __riscv_vfredusum_vs_f32m8_f32m1(vprod, vacc, vl);
                 
                 ptr_a_reversed -= vl;
                 ptr_bb_col += vl * LEN_2D;
                 avl -= vl;
             }
-            //vfloat32m1_t vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
-            //vfloat32m1_t v_res = __riscv_vfredusum_vs_f32m8_f32m1(vacc, vzero, __riscv_vsetvlmax_e32m8());
-            //a[i] += __riscv_vfmv_f_s_f32m1_f32(v_res);
             a[i] = __riscv_vfmv_f_s_f32m1_f32(vacc);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j <= i - 1; j++) {
@@ -589,7 +565,7 @@ real_t s119_tuned(struct args_t * func_args)
 {
     initialise_arrays("s119");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    no dependence - vectorizable
 
@@ -615,7 +591,7 @@ real_t s119_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
@@ -633,7 +609,7 @@ real_t s1119_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1119");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    linear dependence testing
 //    no dependence - vectorizable
 
@@ -659,7 +635,7 @@ real_t s1119_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -677,7 +653,7 @@ real_t s121_tuned(struct args_t * func_args)
 {
     initialise_arrays("s121");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    loop with possible ambiguity because of scalar store
 
@@ -695,7 +671,7 @@ real_t s121_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int j;
     for (int nl = 0; nl < 3*iterations; nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
@@ -713,11 +689,9 @@ real_t s122_tuned(struct args_t * func_args)
 {
     initialise_arrays("s122");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    variable lower and upper bound, and stride
-//    reverse data access and jump in data access
-//    with n1=1,n3=1: a[i] += b[LEN_1D-1-i] (reverse read)
 
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
@@ -731,7 +705,6 @@ real_t s122_tuned(struct args_t * func_args)
         real_t *ptr_b = &b[LEN_1D - 1];
 
         if (n3 == 1) {
-            // Unit-stride on a, reverse-stride on b
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
 
@@ -745,7 +718,6 @@ real_t s122_tuned(struct args_t * func_args)
                 avl -= vl;
             }
         } else {
-            // General case: strided access on both a and b
             ptrdiff_t a_stride = n3 * sizeof(real_t);
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
@@ -762,8 +734,8 @@ real_t s122_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: versioned */
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
@@ -773,7 +745,6 @@ real_t s122_tuned(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = 1;
         k = 0;
-        /* versioning: TSVC runs n3==1 -> reverse unit-stride, vectorizes (strided only needed for n3!=1, never run) */
         if (n3 == 1) { for (int i = n1-1; i < LEN_1D; i++)     { k += j; a[i] += b[LEN_1D - k]; } }
         else         { for (int i = n1-1; i < LEN_1D; i += n3) { k += j; a[i] += b[LEN_1D - k]; } }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -806,10 +777,9 @@ real_t s123_tuned(struct args_t * func_args)
 {
     initialise_arrays("s123");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    induction variable under an if
-//    vectorized using viota.m + vcpop.m + indexed scatter
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -828,35 +798,25 @@ real_t s123_tuned(struct args_t * func_args)
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
 
-            // t = d[i] * e[i]
             vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vd, ve, vl);
-            // bVal = b[i] + t, cVal = c[i] + t
             vfloat32m8_t vbval = __riscv_vfadd_vv_f32m8(vb, vt, vl);
             vfloat32m8_t vcval = __riscv_vfadd_vv_f32m8(vc, vt, vl);
 
-            // mask: c[i] > 0
             vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(vc, 0.f, vl);
 
-            // viota.m: exclusive prefix popcount of mask
             vuint32m8_t vio = __riscv_viota_m_u32m8(mask, vl);
-            // vid: lane indices
             vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
 
-            // idx_b = (j_base + vid + vio) * sizeof(real_t)
             vuint32m8_t vidx = __riscv_vadd_vv_u32m8(vid, vio, vl);
             vidx = __riscv_vadd_vx_u32m8(vidx, j_base, vl);
             vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
 
-            // scatter store bVal to a[j_base + vid + vio]
             __riscv_vsoxei32_v_f32m8(a, vidx_bytes, vbval, vl);
 
-            // idx_c = idx_b + 1 (byte offset + 4)
             vuint32m8_t vidx_c_bytes = __riscv_vadd_vx_u32m8(vidx_bytes, 4, vl);
 
-            // masked scatter store cVal to a[j_base + vid + vio + 1]
             __riscv_vsoxei32_v_f32m8_m(mask, a, vidx_c_bytes, vcval, vl);
 
-            // advance j_base: each lane contributes 1, plus extra for mask hits
             unsigned long extra = __riscv_vcpop_m_b4(mask, vl);
             j_base += vl + extra;
 
@@ -865,7 +825,7 @@ real_t s123_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int j;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
@@ -890,7 +850,7 @@ real_t s124_tuned(struct args_t * func_args)
 {
     initialise_arrays("s124");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    induction variable under both sides of if (same value)
 
@@ -911,11 +871,9 @@ real_t s124_tuned(struct args_t * func_args)
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
 
-            // select b[i] or c[i] based on b[i] > 0
             vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.f, vl);
             vfloat32m8_t vsel = __riscv_vmerge_vvm_f32m8(vc, vb, mask, vl);
 
-            // a[i] = sel + d[i] * e[i]
             vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vsel, vd, ve, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
 
@@ -925,7 +883,7 @@ real_t s124_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int j;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
@@ -950,10 +908,9 @@ real_t s125_tuned(struct args_t * func_args)
 {
     initialise_arrays("s125");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    induction variable in two loops; collapsing possible
-//    loop collapsing: k = i*LEN_2D + j, flat iteration over LEN_2D*LEN_2D
 
 
     for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
@@ -978,7 +935,7 @@ real_t s125_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int k;
     for (int nl = 0; nl < BENCH_ITERS(100, LEN_2D); nl++) {
         k = -1;
@@ -1000,22 +957,18 @@ real_t s126_tuned(struct args_t * func_args)
 {
     initialise_arrays("s126");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    induction variable in two loops; recurrence in inner loop
-//    loop interchange: vectorize along i, iterate j as outer
 
 
     ptrdiff_t flat_stride = LEN_2D * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        // Loop interchange: j-outer, i-inner
-        // Original k-1 = i*LEN_2D + (j-1) for each (i, j)
         for (int j = 1; j < LEN_2D; j++) {
             size_t avl = LEN_2D;
             real_t *ptr_bb_prev = &bb[j-1][0];
             real_t *ptr_bb_cur  = &bb[j][0];
             real_t *ptr_cc      = &cc[j][0];
-            // flat_2d_array[i*LEN_2D + (j-1)]: stride LEN_2D along i
             real_t *ptr_flat    = &flat_2d_array[j-1];
 
             while (avl > 0) {
@@ -1025,7 +978,6 @@ real_t s126_tuned(struct args_t * func_args)
                 vfloat32m8_t vcc      = __riscv_vle32_v_f32m8(ptr_cc, vl);
                 vfloat32m8_t vflat    = __riscv_vlse32_v_f32m8(ptr_flat, flat_stride, vl);
 
-                // bb[j][i] = bb[j-1][i] + flat[i*LEN_2D+j-1] * cc[j][i]
                 vfloat32m8_t vbb_cur = __riscv_vfmacc_vv_f32m8(vbb_prev, vflat, vcc, vl);
                 __riscv_vse32_v_f32m8(ptr_bb_cur, vbb_cur, vl);
 
@@ -1038,18 +990,16 @@ real_t s126_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 2
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 2  /* stage 2: interchanged */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        /* stage 2: + interchange (j outer) */
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
                 bb[j][i] = bb[j-1][i] + flat_2d_array[i*LEN_2D + j-1] * cc[j][i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif XFORM_STAGE >= 1
+#elif XFORM_STAGE >= 1  /* stage 1: induction substitution */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        /* stage 1: induction_substitution only (k-1 = i*LEN_2D + j-1) */
         for (int i = 0; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
                 bb[j][i] = bb[j-1][i] + flat_2d_array[i*LEN_2D + j-1] * cc[j][i];
@@ -1080,7 +1030,7 @@ real_t s127_tuned(struct args_t * func_args)
 {
     initialise_arrays("s127");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variable recognition
 //    induction variable with multiple increments
 
@@ -1102,11 +1052,9 @@ real_t s127_tuned(struct args_t * func_args)
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
 
-            // a[2*i] = b[i] + c[i] * d[i]
             vfloat32m8_t va0 = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
             __riscv_vsse32_v_f32m8(ptr_a, stride, va0, vl);
 
-            // a[2*i+1] = b[i] + d[i] * e[i]
             vfloat32m8_t va1 = __riscv_vfmacc_vv_f32m8(vb, vd, ve, vl);
             __riscv_vsse32_v_f32m8(ptr_a + 1, stride, va1, vl);
 
@@ -1116,7 +1064,7 @@ real_t s127_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int j;
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         j = -1;
@@ -1139,10 +1087,9 @@ real_t s128_tuned(struct args_t * func_args)
 {
     initialise_arrays("s128");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction variables
 //    coupled induction variables
-//    jump in data access
 
 
     ptrdiff_t stride = 2 * sizeof(real_t);
@@ -1156,13 +1103,11 @@ real_t s128_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            // a[i] = b[2*i] - d[i]
             vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, stride, vl);
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t va = __riscv_vfsub_vv_f32m8(vb, vd, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
 
-            // b[2*i] = a[i] + c[2*i]
             vfloat32m8_t vc = __riscv_vlse32_v_f32m8(ptr_c, stride, vl);
             vfloat32m8_t vb_new = __riscv_vfadd_vv_f32m8(va, vc, vl);
             __riscv_vsse32_v_f32m8(ptr_b, stride, vb_new, vl);
@@ -1175,7 +1120,7 @@ real_t s128_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     int j, k;
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         j = -1;
@@ -1198,7 +1143,7 @@ real_t s131_tuned(struct args_t * func_args)
 {
     initialise_arrays("s131");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    global data flow analysis
 //    forward substitution
 
@@ -1222,7 +1167,7 @@ real_t s131_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int m  = 1;
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
@@ -1241,7 +1186,7 @@ real_t s132_tuned(struct args_t * func_args)
 {
     initialise_arrays("s132");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
 
@@ -1269,7 +1214,7 @@ real_t s132_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int m = 0;
     int j = m;
     int k = m+1;
@@ -1290,10 +1235,9 @@ real_t s141_tuned(struct args_t * func_args)
 {
     initialise_arrays("s141");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    nonlinear dependence testing
 //    walk a row in a symmetric packed array
-//    element a(i,j) for (int j>i) stored in location j*(j-1)/2+i
 
 
     ptrdiff_t bb_col_stride = LEN_2D * sizeof(real_t);
@@ -1307,7 +1251,6 @@ real_t s141_tuned(struct args_t * func_args)
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m4(avl);
 
-                // Generate k indices: k[n] = k_base + n*(j_start+1) + n*(n-1)/2
                 vuint32m4_t vid = __riscv_vid_v_u32m4(vl);
                 vuint32m4_t linear = __riscv_vmul_vx_u32m4(vid, j_start + 1, vl);
                 vuint32m4_t vid_m1 = __riscv_vsub_vx_u32m4(vid, 1, vl);
@@ -1317,15 +1260,12 @@ real_t s141_tuned(struct args_t * func_args)
                 k_vec = __riscv_vadd_vx_u32m4(k_vec, k_base, vl);
                 vuint32m4_t k_bytes = __riscv_vsll_vx_u32m4(k_vec, 2, vl);
 
-                // Strided load bb[j][i] (column access)
                 vfloat32m4_t vbb = __riscv_vlse32_v_f32m4(ptr_bb, bb_col_stride, vl);
 
-                // Indexed load flat_2d_array[k], add, store back
                 vfloat32m4_t vflat = __riscv_vloxei32_v_f32m4(flat_2d_array, k_bytes, vl);
                 vflat = __riscv_vfadd_vv_f32m4(vflat, vbb, vl);
                 __riscv_vsoxei32_v_f32m4(flat_2d_array, k_bytes, vflat, vl);
 
-                // Advance: k_base += vl*(j_start+1) + vl*(vl-1)/2
                 k_base += vl * (j_start + 1) + vl * (vl - 1) / 2;
                 j_start += vl;
                 ptr_bb += vl * LEN_2D;
@@ -1334,11 +1274,8 @@ real_t s141_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
-    /* rung 1: loop INTERCHANGE (j outer, i inner). Index k(i,j)=i+j*(j+1)/2 becomes base+i (unit-stride in i)
-       and bb[j][i] becomes a row walk (unit-stride) -> compiler auto-vectorizes with plain vle/vse. Valid: all
-       k are distinct (packed upper triangle), so reordering the += is exact (each flat[k] touched once). */
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: interchanged */
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
             int base = j * (j + 1) / 2;
@@ -1372,7 +1309,7 @@ real_t s151_tuned(struct args_t * func_args)
 {
     initialise_arrays("s151");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    interprocedural data flow analysis
 //    passing parameter information into a subroutine
 
@@ -1396,10 +1333,10 @@ real_t s151_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: inlined */
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) a[i] = a[i+1] + b[i];   /* inline s151s(a,b,1) */
+        for (int i = 0; i < LEN_1D-1; i++) a[i] = a[i+1] + b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
@@ -1419,7 +1356,7 @@ real_t s152_tuned(struct args_t * func_args)
 {
     initialise_arrays("s152");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    interprocedural data flow analysis
 //    collecting information from a subroutine
 
@@ -1451,12 +1388,12 @@ real_t s152_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: inlined */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             b[i] = d[i] * e[i];
-            a[i] += b[i] * c[i];              /* inline s152s */
+            a[i] += b[i] * c[i];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -1478,10 +1415,9 @@ real_t s161_tuned(struct args_t * func_args)
 {
     initialise_arrays("s161");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    tests for recognition of loop independent dependences
-//    between statements in mutually exclusive regions.
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
@@ -1509,10 +1445,9 @@ real_t s161_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
-        /* distribute: c-writes (else) first — preserves the only cross-iter dep S2(i)->S1(i+1) on c */
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] <  (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] >= (real_t)0.) a[i]   = c[i] + d[i] * e[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -1542,10 +1477,9 @@ real_t s1161_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1161");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    tests for recognition of loop independent dependences
-//    between statements in mutually exclusive regions.
 
 
     for (int nl = 0; nl < iterations; nl++) {
@@ -1572,10 +1506,9 @@ real_t s1161_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < iterations; nl++) {
-        /* distribute: guards on read-only c; a-writes first, then b reads a on the untouched (c<0) lanes */
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] >= (real_t)0.) a[i] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] <  (real_t)0.) b[i] = a[i] + d[i] * d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -1608,7 +1541,7 @@ real_t s162_tuned(struct args_t * func_args)
 {
     initialise_arrays("s162");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    deriving assertions
 
@@ -1633,7 +1566,7 @@ real_t s162_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int k = *(int*)func_args->arg_info;
 
 
@@ -1657,7 +1590,7 @@ real_t s171_tuned(struct args_t * func_args)
 {
     initialise_arrays("s171");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    symbolic dependence tests
 
@@ -1680,7 +1613,7 @@ real_t s171_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int inc = *(int*)func_args->arg_info;
 
 
@@ -1702,7 +1635,7 @@ real_t s172_tuned(struct args_t * func_args)
 {
     initialise_arrays("s172");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    vectorizable if n3 .ne. 0
 
@@ -1728,15 +1661,14 @@ real_t s172_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: versioned */
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
 
 
     for (int nl = 0; nl < iterations; nl++) {
-        /* versioning: n3==1 -> unit-stride a[i]+=b[i], vectorizes */
         if (n3 == 1) for (int i = n1-1; i < LEN_1D; i++)     a[i] += b[i];
         else         for (int i = n1-1; i < LEN_1D; i += n3) a[i] += b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -1765,7 +1697,7 @@ real_t s173_tuned(struct args_t * func_args)
 {
     initialise_arrays("s173");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    expression in loop bounds and subscripts
 
@@ -1787,7 +1719,7 @@ real_t s173_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int k = LEN_1D/2;
     for (int nl = 0; nl < 10*iterations; nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
@@ -1807,7 +1739,7 @@ real_t s174_tuned(struct args_t * func_args)
 {
     initialise_arrays("s174");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    loop with subscript that may seem ambiguous
 
@@ -1830,7 +1762,7 @@ real_t s174_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int M = *(int*)func_args->arg_info;
 
 
@@ -1852,7 +1784,7 @@ real_t s175_tuned(struct args_t * func_args)
 {
     initialise_arrays("s175");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    symbolic dependence tests
 
@@ -1881,13 +1813,12 @@ real_t s175_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: versioned */
     int inc = *(int*)func_args->arg_info;
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /* versioning: inc==1 -> single-stmt read-ahead anti (inherently vectorizable) */
         if (inc == 1) for (int i = 0; i < LEN_1D-1; i++)      a[i] = a[i + 1]   + b[i];
         else          for (int i = 0; i < LEN_1D-1; i += inc) a[i] = a[i + inc] + b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -1914,7 +1845,7 @@ real_t s176_tuned(struct args_t * func_args)
 {
     initialise_arrays("s176");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    symbolics
 //    convolution
 
@@ -1941,7 +1872,7 @@ real_t s176_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int m = LEN_1D/16;
     for (int nl = 0; nl < BENCH_ITERS(4, LEN_1D); nl++) {
         for (int j = 0; j < (LEN_1D/16); j++) {
@@ -1960,13 +1891,12 @@ real_t s211_tuned(struct args_t * func_args)
 {
     initialise_arrays("s211");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    statement reordering
 //    statement reordering allows vectorization
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        // Reorder: compute b[i] first, then a[i] reads updated b[i-1]
         size_t avl = LEN_1D - 2;
         real_t *ptr_a  = &a[1];
         real_t *ptr_bm = &b[0];
@@ -1979,14 +1909,12 @@ real_t s211_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            // b[i] = b[i+1] - e[i] * d[i]
             vfloat32m8_t vbp = __riscv_vle32_v_f32m8(ptr_bp, vl);
             vfloat32m8_t vd  = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t ve  = __riscv_vle32_v_f32m8(ptr_e, vl);
             vfloat32m8_t vb  = __riscv_vfnmsac_vv_f32m8(vbp, ve, vd, vl);
             __riscv_vse32_v_f32m8(ptr_b, vb, vl);
 
-            // a[i] = b[i-1] + c[i] * d[i]  (b[i-1] now updated)
             vfloat32m8_t vbm = __riscv_vle32_v_f32m8(ptr_bm, vl);
             vfloat32m8_t vc  = __riscv_vle32_v_f32m8(ptr_c, vl);
             vfloat32m8_t va  = __riscv_vfmacc_vv_f32m8(vbm, vc, vd, vl);
@@ -1998,10 +1926,10 @@ real_t s211_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: reordered */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        for (int i = 1; i < LEN_1D-1; i++) {   /* mem_reorder: swap — produce b before a reads b[i-1] */
+        for (int i = 1; i < LEN_1D-1; i++) {
             b[i] = b[i + 1] - e[i] * d[i];
             a[i] = b[i - 1] + c[i] * d[i];
         }
@@ -2027,7 +1955,7 @@ real_t s212_tuned(struct args_t * func_args)
 {
     initialise_arrays("s212");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    statement reordering
 //    dependency needing temporary
 
@@ -2043,7 +1971,6 @@ real_t s212_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            // Reorder: compute b[i] first using old a[i+1], then a[i] *= c[i]
             vfloat32m8_t va1 = __riscv_vle32_v_f32m8(ptr_a1, vl);
             vfloat32m8_t vd  = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t vb  = __riscv_vle32_v_f32m8(ptr_b, vl);
@@ -2061,10 +1988,10 @@ real_t s212_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: reordered */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        for (int i = 0; i < LEN_1D-1; i++) {   /* mem_reorder: swap — b reads OLD a[i+1] before a[i] update */
+        for (int i = 0; i < LEN_1D-1; i++) {
             b[i] += a[i + 1] * d[i];
             a[i] *= c[i];
         }
@@ -2088,13 +2015,12 @@ real_t s1213_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1213");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    statement reordering
 //    dependency needing temporary
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        // Reorder: b[i] first using old a[i+1], then a[i] using updated b[i-1]
         size_t avl = LEN_1D - 2;
         real_t *ptr_a   = &a[1];
         real_t *ptr_a1  = &a[2];
@@ -2122,12 +2048,9 @@ real_t s1213_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: reordered */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /* mem_reorder: SWAP the two statements (S2 before S1) within the one loop — b is produced
-           before a consumes b[i-1]; b reads OLD a[i+1]. S1/S2 don't overlap within an iteration, so
-           the swap is semantics-preserving. (This is reorder, NOT distribute/fission.) */
         for (int i = 1; i < LEN_1D-1; i++) {
             b[i] = a[i+1]*d[i];
             a[i] = b[i-1]+c[i];
@@ -2152,7 +2075,7 @@ real_t s221_tuned(struct args_t * func_args)
 {
     initialise_arrays("s221");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop distribution
 //    loop that is partially recursive
 
@@ -2175,9 +2098,8 @@ real_t s221_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
-    /* distribute: S1 vectorizes; S2 (b-scan) stays scalar */
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) a[i] += c[i] * d[i];
         for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] + a[i] + d[i];
@@ -2201,7 +2123,7 @@ real_t s1221_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1221");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    run-time symbolic resolution
 
 
@@ -2219,7 +2141,7 @@ real_t s1221_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 4; i < LEN_1D; i++) {
             b[i] = b[i - 4] + a[i];
@@ -2238,14 +2160,9 @@ real_t s222_tuned(struct args_t * func_args)
     initialise_arrays("s222");
     BENCH_START(func_args);
 //    loop distribution
-//    partial loop vectorization, recurrence in middle (RESTORED original semantics: b[i]=b[i-1]*b[i-1]*a[i])
-//    Valid distribution (SCC = {S2}): S1(a+=b*c) vec | S2(b=b[i-1]^2*a) scalar recurrence | S3(a-=b*c) vec.
-//    Distribution is EXACT vs the fused loop (S1 reads original b; S2 identical scalar; S3 reads new b).
-#ifndef LADDER
-    /* oracle: distributed partial vectorization. Loop range i=1..LEN_1D-1 (avl=LEN_1D-1, base index 1).
-       S1 (a+=b*c) and S3 (a-=b*c) vectorized via intrinsics; S2 (b=b[i-1]^2*a) is the scalar recurrence. */
+//    partial loop vectorization, recurrence in middle
+#ifndef LADDER  /* intrinsic (benchmark) */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
-        /* S1: a[i] += b[i] * c[i]  (vfmacc) */
         {
             size_t avl = LEN_1D - 1;
             real_t *ptr_a = &a[1], *ptr_b = &b[1], *ptr_c = &c[1];
@@ -2259,9 +2176,7 @@ real_t s222_tuned(struct args_t * func_args)
                 ptr_a += vl; ptr_b += vl; ptr_c += vl; avl -= vl;
             }
         }
-        /* S2: scalar recurrence */
         for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i];
-        /* S3: a[i] -= b[i] * c[i]  (vfnmsac: va = va - vb*vc) */
         {
             size_t avl = LEN_1D - 1;
             real_t *ptr_a = &a[1], *ptr_b = &b[1], *ptr_c = &c[1];
@@ -2277,9 +2192,8 @@ real_t s222_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
-    /* rung 1: loop distribution -> unlocks vectorization of S1 and S3 (S2 stays scalar). */
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) a[i] += b[i] * c[i];
         for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i];
@@ -2287,7 +2201,6 @@ real_t s222_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    /* rung 0: as-written fused loop */
     for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
@@ -2308,7 +2221,7 @@ real_t s231_tuned(struct args_t * func_args)
 {
     initialise_arrays("s231");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop interchange
 //    loop with data dependency
 
@@ -2330,10 +2243,10 @@ real_t s231_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: interchanged */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        for (int j = 1; j < LEN_2D; j++) {   /* interchange: j-recurrence outer, vectorize the i-loop */
+        for (int j = 1; j < LEN_2D; j++) {
             for (int i = 0; i < LEN_2D; ++i) {
                 aa[j][i] = aa[j - 1][i] + bb[j][i];
             }
@@ -2361,7 +2274,7 @@ real_t s232_tuned(struct args_t * func_args)
 {
     initialise_arrays("s232");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop interchange
 //    interchanging of triangular loops
 
@@ -2371,7 +2284,6 @@ real_t s232_tuned(struct args_t * func_args)
             int j = i;
             int n = LEN_2D - j;
 
-            // generate index [0, 1*stride, 2*stride, ...]
             size_t vlmax = __riscv_vsetvlmax_e32m8();
             uint32_t byte_stride = LEN_2D * sizeof(float);
             vuint32m8_t v_index = __riscv_vid_v_u32m8(vlmax);
@@ -2392,10 +2304,10 @@ real_t s232_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: interchanged */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        for (int i = 1; i < LEN_2D; i++) {   /* interchange (triangular): i-recurrence outer, vectorize j-loop */
+        for (int i = 1; i < LEN_2D; i++) {
             for (int j = i; j < LEN_2D; j++) {
                 aa[j][i] = aa[j][i-1]*aa[j][i-1]+bb[j][i];
             }
@@ -2421,7 +2333,7 @@ real_t s1232_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1232");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop interchange
 //    interchanging of triangular loops
 
@@ -2443,7 +2355,7 @@ real_t s1232_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++) {
             for (int i = j; i < LEN_2D; i++) {
@@ -2463,7 +2375,7 @@ real_t s233_tuned(struct args_t * func_args)
 {
     initialise_arrays("s233");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop interchange
 //    interchanging with one of two inner loops
 
@@ -2498,7 +2410,7 @@ real_t s233_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
@@ -2519,7 +2431,7 @@ real_t s2233_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2233");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop interchange
 //    interchanging with one of two inner loops
 
@@ -2554,10 +2466,9 @@ real_t s2233_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 2
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 2  /* stage 2: interchanged */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        /* stage 2: + interchange the aa-nest (j outer) */
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -2566,9 +2477,8 @@ real_t s2233_tuned(struct args_t * func_args)
                 bb[i][j] = bb[i-1][j] + cc[i][j];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif XFORM_STAGE >= 1
+#elif XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
-        /* stage 1: distribute (fission the i-loop) */
         for (int i = 1; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
                 aa[j][i] = aa[j-1][i] + cc[j][i];
@@ -2600,14 +2510,12 @@ real_t s235_tuned(struct args_t * func_args)
 {
 
 //    loop interchanging / imperfectly nested loops
-//    LVP: distribute -> interchange -> vectorize
 
     initialise_arrays("s235");
     BENCH_START(func_args);
 
     for (int nl = 0; nl < 200*BENCH_ITERS(1, LEN_2D); nl++) {
-#ifndef LADDER
-        /* --- capability rung: RVV intrinsic (distribute + interchange, both loops vectorized) --- */
+#ifndef LADDER  /* intrinsic (benchmark) */
         size_t n = LEN_2D;
         float *ptr_a = a;
         float *ptr_b = b;
@@ -2635,21 +2543,18 @@ real_t s235_tuned(struct args_t * func_args)
                 __riscv_vse32_v_f32m8(ptr_aa_curr, v_res, vl);
             }
         }
-#else
-  #if XFORM_STAGE >= 2
-        /* stage 2 -- distribute + interchange: j-outer / i-inner vectorizes over i (strided) */
+#else  /* ladder (scalar) */
+  #if XFORM_STAGE >= 2  /* stage 2: distributed + interchanged */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
                 aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
-  #elif XFORM_STAGE >= 1
-        /* stage 1 -- distribute only: a-update split out, but j-inner recurrence remains -> no vec */
+  #elif XFORM_STAGE >= 1  /* stage 1: distributed */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int i = 0; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
                 aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
   #else
-        /* stage 0 -- original: imperfectly nested (a-update fused with the j-recurrence) */
         for (int i = 0; i < LEN_2D; i++) {
             a[i] += b[i] * c[i];
             for (int j = 1; j < LEN_2D; j++)
@@ -2670,14 +2575,12 @@ real_t s241_tuned(struct args_t * func_args)
 {
 
 //    node splitting
-//    LVP: node_split -> vectorize   (cross-statement backward anti on a[i+1])
 
     initialise_arrays("s241");
     BENCH_START(func_args);
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-#ifndef LADDER
-        /* --- capability rung: RVV intrinsic (preload a[i+1] = node_split in a vector reg) --- */
+#ifndef LADDER  /* intrinsic (benchmark) */
         size_t avl = LEN_1D - 1;
         size_t base = 0;
         while (avl > 0) {
@@ -2685,26 +2588,24 @@ real_t s241_tuned(struct args_t * func_args)
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
-            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(&a[base+1], vl); // preload a[i+1]
+            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(&a[base+1], vl);
             vfloat32m8_t va = __riscv_vfmul_vv_f32m8(vb, vc, vl);
             va = __riscv_vfmul_vv_f32m8(va, vd, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
-            va1 = __riscv_vfmul_vv_f32m8(va, va1, vl); // a[i] * a[i+1]
-            vb = __riscv_vfmul_vv_f32m8(va1, vd, vl); // a[i] * a[i+1] * d[i]
+            va1 = __riscv_vfmul_vv_f32m8(va, va1, vl);
+            vb = __riscv_vfmul_vv_f32m8(va1, vd, vl);
             __riscv_vse32_v_f32m8(&b[base], vb, vl);
             base += vl;
             avl -= vl;
         }
-#else
-  #if XFORM_STAGE >= 1
-        /* stage 1 -- node_split: hoist the a[i+1] read ABOVE the a[i] store (lexically-forward anti) */
+#else  /* ladder (scalar) */
+  #if XFORM_STAGE >= 1  /* stage 1: node-split */
         for (int i = 0; i < LEN_1D-1; i++) {
             real_t anext = a[i+1];
             a[i] = b[i] * c[i] * d[i];
             b[i] = a[i] * anext * d[i];
         }
   #else
-        /* stage 0 -- original: cross-statement backward anti on a[i+1]; LAA refuses to vectorize */
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] * c[i] * d[i];
             b[i] = a[i] * a[i+1] * d[i];
@@ -2720,12 +2621,11 @@ real_t s241_tuned(struct args_t * func_args)
 
 // %2.4
 
-//int s242(real_t s1, real_t s2)
 real_t s242_tuned(struct args_t * func_args)
 {
     initialise_arrays("s242");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    node splitting
 //    Mathematically equivalent but different result due to different operation order
 
@@ -2735,7 +2635,6 @@ real_t s242_tuned(struct args_t * func_args)
 
 
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
-        ///*  Version 1: Direct vectorization (checksum mismatch due to different order of operations)
         size_t avl = LEN_1D -1;
         real_t *a_ptr = a + 1;
         real_t *b_ptr = b + 1;
@@ -2743,26 +2642,20 @@ real_t s242_tuned(struct args_t * func_args)
         real_t *d_ptr = d + 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
-            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
-            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
+            real_t a_prev_scalar = *(a_ptr - 1);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);
+            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);
+            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);
 
-            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
             vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
             vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
             
             
-            // a[i]   = a[i-1] + temp[i]
-            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
-            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
-            // ...
-            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
-            // Parallel prefix sum
+            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl);
             vfloat32m8_t vzero = __riscv_vfmv_v_f_f32m8(0.0f, vl);
             for(int shift=1; shift < vl; shift*=2){
                 vfloat32m8_t vtemp_shifted = __riscv_vslideup_vx_f32m8(vzero, vtemp, shift, vl);
@@ -2778,58 +2671,10 @@ real_t s242_tuned(struct args_t * func_args)
             d_ptr += vl;
             avl -= vl;
         }
-        //*/
-
-        /* Version 2: Converting s1 + s2 + b[i] + c[i] + d[i] into integer operations (checksum match)
-        size_t avl = LEN_1D -1;
-        real_t *a_ptr = a + 1;
-        real_t *b_ptr = b + 1;
-        real_t *c_ptr = c + 1;
-        real_t *d_ptr = d + 1;
-        while (avl > 0) {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            real_t a_prev_scalar = *(a_ptr - 1);                     // a[i-1]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
-            vfloat32m8_t vs1 = __riscv_vfmv_v_f_f32m8(s1, vl);       // s1
-            vfloat32m8_t vs2 = __riscv_vfmv_v_f_f32m8(s2, vl);       // s2
-
-            // compute temp = s1 + s2 + b[i] + c[i] + d[i];
-            vfloat32m8_t vtemp = __riscv_vfadd_vv_f32m8(vs1, vs2, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vb, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vc, vl);
-            vtemp = __riscv_vfadd_vv_f32m8(vtemp, vd, vl);
-            
-            
-            // a[i]   = a[i-1] + temp[i]
-            // a[i+1] = a[i-1] + temp[i] + temp[i+1]
-            // a[i+2] = a[i-1] + temp[i] + temp[i+1] + temp[i+2]
-            // ...
-            vfloat32m8_t va = __riscv_vfmv_v_f_f32m8(a_prev_scalar, vl); // initialize va with a[i-1]
-            // Parallel prefix sum
-            vint32m8_t vtemp_int = __riscv_vfcvt_x_f_v_i32m8(vtemp, vl); // convert to int for prefix sum
-            vint32m8_t vzero_int = __riscv_vmv_v_x_i32m8(0, vl);
-            for(int shift=1; shift < vl; shift*=2){
-                vint32m8_t vtemp_int_shifted = __riscv_vslideup_vx_i32m8(vzero_int, vtemp_int, shift, vl);
-                vtemp_int = __riscv_vadd_vv_i32m8(vtemp_int, vtemp_int_shifted, vl);
-            }
-            vtemp = __riscv_vfcvt_f_x_v_f32m8(vtemp_int, vl); // convert back to float
-            va = __riscv_vfadd_vv_f32m8(va, vtemp, vl);
-
-            __riscv_vse32_v_f32m8(a_ptr, va, vl);
-
-            a_ptr += vl;
-            b_ptr += vl;
-            c_ptr += vl;
-            d_ptr += vl;
-            avl -= vl;
-        }
-        */
         
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     struct{real_t a;real_t b;} * x = func_args->arg_info;
     real_t s1 = x->a;
     real_t s2 = x->b;
@@ -2838,14 +2683,6 @@ real_t s242_tuned(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
-
-            // a[i] = s1 + s2 + b[i] + c[i] + d[i] + a[i - 1];
-            // or
-            // a[i] = a[i - 1] + (s1 + s2 + b[i] + c[i] + d[i]);
-            // wcwang: 
-            // By this way, checksum of the vectorized version (version 1) can be aligned 
-            // with the scalar version without converting part of float operations
-            // into integer operations.
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -2860,7 +2697,7 @@ real_t s243_tuned(struct args_t * func_args)
 {
     initialise_arrays("s243");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    node splitting
 //    false dependence cycle breaking
 
@@ -2870,24 +2707,24 @@ real_t s243_tuned(struct args_t * func_args)
         size_t base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);      // d[i]
-            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);      // e[i]
-            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(&a[base+1], vl);   // a[i+1]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);
+            vfloat32m8_t va1 = __riscv_vle32_v_f32m8(&a[base+1], vl);
 
-            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);  // a[i] = b[i] + c[i] * d[i]
-            vb = __riscv_vfmacc_vv_f32m8(va, vd, ve, vl);               // b[i] = a[i] + d[i] * e[i]
-            va = __riscv_vfmacc_vv_f32m8(vb, va1, vd, vl);              // a[i] = b[i] + a[i+1] * d[i]
-            __riscv_vse32_v_f32m8(&a[base], va, vl);                    // a[i]
-            __riscv_vse32_v_f32m8(&b[base], vb, vl);                    // b[i]
+            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
+            vb = __riscv_vfmacc_vv_f32m8(va, vd, ve, vl);
+            va = __riscv_vfmacc_vv_f32m8(vb, va1, vd, vl);
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+            __riscv_vse32_v_f32m8(&b[base], vb, vl);
 
             base += vl;
             avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i] = b[i] + c[i  ] * d[i];
@@ -2907,7 +2744,7 @@ real_t s244_tuned(struct args_t * func_args)
 {
     initialise_arrays("s244");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    node splitting
 //    false dependence cycle breaking
 
@@ -2917,28 +2754,28 @@ real_t s244_tuned(struct args_t * func_args)
         size_t base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);      // d[i]
-            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);  // a[i] = b[i] + c[i] * d[i]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
-            vb = __riscv_vfadd_vv_f32m8(vc, vb, vl);                    // b[i] = c[i] + b[i]
+            vb = __riscv_vfadd_vv_f32m8(vc, vb, vl);
             __riscv_vse32_v_f32m8(&b[base], vb, vl);
 
             base += vl;
             avl -= vl;
         }
-        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2]; // handle last iteration separately
+        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: dead-store elim */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        for (int i = 0; i < LEN_1D-1; ++i) {   /* dead_store_elim: S3's a[i+1] store is overwritten by S1 next iter (dead) */
+        for (int i = 0; i < LEN_1D-1; ++i) {
             a[i] = b[i] + c[i] * d[i];
             b[i] = c[i] + b[i];
         }
-        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2];  /* the one live S3 (boundary) */
+        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
@@ -2960,7 +2797,7 @@ real_t s1244_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1244");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    node splitting
 //    cycle with ture and anti dependency
 
@@ -2970,15 +2807,15 @@ real_t s1244_tuned(struct args_t * func_args)
         size_t base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);          // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);          // c[i]
-            vfloat32m8_t va_next = __riscv_vle32_v_f32m8(&a[base + 1], vl); // a[i+1]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t va_next = __riscv_vle32_v_f32m8(&a[base + 1], vl);
             
-            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vc, vl);      // b[i] + c[i] * c[i] 
-            va = __riscv_vfmacc_vv_f32m8(va, vb, vb, vl);                   // + b[i]*b[i]
-            va = __riscv_vfadd_vv_f32m8(va, vc, vl);                        // + c[i]
-            __riscv_vse32_v_f32m8(&a[base], va, vl);                  
-            vfloat32m8_t vd = __riscv_vfadd_vv_f32m8(va, va_next, vl);      // a[i] + a[i+1]
+            vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vc, vl);
+            va = __riscv_vfmacc_vv_f32m8(va, vb, vb, vl);
+            va = __riscv_vfadd_vv_f32m8(va, vc, vl);
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+            vfloat32m8_t vd = __riscv_vfadd_vv_f32m8(va, va_next, vl);
             __riscv_vse32_v_f32m8(&d[base], vd, vl);
 
             base += vl;
@@ -2986,11 +2823,11 @@ real_t s1244_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: node-split */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
-            real_t anext = a[i+1];                              /* node_split: hoist read above store */
+            real_t anext = a[i+1];
             a[i] = b[i] + c[i] * c[i] + b[i]*b[i] + c[i];
             d[i] = a[i] + anext;
         }
@@ -3014,7 +2851,7 @@ real_t s2244_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2244");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    node splitting
 //    cycle with ture and anti dependency
 
@@ -3024,9 +2861,9 @@ real_t s2244_tuned(struct args_t * func_args)
         size_t base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vc, vl); // a[i] = b[i] + c[i]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vc, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
 
             base += vl;
@@ -3035,7 +2872,7 @@ real_t s2244_tuned(struct args_t * func_args)
         a[LEN_1D-1] = b[LEN_1D-2] + e[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             a[i+1] = b[i] + e[i];
@@ -3054,7 +2891,7 @@ real_t s251_tuned(struct args_t * func_args)
 {
     initialise_arrays("s251");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    scalar expansion
     
@@ -3069,12 +2906,12 @@ real_t s251_tuned(struct args_t * func_args)
         while (avl > 0)
         {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
-            vfloat32m8_t vs = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl); // s = b[i] + c[i] * d[i]
-            vs = __riscv_vfmul_vv_f32m8(vs, vs, vl); // s * s
-            __riscv_vse32_v_f32m8(a_ptr, vs, vl); // a[i] = s * s
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);
+            vfloat32m8_t vs = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
+            vs = __riscv_vfmul_vv_f32m8(vs, vs, vl);
+            __riscv_vse32_v_f32m8(a_ptr, vs, vl);
 
             a_ptr += vl;
             b_ptr += vl;
@@ -3085,7 +2922,7 @@ real_t s251_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3103,7 +2940,7 @@ real_t s1251_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1251");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    scalar expansion
 
@@ -3118,15 +2955,15 @@ real_t s1251_tuned(struct args_t * func_args)
         real_t *e_ptr = e;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(a_ptr, vl);      // a_old[i]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);      // b_old[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);      // d[i]
-            vfloat32m8_t ve = __riscv_vle32_v_f32m8(e_ptr, vl);      // e[i]
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(a_ptr, vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(b_ptr, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(c_ptr, vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(d_ptr, vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(e_ptr, vl);
 
-            vfloat32m8_t vs = __riscv_vfadd_vv_f32m8(vb, vc, vl);    // s = b_old[i] + c[i]
-            vb = __riscv_vfadd_vv_f32m8(va, vd, vl); // b_new[i] = a_old[i] + d[i] 
-            va = __riscv_vfmul_vv_f32m8(vs, ve, vl); // a_new[i] = s * e[i]
+            vfloat32m8_t vs = __riscv_vfadd_vv_f32m8(vb, vc, vl);
+            vb = __riscv_vfadd_vv_f32m8(va, vd, vl);
+            va = __riscv_vfmul_vv_f32m8(vs, ve, vl);
 
             __riscv_vse32_v_f32m8(a_ptr, va, vl);
             __riscv_vse32_v_f32m8(b_ptr, vb, vl);
@@ -3141,7 +2978,7 @@ real_t s1251_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3160,7 +2997,7 @@ real_t s2251_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2251");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    scalar expansion
 
@@ -3172,35 +3009,32 @@ real_t s2251_tuned(struct args_t * func_args)
         size_t avl = LEN_1D - 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            size_t base = avl - vl; // Block maps to i in [base+1, base+vl]
+            size_t base = avl - vl;
 
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b_old[i-1]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i-1]
-            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base + 1], vl);  // e[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base + 1], vl);  // d[i]
-            vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vb, vc, vl);     // s_old = b_old[i-1] + c[i-1]
-            vres = __riscv_vfmul_vv_f32m8(vres, ve, vl);                // a_new[i] = s_old * e[i]
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base + 1], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base + 1], vl);
+            vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vb, vc, vl);
+            vres = __riscv_vfmul_vv_f32m8(vres, ve, vl);
             __riscv_vse32_v_f32m8(&a[base + 1], vres, vl);
-            vres = __riscv_vfadd_vv_f32m8(vres, vd, vl);                // b_new[i] = a_new[i] + d[i]
+            vres = __riscv_vfadd_vv_f32m8(vres, vd, vl);
             __riscv_vse32_v_f32m8(&b[base + 1], vres, vl);
 
             avl -= vl;
         }
 
-        // Preserve scalar recurrence by peeling i=0
         a[0] = s * e[0];
-        //s = b[0]+c[0]; // redundant
         b[0] = a[0] + d[0];
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: node-split + distributed */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /* node_split: S3 overwrites b[i], but s carries the ORIGINAL b[i-1]. Preserve old b, then distribute. */
         static real_t bold[LEN_1D];
         for (int i = 0; i < LEN_1D; i++) bold[i] = b[i];
-        a[0] = (real_t)0.0;                                       /* s=0 at i=0 → a[0]=0 */
+        a[0] = (real_t)0.0;
         for (int i = 1; i < LEN_1D; i++) a[i] = (bold[i-1]+c[i-1]) * e[i];
         for (int i = 0; i < LEN_1D; i++) b[i] = a[i]+d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -3225,45 +3059,28 @@ real_t s3251_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3251");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    scalar expansion
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /*
-        for (int i = 0; i < LEN_1D-1; i++){
-            a[i+1] = b[i]+c[i];
-            b[i]   = c[i]*e[i];
-            d[i]   = a[i]*e[i];
-        }
-        ->
-        // Technique: peeling the first and the last iterations and reversing the loop
-        a[LEN_1D-1] = b[LEN_1D-2]+c[LEN_1D-2];
-        for (int i = LEN_1D-2; i >=1; i--){
-            a[i] = b[i-1]+c[i-1];
-            b[i] = c[i]*e[i];
-            d[i] = a[i]*e[i];
-        }
-        b[0] = c[0]*e[0];
-        d[0] = a[0]*e[0];
-        */
         a[LEN_1D-1] = b[LEN_1D-2] + c[LEN_1D-2];
         size_t avl = LEN_1D - 2;
         size_t base = LEN_1D - 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            base -= vl; // Block [base, base+vl-1]
+            base -= vl;
 
-            vfloat32m8_t vb_l1 = __riscv_vle32_v_f32m8(&b[base-1], vl);     // b[i-1]
-            vfloat32m8_t vc_l1 = __riscv_vle32_v_f32m8(&c[base-1], vl);     // c[i-1]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);          // c[i]
-            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);          // e[i]
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb_l1, vc_l1, vl);     // a[i] = b[i-1] + c[i-1]
+            vfloat32m8_t vb_l1 = __riscv_vle32_v_f32m8(&b[base-1], vl);
+            vfloat32m8_t vc_l1 = __riscv_vle32_v_f32m8(&c[base-1], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb_l1, vc_l1, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
-            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vc, ve, vl);          // b[i] = c[i] * e[i]
+            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vc, ve, vl);
             __riscv_vse32_v_f32m8(&b[base], vb, vl);
-            vfloat32m8_t vd = __riscv_vfmul_vv_f32m8(va, ve, vl);          // d[i] = a[i] * e[i]
+            vfloat32m8_t vd = __riscv_vfmul_vv_f32m8(va, ve, vl);
             __riscv_vse32_v_f32m8(&d[base], vd, vl);
 
             avl -= vl;
@@ -3273,7 +3090,7 @@ real_t s3251_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++){
             a[i+1] = b[i]+c[i];
@@ -3293,7 +3110,7 @@ real_t s252_tuned(struct args_t * func_args)
 {
     initialise_arrays("s252");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    loop with ambiguous scalar temporary
 
@@ -3307,13 +3124,13 @@ real_t s252_tuned(struct args_t * func_args)
         size_t base = 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vfloat32m8_t vb1 = __riscv_vle32_v_f32m8(&b[base-1], vl);   // b[i-1]
-            vfloat32m8_t vc1 = __riscv_vle32_v_f32m8(&c[base-1], vl);   // c[i-1]
-            vfloat32m8_t vs = __riscv_vfmul_vv_f32m8(vb, vc, vl);       // s = b[i] * c[i]
-            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vb1, vc1, vl);     // t = b[i-1] * c[i-1]
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vs, vt, vl);       // a[i] = s + t
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t vb1 = __riscv_vle32_v_f32m8(&b[base-1], vl);
+            vfloat32m8_t vc1 = __riscv_vle32_v_f32m8(&c[base-1], vl);
+            vfloat32m8_t vs = __riscv_vfmul_vv_f32m8(vb, vc, vl);
+            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vb1, vc1, vl);
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vs, vt, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
 
             base += vl;
@@ -3322,7 +3139,7 @@ real_t s252_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t t, s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         t = (real_t) 0.;
@@ -3344,42 +3161,33 @@ real_t s253_tuned(struct args_t * func_args)
 {
     initialise_arrays("s253");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    scalar expansio assigned under if
 
 
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /*
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] > b[i]) {
-                s = a[i] - b[i] * d[i];
-                c[i] += s;
-                a[i] = s;
-            }
-        }
-        */
         size_t avl = LEN_1D;
         size_t base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);      // a[i]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);      // d[i]
-            vbool4_t mask = __riscv_vmfgt_vv_f32m8_b4(va, vb, vl);      // mask = a[i] > b[i]
-            vfloat32m8_t vs = __riscv_vfnmsac_vv_f32m8(va, vb, vd, vl); // s = a[i] - b[i] * d[i]
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vc = __riscv_vfadd_vv_f32m8(vc, vs, vl);                    // c[i] += s
-            __riscv_vse32_v_f32m8_m(mask, &c[base], vc, vl);            // if mask is true, write back c[i]
-            __riscv_vse32_v_f32m8_m(mask, &a[base], vs, vl);            // if mask is true, write back a[i] = s
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vbool4_t mask = __riscv_vmfgt_vv_f32m8_b4(va, vb, vl);
+            vfloat32m8_t vs = __riscv_vfnmsac_vv_f32m8(va, vb, vd, vl);
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vc = __riscv_vfadd_vv_f32m8(vc, vs, vl);
+            __riscv_vse32_v_f32m8_m(mask, &c[base], vc, vl);
+            __riscv_vse32_v_f32m8_m(mask, &a[base], vs, vl);
         
             base += vl;
             avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -3402,29 +3210,22 @@ real_t s254_tuned(struct args_t * func_args)
 {
     initialise_arrays("s254");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    carry around variable
 
 
     real_t x;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
-        /*
-        x = b[LEN_1D-1];
-        for (int i = 0; i < LEN_1D; i++) {
-            a[i] = (b[i] + x) * (real_t).5;
-            x = b[i];
-        }
-        */
         a[0] = (b[0] + b[LEN_1D-1]) * (real_t).5;
         size_t avl = LEN_1D - 1;
         size_t base = 1;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);    // x = b[i-1]
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);      // b[i] + x
-            va = __riscv_vfmul_vf_f32m8(va, (real_t).5, vl);    // (b[i] + x) * 0.5
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);
+            va = __riscv_vfmul_vf_f32m8(va, (real_t).5, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
 
             base += vl;
@@ -3432,7 +3233,7 @@ real_t s254_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t x;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         x = b[LEN_1D-1];
@@ -3453,33 +3254,25 @@ real_t s255_tuned(struct args_t * func_args)
 {
     initialise_arrays("s255");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    carry around variables, 2 levels
 
 
     real_t x, y;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        //x = b[LEN_1D-1];
-        //y = b[LEN_1D-2];
         a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * (real_t).333;
-        //a[0] = (b[0] + x + y) * (real_t).333;
-        //y = x;
-        //x = b[0];
         a[1] = (b[1] + b[0] + b[LEN_1D-1]) * (real_t).333;
-        //a[1] = (b[1] + x + y) * (real_t).333;
-        //y = x;
-        //x = b[1];
         size_t avl = LEN_1D - 2;
         size_t base = 2;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);    // x = b[i-1]
-            vfloat32m8_t vy = __riscv_vle32_v_f32m8(&b[base-2], vl);    // y = b[i-2]
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);       // b[i] + x
-            va = __riscv_vfadd_vv_f32m8(va, vy, vl);       // b[i] + x + y
-            va = __riscv_vfmul_vf_f32m8(va, (real_t).333, vl); // (b[i] + x + y) * 0.333
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vx = __riscv_vle32_v_f32m8(&b[base-1], vl);
+            vfloat32m8_t vy = __riscv_vle32_v_f32m8(&b[base-2], vl);
+            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vx, vl);
+            va = __riscv_vfadd_vv_f32m8(va, vy, vl);
+            va = __riscv_vfmul_vf_f32m8(va, (real_t).333, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
 
             base += vl;
@@ -3487,7 +3280,7 @@ real_t s255_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t x, y;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         x = b[LEN_1D-1];
@@ -3510,61 +3303,25 @@ real_t s256_tuned(struct args_t * func_args)
 {
     initialise_arrays("s256");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    array expansion
 
 
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        // mismatch for seed = 1802919007 (may be caused by changed order of float operations) without significant reduction on InstCount
-        // Pre-compute a (vectorized)
-        // a1 = 1.0 - a0
-        // a2 = 1.0 - a1 = a0
-        // a3 = 1.0 - a2 = 1.0 - a0
-        // a4 = 1.0 - a3 = a0
-        // ...
-        /*
-        size_t avl = LEN_2D - 1;
-        real_t* ptr_a = a + 1;
-        while (avl > 0) {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            unsigned int start_parity = (unsigned int)(ptr_a - a) & 0x1;   // 0x0 or 0x1
-            vuint32m8_t vid = __riscv_vid_v_u32m8(vl); // local index: vid = [0, 1, 2, 3, ...]
-            vuint32m8_t vid_lsb   = __riscv_vand_vx_u32m8(vid, 1, vl); // LSB of vid: odd index -> 1, even index -> 0
-            
-            // mask true when (start_parity XOR lsb(vid)) == 1 -> odd global index -> 1.0-a0
-            // e.g. start_parity == 1 && vid_lsb[j] == 0 -> odd global index -> 1.0-a0
-            vuint32m8_t v_xor_result = __riscv_vxor_vx_u32m8(vid_lsb, start_parity, vl);
-            vbool4_t mask_parity = __riscv_vmsne_vx_u32m8_b4(v_xor_result, 0, vl); // convert v_xor_result into a mask
-
-            vfloat32m8_t va = __riscv_vmerge_vvm_f32m8(
-                __riscv_vfmv_v_f_f32m8(a[0], vl),          // mask=false -> global even -> a0
-                __riscv_vfmv_v_f_f32m8(1.0f - a[0], vl),   // mask=true  -> global odd -> 1.0-a0
-                mask_parity, vl
-            );
-            __riscv_vse32_v_f32m8(ptr_a, va, vl);
-            ptr_a += vl;
-            avl -= vl;
-        }
-        */
-        ///*
         for (int j = 1; j < LEN_2D; j++) {
             a[j] = (real_t)1.0 - a[j - 1];
         }
-        //*/
-        // Compute aa
         for (int j = 1; j < LEN_2D; j++) {
             size_t avl = LEN_2D;
             real_t* ptr_aa = &aa[j][0];
             real_t* ptr_bb = &bb[j][0];
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
-                vfloat32m8_t vaj = __riscv_vfmv_v_f_f32m8(a[j], vl); // broadcast a[j]
+                vfloat32m8_t vaj = __riscv_vfmv_v_f_f32m8(a[j], vl);
                 vfloat32m8_t vbb = __riscv_vle32_v_f32m8(ptr_bb, vl);
-                vfloat32m8_t vdj = __riscv_vfmv_v_f_f32m8(d[j], vl); // broadcast d[j]
-                vfloat32m8_t vaa = __riscv_vfmacc_vv_f32m8(vaj, vbb, vdj, vl); // a[j] + bb[j][i]*d[j]
-                //vfloat32m8_t vaa = __riscv_vfmul_vv_f32m8(vbb, vdj, vl); // bb[j][i]*d[j]
-                //vaa = __riscv_vfadd_vv_f32m8(vaj, vaa, vl); // a[j] + bb[j][i]*d[j]
+                vfloat32m8_t vdj = __riscv_vfmv_v_f_f32m8(d[j], vl);
+                vfloat32m8_t vaa = __riscv_vfmacc_vv_f32m8(vaj, vbb, vdj, vl);
                 __riscv_vse32_v_f32m8(ptr_aa, vaa, vl);
                 ptr_aa += vl;
                 ptr_bb += vl;
@@ -3573,10 +3330,10 @@ real_t s256_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: interchanged */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        for (int j = 1; j < LEN_2D; j++) {   /* interchange: hoist i-invariant a[j] recurrence, vectorize i-loop */
+        for (int j = 1; j < LEN_2D; j++) {
             a[j] = (real_t)1.0 - a[j - 1];
             for (int i = 0; i < LEN_2D; i++) {
                 aa[j][i] = a[j] + bb[j][i]*d[j];
@@ -3606,38 +3363,34 @@ real_t s257_tuned(struct args_t * func_args)
 {
     initialise_arrays("s257");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    array expansion
 
 
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
-        ptrdiff_t stride = (ptrdiff_t)(sizeof(real_t) * LEN_2D); // stride to move from aa[j][i] to aa[j+1][i]
+        ptrdiff_t stride = (ptrdiff_t)(sizeof(real_t) * LEN_2D);
         for (int i = 1; i < LEN_2D; i++) {
             size_t avl = LEN_2D;
             size_t base = 0;
-            real_t ai_new = aa[LEN_2D-1][i] - a[i-1]; // a[i] depends on the old aa[LEN_2D-1][i]
+            real_t ai_new = aa[LEN_2D-1][i] - a[i-1];
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
-                vfloat32m8_t va_prev = __riscv_vfmv_v_f_f32m8(a[i-1], vl);              // broadcast a[i-1]
-                //vuint32m8_t vidx = __riscv_vfmv_v_f_f32m8(LEN_2D, vl);                // broadcast LEN_2D for index calculation
-                //vfloat32m8_t vbb = __riscv_vloxei32_v_f32m8(&bb[base][i], vidx, vl);  // gather bb[j][i]
-                vfloat32m8_t vbb = __riscv_vlse32_v_f32m8(&bb[base][i], stride, vl);    // gather bb[j][i] with strided load
-                //vfloat32m8_t vaa = __riscv_vloxei32_v_f32m8(&aa[base][i], vidx, vl);  // gather aa[j][i]
-                vfloat32m8_t vaa = __riscv_vlse32_v_f32m8(&aa[base][i], stride, vl);    // gather aa[j][i] with strided load
-                vaa = __riscv_vfsub_vv_f32m8(vaa, va_prev, vl);                         // aa[j][i] - a[i-1]
-                vaa = __riscv_vfadd_vv_f32m8(vaa, vbb, vl);                             // aa[j][i] - a[i-1] + bb[j][i]
-                //__riscv_vsoxei32_v_f32m8(&aa[base][i], vidx, vaa, vl);                // scatter to aa[j][i]
-                __riscv_vsse32_v_f32m8(&aa[base][i], stride, vaa, vl);                  // scatter to aa[j][i] with strided store
+                vfloat32m8_t va_prev = __riscv_vfmv_v_f_f32m8(a[i-1], vl);
+                vfloat32m8_t vbb = __riscv_vlse32_v_f32m8(&bb[base][i], stride, vl);
+                vfloat32m8_t vaa = __riscv_vlse32_v_f32m8(&aa[base][i], stride, vl);
+                vaa = __riscv_vfsub_vv_f32m8(vaa, va_prev, vl);
+                vaa = __riscv_vfadd_vv_f32m8(vaa, vbb, vl);
+                __riscv_vsse32_v_f32m8(&aa[base][i], stride, vaa, vl);
                 
                 base += vl;
                 avl -= vl;
             }
-            a[i] = ai_new; // last element's value after scatter
+            a[i] = ai_new;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -3656,7 +3409,7 @@ real_t s258_tuned(struct args_t * func_args)
 {
     initialise_arrays("s258");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
@@ -3674,50 +3427,36 @@ real_t s258_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            // Load input arrays
             vfloat32m8_t va   = __riscv_vle32_v_f32m8(ptr_a, vl);
             vfloat32m8_t vd   = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t vc   = __riscv_vle32_v_f32m8(ptr_c, vl);
             vfloat32m8_t vaa0 = __riscv_vle32_v_f32m8(ptr_aa0, vl);
 
-            // mask element width = SEW/LMUL = 32 / 8 = 4 -> requires 1/4 vector length: vbool4_t
-            // mask: a[i] > 0
             vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(va, 0.0f, vl);
 
-            // d[i] * d[i]
             vfloat32m8_t vdd = __riscv_vfmul_vv_f32m8(vd, vd, vl);
 
-            // Compress active d[i]*d[i] values to the front of the vector
             vfloat32m8_t vdd_compressed = __riscv_vcompress_vm_f32m8(vdd, mask, vl);
 
-            // viota: count of active mask bits strictly before each position
             vuint32m8_t vidx = __riscv_viota_m_u32m8(mask, vl);
 
-            // Build per-element gather index into vdd_compressed:
-            //   active lane j   -> vidx[j]     (own compressed slot)
-            //   inactive lane j -> vidx[j] - 1 (last active's compressed slot)
-            vuint32m8_t vidx_lastactive  = __riscv_vsub_vx_u32m8(vidx, 1, vl); // vidx_lastactive[j] = vidx[j] - 1
-            vuint32m8_t vidx_gather = __riscv_vmerge_vvm_u32m8(vidx_lastactive, vidx, mask, vl); // vidx_gather[j] = mask[j] ? vidx[j] : vidx_lastactive[j]
+            vuint32m8_t vidx_lastactive  = __riscv_vsub_vx_u32m8(vidx, 1, vl);
+            vuint32m8_t vidx_gather = __riscv_vmerge_vvm_u32m8(vidx_lastactive, vidx, mask, vl);
 
-            // Gather per-element s values from compressed d[i]*d[i]
             vfloat32m8_t vs = __riscv_vrgather_vv_f32m8(vdd_compressed, vidx_gather, vl);
 
-            // Fix lanes before the first active element: use incoming scalar s from the previous vector group
-            vbool4_t mzero = __riscv_vmseq_vx_u32m8_b4(vidx, 0, vl); // mzero[j] = (vidx[j] == 0)
-            vbool4_t nmask = __riscv_vmnand_mm_b4(mask, mask, vl); // nmask = ~(mask & mask) = ~mask
-            vbool4_t mfix  = __riscv_vmand_mm_b4(nmask, mzero, vl); // mfix[j] = nmask[j] & mzero[j]
-            vs = __riscv_vfmerge_vfm_f32m8(vs, s, mfix, vl); // vs[j] = mfix[j] ? s : vs[j]
+            vbool4_t mzero = __riscv_vmseq_vx_u32m8_b4(vidx, 0, vl);
+            vbool4_t nmask = __riscv_vmnand_mm_b4(mask, mask, vl);
+            vbool4_t mfix  = __riscv_vmand_mm_b4(nmask, mzero, vl);
+            vs = __riscv_vfmerge_vfm_f32m8(vs, s, mfix, vl);
 
-            // Update scalar s for the next vector group (last element's s value)
             vfloat32m8_t vtmp = __riscv_vslidedown_vx_f32m8(vs, vl - 1, vl);
             s = __riscv_vfmv_f_s_f32m8_f32(vtmp);
 
-            // b[i] = s * c[i] + d[i]
             vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vs, vc, vl);
             vb = __riscv_vfadd_vv_f32m8(vb, vd, vl);
             __riscv_vse32_v_f32m8(ptr_b, vb, vl);
 
-            // e[i] = (s + 1) * aa[0][i]
             vfloat32m8_t vsp1 = __riscv_vfadd_vf_f32m8(vs, 1.0f, vl);
             vfloat32m8_t ve   = __riscv_vfmul_vv_f32m8(vsp1, vaa0, vl);
             __riscv_vse32_v_f32m8(ptr_e, ve, vl);
@@ -3732,7 +3471,7 @@ real_t s258_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t s;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         s = 0.;
@@ -3756,7 +3495,7 @@ real_t s261_tuned(struct args_t * func_args)
 {
     initialise_arrays("s261");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    scalar and array expansion
 //    wrap-around scalar under an if
 
@@ -3768,16 +3507,16 @@ real_t s261_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);      // c[i]
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);      // d[i]
-            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vc, vd, vl);       // t = c[i] * d[i]
-            __riscv_vse32_v_f32m8(&c[base], vt, vl);                    // c[i] = t
+            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vfloat32m8_t vt = __riscv_vfmul_vv_f32m8(vc, vd, vl);
+            __riscv_vse32_v_f32m8(&c[base], vt, vl);
 
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);      // a[i]
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);      // b[i]
-            vfloat32m8_t vc1 = __riscv_vle32_v_f32m8(&c[base-1], vl);   // c[i-1]
-            vt = __riscv_vfadd_vv_f32m8(va, vb, vl);                    // t = a[i] + b[i]
-            va = __riscv_vfadd_vv_f32m8(vt, vc1, vl);                   // a[i] = t + c[i-1]
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
+            vfloat32m8_t vc1 = __riscv_vle32_v_f32m8(&c[base-1], vl);
+            vt = __riscv_vfadd_vv_f32m8(va, vb, vl);
+            va = __riscv_vfadd_vv_f32m8(vt, vc1, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
             
             base += vl;
@@ -3785,11 +3524,11 @@ real_t s261_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: reordered */
     real_t t;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        for (int i = 1; i < LEN_1D; ++i) {   /* mem_reorder: compute c[i] before a[i] reads c[i-1] */
+        for (int i = 1; i < LEN_1D; ++i) {
             c[i] = c[i] * d[i];
             a[i] = a[i] + b[i] + c[i-1];
         }
@@ -3816,7 +3555,7 @@ real_t s271_tuned(struct args_t * func_args)
 {
     initialise_arrays("s271");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    loop with singularity handling
 
@@ -3839,7 +3578,7 @@ real_t s271_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
@@ -3855,12 +3594,11 @@ real_t s271_tuned(struct args_t * func_args)
 
 // %2.7
 
-//int s272(real_t t)
 real_t s272_tuned(struct args_t * func_args)
 {
     initialise_arrays("s272");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    loop with independent conditional
 
@@ -3891,7 +3629,7 @@ real_t s272_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int t = *(int*)func_args->arg_info;
 
 
@@ -3915,7 +3653,7 @@ real_t s273_tuned(struct args_t * func_args)
 {
     initialise_arrays("s273");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    simple loop with dependent conditional
 
@@ -3946,7 +3684,7 @@ real_t s273_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += d[i] * e[i];
@@ -3967,7 +3705,7 @@ real_t s274_tuned(struct args_t * func_args)
 {
     initialise_arrays("s274");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    complex loop with dependent conditional
 
@@ -3999,7 +3737,7 @@ real_t s274_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = c[i] + e[i] * d[i];
@@ -4022,7 +3760,7 @@ real_t s275_tuned(struct args_t * func_args)
 {
     initialise_arrays("s275");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    if around inner loop, interchanging needed
 
@@ -4044,10 +3782,10 @@ real_t s275_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: interchanged, if-converted */
     for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
-        for (int j = 1; j < LEN_2D; j++) {   /* interchange + if-conversion: j outer, masked i-loop */
+        for (int j = 1; j < LEN_2D; j++) {
             for (int i = 0; i < LEN_2D; i++) {
                 if (aa[0][i] > (real_t)0.)
                     aa[j][i] = aa[j-1][i] + bb[j][i] * cc[j][i];
@@ -4076,7 +3814,7 @@ real_t s2275_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2275");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop distribution is needed to be able to interchange
 
 
@@ -4109,7 +3847,7 @@ real_t s2275_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -4130,7 +3868,7 @@ real_t s276_tuned(struct args_t * func_args)
 {
     initialise_arrays("s276");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    if test using loop index
 
@@ -4162,7 +3900,7 @@ real_t s276_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int mid = (LEN_1D/2);
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -4184,14 +3922,14 @@ real_t s277_tuned(struct args_t * func_args)
 {
     initialise_arrays("s277");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    test for dependences arising from guard variable computation.
 
 
     /* distribute: S2 (b[i+1], gated by a[i]<0) must fully complete before S1's guard reads the updated b[i] */
     for (int nl = 0; nl < iterations; nl++) {
-        {   /* pass 1 (S2): b[i+1] = (a[i]<0) ? c[i]+d[i]*e[i] : b[i+1] */
+        {
             size_t n = LEN_1D - 1;
             float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d, *ptr_e = e;
             for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
@@ -4205,7 +3943,7 @@ real_t s277_tuned(struct args_t * func_args)
                 __riscv_vse32_v_f32m8_m(mask1, ptr_b + 1, temp, vl);
             }
         }
-        {   /* pass 2 (S1): a[i] += c[i]*d[i] under (a[i]<0 && b[i]<0), b now updated */
+        {
             size_t n = LEN_1D - 1;
             float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d;
             for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
@@ -4223,10 +3961,9 @@ real_t s277_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: distributed */
     for (int nl = 0; nl < iterations; nl++) {
-        /* distribute: b-writes first — preserves the only cross-iter dep S2(i)->S1(i+1) on b (guard read) */
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0.) b[i+1] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0. && b[i] < (real_t)0.) a[i] += c[i] * d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -4260,7 +3997,7 @@ real_t s278_tuned(struct args_t * func_args)
 {
     initialise_arrays("s278");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    if/goto to block if-then-else
 
@@ -4294,7 +4031,7 @@ real_t s278_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
@@ -4320,7 +4057,7 @@ real_t s279_tuned(struct args_t * func_args)
 {
     initialise_arrays("s279");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    vector if/gotos
 
@@ -4359,7 +4096,7 @@ real_t s279_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
@@ -4387,7 +4124,7 @@ real_t s1279_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1279");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    vector if/gotos
 
@@ -4416,7 +4153,7 @@ real_t s1279_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] < (real_t)0.) {
@@ -4439,7 +4176,7 @@ real_t s2710_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2710");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    scalar and vector ifs
 
@@ -4485,7 +4222,7 @@ real_t s2710_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int x = *(int*)func_args->arg_info;
 
 
@@ -4520,7 +4257,7 @@ real_t s2711_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2711");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    semantic if removal
 
@@ -4543,7 +4280,7 @@ real_t s2711_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] != (real_t)0.0) {
@@ -4563,7 +4300,7 @@ real_t s2712_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2712");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control flow
 //    if to elemental min
 
@@ -4586,7 +4323,7 @@ real_t s2712_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
@@ -4604,10 +4341,9 @@ real_t s281_tuned(struct args_t * func_args)
 {
     initialise_arrays("s281");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    crossing thresholds
 //    index set splitting
-//    reverse data access
 
 
     real_t x;
@@ -4642,16 +4378,15 @@ real_t s281_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: index-set split */
     real_t x;
     for (int nl = 0; nl < iterations; nl++) {
-        /* split at N/2: the reverse read a[N-i-1] crosses the write a[i] there; each half is disjoint read/write */
-        for (int i = 0; i < LEN_1D/2; i++) {          /* reads OLD upper half */
+        for (int i = 0; i < LEN_1D/2; i++) {
             real_t xx = a[LEN_1D-i-1] + b[i] * c[i];
             a[i] = xx-(real_t)1.0; b[i] = xx;
         }
-        for (int i = LEN_1D/2; i < LEN_1D; i++) {     /* reads NEW lower half (written above) */
+        for (int i = LEN_1D/2; i < LEN_1D; i++) {
             real_t xx = a[LEN_1D-i-1] + b[i] * c[i];
             a[i] = xx-(real_t)1.0; b[i] = xx;
         }
@@ -4677,10 +4412,9 @@ real_t s1281_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1281");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    crossing thresholds
 //    index set splitting
-//    reverse data access
 
 
     real_t x;
@@ -4700,23 +4434,17 @@ real_t s1281_tuned(struct args_t * func_args)
             vfloat32m8_t dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t evec = __riscv_vle32_v_f32m8(ptr_e, vl);
 
-            vfloat32m8_t res = __riscv_vfmacc_vv_f32m8(evec, avec, dvec, vl);   // e + a*d
-            vfloat32m8_t res1 = __riscv_vfmacc_vv_f32m8(res, bvec, cvec, vl);   // res + b*c
+            vfloat32m8_t res = __riscv_vfmacc_vv_f32m8(evec, avec, dvec, vl);
+            vfloat32m8_t res1 = __riscv_vfmacc_vv_f32m8(res, bvec, cvec, vl);
 
-            // ares = x - 1.0
             vfloat32m8_t ares = __riscv_vfsub_vf_f32m8(res1, 1.0f, vl);
 
-            __riscv_vse32_v_f32m8(ptr_a, ares, vl);  // a[i] = x - 1.0
-            __riscv_vse32_v_f32m8(ptr_b, res1, vl);  // b[i] = x
+            __riscv_vse32_v_f32m8(ptr_a, ares, vl);
+            __riscv_vse32_v_f32m8(ptr_b, res1, vl);
         }
-        /*for (int i = 0; i < LEN_1D; i++) {
-            x = b[i]*c[i] + a[i]*d[i] + e[i];
-            a[i] = x-(real_t)1.0;
-            b[i] = x;
-        }*/
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t x;
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
@@ -4737,14 +4465,13 @@ real_t s291_tuned(struct args_t * func_args)
 {
     initialise_arrays("s291");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop peeling
 //    wrap around variable, 1 level
 
 
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
-        // i=0：邊界特例
         a[0] = (b[0] + b[LEN_1D-1]) * 0.5f;
 
         size_t avl = LEN_1D - 1;
@@ -4764,11 +4491,10 @@ real_t s291_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: peel wraparound */
     int im1;
     for (int nl = 0; nl < 2*iterations; nl++) {
-        /* peel wraparound i=0 + induction_substitution (im1 -> i-1) */
         a[0] = (b[0] + b[LEN_1D-1]) * (real_t).5;
         for (int i = 1; i < LEN_1D; i++) a[i] = (b[i] + b[i-1]) * (real_t).5;
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -4795,10 +4521,9 @@ real_t s292_tuned(struct args_t * func_args)
 {
     initialise_arrays("s292");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop peeling
 //    wrap around variable, 2 levels
-//    similar to S291
 
 
 
@@ -4824,11 +4549,10 @@ real_t s292_tuned(struct args_t * func_args)
         }                   
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: peel wraparound */
     int im1, im2;
     for (int nl = 0; nl < iterations; nl++) {
-        /* peel the 2 wraparound iters + induction_substitution (im1->i-1, im2->i-2) */
         a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * (real_t).333;
         a[1] = (b[1] + b[0]        + b[LEN_1D-1]) * (real_t).333;
         for (int i = 2; i < LEN_1D; i++)
@@ -4857,7 +4581,7 @@ real_t s293_tuned(struct args_t * func_args)
 {
     initialise_arrays("s293");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop peeling
 //    a(i)=a(0) with actual dependence cycle, loop is vectorizable
 
@@ -4874,7 +4598,7 @@ real_t s293_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
     
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 4*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[0];
@@ -4890,13 +4614,11 @@ real_t s2101_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2101");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    diagonals
 //    main diagonal calculation
-//    jump in data access
 
 
-    // 每跨一個對角元素 = (LEN_2D + 1) 個 float = (LEN_2D + 1) * 4 bytes
     const uint32_t stride_bytes = (LEN_2D + 1) * sizeof(float);
     for (int nl = 0; nl < 10*iterations; nl++) {
         size_t avl = LEN_2D;
@@ -4905,7 +4627,6 @@ real_t s2101_tuned(struct args_t * func_args)
         while (avl > 0){
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            //產生 [0, 1, 2, ..., vl-1] 的 index 向量
             vuint32m8_t idx        = __riscv_vid_v_u32m8(vl);
             vuint32m8_t idx_shift  = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
             vuint32m8_t offset     = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
@@ -4924,7 +4645,7 @@ real_t s2101_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 10*iterations; nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             aa[i][i] += bb[i][i] * cc[i][i];
@@ -4942,7 +4663,7 @@ real_t s2102_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2102");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    diagonals
 //    identity matrix, best results vectorize both inner and outer loops
 
@@ -4955,14 +4676,12 @@ real_t s2102_tuned(struct args_t * func_args)
 
             while(avl > 0){
                 size_t vl = __riscv_vsetvl_e32m8(avl);
-                //全部清0
                 vfloat32m8_t zero = __riscv_vfmv_v_f_f32m8(0., vl);
                 __riscv_vse32_v_f32m8(&aa[i][j], zero, vl);
                 j += vl;
                 avl -= vl;
             }
         }
-        //對角線1
         size_t avl = LEN_2D;
         size_t i = 0;
 
@@ -4984,7 +4703,7 @@ real_t s2102_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -5005,8 +4724,7 @@ real_t s2111_tuned(struct args_t * func_args)
 {
     initialise_arrays("s2111");
     BENCH_START(func_args);
-#ifndef LADDER
-    // 反對角線 stride：(j,i) → (j+1, i-1) 差 (LEN_2D-1) 個 float
+#ifndef LADDER  /* intrinsic (benchmark) */
     const ptrdiff_t stride_bytes = (LEN_2D - 1) * sizeof(float);
 
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
@@ -5014,31 +4732,26 @@ real_t s2111_tuned(struct args_t * func_args)
         for (int d = 2; d <= 2*(LEN_2D-1); d++) {
             int j_lo = (d <= LEN_2D) ? 1           : (d - LEN_2D + 1);
             int j_hi = (d <= LEN_2D) ? (d - 1)     : (LEN_2D - 1);
-            // i = d - j，需滿足 1 <= i <= LEN_2D-1
-            // → j_lo = max(1, d-LEN_2D+1), j_hi = min(d-1, LEN_2D-1)
 
             int diag_len = j_hi - j_lo + 1;
             if (diag_len <= 0) continue;
 
             float *ptr_dst  = &aa[j_lo][d - j_lo];
-            float *ptr_left = &aa[j_lo][d - j_lo - 1];  // aa[j][i-1]
-            float *ptr_up   = &aa[j_lo - 1][d - j_lo];  // aa[j-1][i]
+            float *ptr_left = &aa[j_lo][d - j_lo - 1];
+            float *ptr_up   = &aa[j_lo - 1][d - j_lo];
 
             int avl = diag_len;
             while (avl > 0) {
                 size_t vl = __riscv_vsetvl_e32m8(avl);
 
-                // 固定 stride load，沿反對角線方向
                 vfloat32m8_t left = __riscv_vlse32_v_f32m8(ptr_left, stride_bytes, vl);
                 vfloat32m8_t up   = __riscv_vlse32_v_f32m8(ptr_up,   stride_bytes, vl);
 
                 vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(left, up, vl);
                 res = __riscv_vfdiv_vf_f32m8(res, 1.9f, vl);
 
-                // 固定 stride store
                 __riscv_vsse32_v_f32m8(ptr_dst, stride_bytes, res, vl);
 
-                // 沿對角線前進 vl 個點
                 ptr_left += vl * (LEN_2D - 1);
                 ptr_up   += vl * (LEN_2D - 1);
                 ptr_dst  += vl * (LEN_2D - 1);
@@ -5048,10 +4761,9 @@ real_t s2111_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: wavefront-skewed */
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
-        /* wavefront skew: iterate anti-diagonals dg=i+j; elements on a diagonal are independent (transform, not a capability) */
         for (int dg = 2; dg <= 2*(LEN_2D-1); dg++) {
             int jlo = dg-(LEN_2D-1); if (jlo < 1) jlo = 1;
             int jhi = dg-1;          if (jhi > LEN_2D-1) jhi = LEN_2D-1;
@@ -5087,7 +4799,7 @@ real_t s311_tuned(struct args_t *func_args)
 {
     initialise_arrays("s311");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    sum reduction
 
@@ -5106,15 +4818,15 @@ real_t s311_tuned(struct args_t *func_args)
         for (; n > 0; n -= vl, ptr_a += vl){
             vl = __riscv_vsetvl_e32m8(n);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vsum = __riscv_vfadd_vv_f32m8(vsum, avec, vl);//vsum[0:vl-1] += avec[0:vl-1]
+            vsum = __riscv_vfadd_vv_f32m8(vsum, avec, vl);
         }
 
         vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
-        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);//vred = sum of vsum[0:vl-1]
-        sum = __riscv_vfmv_f_s_f32m1_f32(vred);//sum = vred[0]
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);
+        sum = __riscv_vfmv_f_s_f32m1_f32(vred);
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < iterations*10; nl++) {
         sum = (real_t)0.;
@@ -5139,7 +4851,7 @@ real_t s31111_tuned(struct args_t * func_args)
 {
     initialise_arrays("s31111");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    sum reduction
 
@@ -5158,16 +4870,16 @@ real_t s31111_tuned(struct args_t * func_args)
         for(; n>0 ; n-=vl, ptr_a+=vl){
             vl = __riscv_vsetvl_e32m8(n);
             vfloat32m8_t v = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vsum = __riscv_vfadd_vv_f32m8(vsum, v, vl);//vsum[0:vl-1] += v[0:vl-1]
+            vsum = __riscv_vfadd_vv_f32m8(vsum, v, vl);
         }
 
         vinit = __riscv_vfmv_v_f_f32m1(0.0f, 1);
-        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vinit, vlmax);//vred = sum of vsum[0:vl-1]
-        sum = __riscv_vfmv_f_s_f32m1_f32(vred);//sum = vred[0]
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vinit, vlmax);
+        sum = __riscv_vfmv_f_s_f32m1_f32(vred);
 
         dummy(a, b, c, d, e, aa, bb, cc, sum);
     }
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < 2000*iterations; nl++) {
         sum = (real_t)0.;
@@ -5192,7 +4904,7 @@ real_t s312_tuned(struct args_t *func_args)
 {
     initialise_arrays("s312");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    product reduction
 
@@ -5228,7 +4940,7 @@ real_t s312_tuned(struct args_t *func_args)
 
     BENCH_STOP(func_args);
     return prod;
-#else
+#else  /* ladder (scalar) */
     real_t prod;
     for (int nl = 0; nl < 10*iterations; nl++) {
         prod = (real_t)1.;
@@ -5250,7 +4962,7 @@ real_t s313_tuned(struct args_t * func_args)
 {
     initialise_arrays("s313");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    dot product
 
@@ -5272,7 +4984,7 @@ real_t s313_tuned(struct args_t * func_args)
             vl = __riscv_vsetvl_e32m8(n);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
             bvec = __riscv_vle32_v_f32m8(ptr_b, vl);
-            vsum = __riscv_vfmacc_vv_f32m8(vsum, avec, bvec, vl);//vsum[0:vl-1] += avec[0:vl-1] * bvec[0:vl-1]   
+            vsum = __riscv_vfmacc_vv_f32m8(vsum, avec, bvec, vl);
         }
 
         vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
@@ -5284,7 +4996,7 @@ real_t s313_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return dot;
-#else
+#else  /* ladder (scalar) */
     real_t dot;
     for (int nl = 0; nl < iterations*5; nl++) {
         dot = (real_t)0.;
@@ -5306,7 +5018,7 @@ real_t s314_tuned(struct args_t * func_args)
 {
     initialise_arrays("s314");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    if to max reduction
 
@@ -5326,11 +5038,11 @@ real_t s314_tuned(struct args_t * func_args)
         for (; n > 0; n -= vl, ptr_a += vl){
             vl = __riscv_vsetvl_e32m8(n);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);//vmax[0:vl-1] = max(vmax[0:vl-1], avec[0:vl-1])
+            vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
         }
 
         vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
-        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);//vred = max of vmax[0:vl-1]
+        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
         x = __riscv_vfmv_f_s_f32m1_f32(vred);
 
         dummy(a, b, c, d, e, aa, bb, cc, x);
@@ -5338,12 +5050,11 @@ real_t s314_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return x;
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: scalar */
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
         x = a[0];
-        /* under -ffast-math the if-form max reduction vectorizes directly (vfredmax) — no rewrite needed */
         for (int i = 0; i < LEN_1D; i++) if (a[i] > x) x = a[i];
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
@@ -5372,58 +5083,11 @@ real_t s314_tuned(struct args_t * func_args)
 
 // %3.1
 
-/*real_t s315_tuned(struct args_t * func_args)
-{
-    initialise_arrays("s315");
-    BENCH_START(func_args);
-
-    for (int i = 0; i < LEN_1D; i++)
-        a[i] = (i * 7) % LEN_1D;
-
-    real_t x;
-    int64_t index;
-
-    for (int nl = 0; nl < iterations; nl++) {
-        size_t n = LEN_1D;
-        float *ptr_a = a;
-        size_t vl;
-
-        vfloat32m8_t avec, vmax;
-        vfloat32m1_t vinit, vred;
-
-        size_t vlmax = __riscv_vsetvlmax_e32m8();
-        vmax = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
-
-        for (; n > 0; n -= vl, ptr_a += vl) {
-            vl = __riscv_vsetvl_e32m8(n);
-            avec = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vmax = __riscv_vfmax_vv_f32m8(vmax, avec, vl);
-        }
-
-        vinit = __riscv_vfmv_v_f_f32m1(a[0], 1);
-        vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
-        x = __riscv_vfmv_f_s_f32m1_f32(vred);
-
-        index = 0;
-        for (int i = 0; i < LEN_1D; i++) {
-            if (a[i] == x) {
-                index = i;
-                break;
-            }
-        }
-
-        real_t chksum = x + (real_t)index;
-        dummy(a, b, c, d, e, aa, bb, cc, chksum);
-    }
-
-    BENCH_STOP(func_args);
-    return index + x + 1;
-}*/
 real_t s315_tuned(struct args_t * func_args)
 {
     initialise_arrays("s315");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
     for (int i = 0; i < LEN_1D; i++)
         a[i] = (i * 7) % LEN_1D;
 
@@ -5442,7 +5106,6 @@ real_t s315_tuned(struct args_t * func_args)
         size_t vlmax = __riscv_vsetvlmax_e32m8();
         vmax = __riscv_vfmv_v_f_f32m8(a[0], vlmax);
 
-        // find max value
         for (; n > 0; n -= vl, ptr_a += vl) {
             vl = __riscv_vsetvl_e32m8(n);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
@@ -5453,7 +5116,6 @@ real_t s315_tuned(struct args_t * func_args)
         vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
         x = __riscv_vfmv_f_s_f32m1_f32(vred);
 
-        // chunk search
         size_t base = 0;
         size_t chunk_vl = 0;
 
@@ -5473,7 +5135,6 @@ real_t s315_tuned(struct args_t * func_args)
             }
         }
 
-        // refine inside chunk
         index = 0;
 
         for (size_t j = 0; j < chunk_vl; j++) {
@@ -5489,7 +5150,7 @@ real_t s315_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return index + x + 1;
-#else
+#else  /* ladder (scalar) */
     for (int i = 0; i < LEN_1D; i++)
         a[i] = (i * 7) % LEN_1D;
 
@@ -5521,7 +5182,7 @@ real_t s316_tuned(struct args_t * func_args)
 {
     initialise_arrays("s316");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    if to min reduction
 
@@ -5553,12 +5214,11 @@ real_t s316_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return x;
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: scalar */
     real_t x;
     for (int nl = 0; nl < iterations*5; nl++) {
         x = a[0];
-        /* under -ffast-math the if-form min reduction vectorizes directly (vfredmin) */
         for (int i = 1; i < LEN_1D; ++i) if (a[i] < x) x = a[i];
         dummy(a, b, c, d, e, aa, bb, cc, x);
     }
@@ -5590,11 +5250,9 @@ real_t s317_tuned(struct args_t * func_args)
 {
     initialise_arrays("s317");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
-//    product reductio vectorize with
-//    1. scalar expansion of factor, and product reduction
-//    2. closed form solution: q = factor**n
+//    product reduction
 
 
     real_t q;
@@ -5631,7 +5289,7 @@ real_t s317_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return q;
-#else
+#else  /* ladder (scalar) */
     real_t q;
     for (int nl = 0; nl < 5*iterations; nl++) {
         q = (real_t)1.;
@@ -5650,12 +5308,11 @@ real_t s317_tuned(struct args_t * func_args)
 
 // %3.1
 
-//int s318( int inc)
 real_t s318_tuned(struct args_t * func_args)
 {
     initialise_arrays("s318");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    isamax, max absolute value, increments not equal to 1
 
@@ -5676,10 +5333,10 @@ real_t s318_tuned(struct args_t * func_args)
         for(; n > 0; n -= vl, ptr_a += vl*inc, base += vl){
             vl = __riscv_vsetvl_e32m8(n);
             vfloat32m8_t avec = __riscv_vlse32_v_f32m8(ptr_a, byte_stride, vl);
-            vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);//vabs_avec[0:vl-1] = fabsf(avec[0:vl-1])
+            vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);
             vfloat32m1_t vinit = __riscv_vfmv_v_f_f32m1(max, 1);
-            vfloat32m1_t vred = __riscv_vfredmax_vs_f32m8_f32m1(vabs_avec, vinit, vl);//vred = max of vabs_avec[0:vl-1] and max
-            float temp = __riscv_vfmv_f_s_f32m1_f32(vred);//temp = vred[0]
+            vfloat32m1_t vred = __riscv_vfredmax_vs_f32m8_f32m1(vabs_avec, vinit, vl);
+            float temp = __riscv_vfmv_f_s_f32m1_f32(vred);
 
             if (temp > max) {
                 max = temp;
@@ -5694,8 +5351,8 @@ real_t s318_tuned(struct args_t * func_args)
             vl = __riscv_vsetvl_e32m8(n);
             vfloat32m8_t avec = __riscv_vlse32_v_f32m8(ptr_a, byte_stride, vl);
             vfloat32m8_t vabs_avec =__riscv_vfsgnjx_vv_f32m8(avec, avec, vl);
-            vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(vabs_avec, max, vl);//mask[i] = (vabs_avec[i] == max) ? 1 : 0
-            long long first = __riscv_vfirst_m_b4(mask, vl);//first = index of first set bit in mask 
+            vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(vabs_avec, max, vl);
+            long long first = __riscv_vfirst_m_b4(mask, vl);
             
             if (first >= 0) {
                 index = base + (size_t)first;
@@ -5707,8 +5364,8 @@ real_t s318_tuned(struct args_t * func_args)
     }
     BENCH_STOP(func_args);
     return max + index + 1;
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: if_conversion */
     int inc = *(int*)func_args->arg_info;
 
 
@@ -5719,7 +5376,7 @@ real_t s318_tuned(struct args_t * func_args)
         index = 0;
         max = ABS(a[0]);
         k += inc;
-        for (int i = 1; i < LEN_1D; i++) {   /* if_conversion (goto->predicate); residual = argmax reduction */
+        for (int i = 1; i < LEN_1D; i++) {
             if (ABS(a[k]) > max) { index = i; max = ABS(a[k]); }
             k += inc;
         }
@@ -5767,7 +5424,7 @@ real_t s319_tuned(struct args_t * func_args)
 {
     initialise_arrays("s319");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    coupled reductions
 
@@ -5797,15 +5454,15 @@ real_t s319_tuned(struct args_t * func_args)
         }
 
         vzero = __riscv_vfmv_v_f_f32m1(0.0f, 1);
-        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);//vred = sum of vsum[0:vl-1]
-        sum = __riscv_vfmv_f_s_f32m1_f32(vred);//sum = vred[0]
+        vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, vzero, vlmax);
+        sum = __riscv_vfmv_f_s_f32m1_f32(vred);
         dummy(a, b, c, d, e, aa, bb, cc, sum);
 
     }
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < 2*iterations; nl++) {
         sum = 0.;
@@ -5824,48 +5481,6 @@ real_t s319_tuned(struct args_t * func_args)
     BENCH_STOP(func_args);
     return calc_checksum("s319");
 }
-/*real_t s319_tuned(struct args_t * func_args)
-{
-
-//    reductions
-//    coupled reductions
-
-    initialise_arrays("s319");
-    BENCH_START(func_args);
-
-    real_t sum;
-    for (int nl = 0; nl < 2*iterations; nl++){
-        sum = 0.0f;
-        size_t n =LEN_1D;
-        float *ptr_a = a, *ptr_b = b, *ptr_c = c, *ptr_d = d, *ptr_e = e;
-        size_t vl;
-
-        vfloat32m8_t avec, bvec, cvec, dvec, evec;
-
-        for (; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
-            vl = __riscv_vsetvl_e32m8(n);
-            cvec = __riscv_vle32_v_f32m8(ptr_c, vl);
-            dvec = __riscv_vle32_v_f32m8(ptr_d, vl);
-            evec = __riscv_vle32_v_f32m8(ptr_e, vl);
-
-            avec = __riscv_vfadd_vv_f32m8(cvec, dvec, vl);
-            bvec = __riscv_vfadd_vv_f32m8(cvec, evec, vl);
-
-            __riscv_vse32_v_f32m8(ptr_a, avec, vl);
-            __riscv_vse32_v_f32m8(ptr_b, bvec, vl);
-
-            for(size_t i = 0; i < vl; i++) {
-                sum += ptr_a[i];
-                sum += ptr_b[i];
-            }
-
-        }
-        dummy(a, b, c, d, e, aa, bb, cc, sum);
-    }
-
-    BENCH_STOP(func_args);
-    return sum;
-}*/
 
 // %3.1
 
@@ -5873,10 +5488,9 @@ real_t s3110_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3110");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    if to max with index reductio 2 dimensions
-//    similar to S315
 
 
     int xindex, yindex;
@@ -5898,7 +5512,6 @@ real_t s3110_tuned(struct args_t * func_args)
             size_t vlmax = __riscv_vsetvlmax_e32m8();
             vmax = __riscv_vfmv_v_f_f32m8(aa[i][0], vlmax);
 
-            // Part 1: find row max
             for (; n > 0; n -= vl, ptr += vl) {
                 vl = __riscv_vsetvl_e32m8(n);
                 avec = __riscv_vle32_v_f32m8(ptr, vl);
@@ -5909,7 +5522,6 @@ real_t s3110_tuned(struct args_t * func_args)
             vred = __riscv_vfredmax_vs_f32m8_f32m1(vmax, vinit, vlmax);
             real_t row_max = __riscv_vfmv_f_s_f32m1_f32(vred);
 
-            // Part 2: find first y such that aa[i][y] == row_max
             size_t base = 0;
             size_t chunk_vl = 0;
 
@@ -5919,7 +5531,7 @@ real_t s3110_tuned(struct args_t * func_args)
             for(;n>0; n-=vl, ptr+=vl, base+=vl){
                 vl = __riscv_vsetvl_e32m8(n);
                 avec = __riscv_vle32_v_f32m8(ptr, vl);
-                vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(avec, row_max, vl);//mask[i] = (avec[i] == row_max) ? 1 : 0
+                vbool4_t mask = __riscv_vmfeq_vf_f32m8_b4(avec, row_max, vl);
 
                 if (__riscv_vcpop_m_b4(mask, vl) > 0) {
                     chunk_vl = vl;
@@ -5935,7 +5547,6 @@ real_t s3110_tuned(struct args_t * func_args)
                 }
             }
 
-            // Part 3: compare row_max with global max
             if(row_max>max){
                 max = row_max;
                 xindex = i;
@@ -5948,7 +5559,7 @@ real_t s3110_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return max + xindex+1 + yindex+1;
-#else
+#else  /* ladder (scalar) */
     int xindex, yindex;
     real_t max, chksum;
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
@@ -5981,8 +5592,7 @@ real_t s13110_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 //    reductions
 //    max reduction, 2 dimensions (no index) -- distinct from s3110's argmax
-#ifndef LADDER
-    /* oracle: vfmax accumulate across all rows into a vector, then one vfredmax to scalar */
+#ifndef LADDER  /* intrinsic (benchmark) */
     real_t max, chksum;
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         max = aa[0][0];
@@ -6006,7 +5616,7 @@ real_t s13110_tuned(struct args_t * func_args)
     }
     BENCH_STOP(func_args);
     return max;
-#else
+#else  /* ladder (scalar) */
     real_t max, chksum;
     for (int nl = 0; nl < 100*(BENCH_ITERS(1, LEN_2D)); nl++) {
         max = aa[0][0];
@@ -6031,7 +5641,7 @@ real_t s3111_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3111");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    conditional sum reduction
 
@@ -6054,7 +5664,7 @@ real_t s3111_tuned(struct args_t * func_args)
             vl = __riscv_vsetvl_e32m8(n);
             avec = __riscv_vle32_v_f32m8(ptr_a, vl);
 
-            mask = __riscv_vmfgt_vf_f32m8_b4(avec, 0.0f, vl);//mask[i] = (avec[i] > 0) ? 1 : 0
+            mask = __riscv_vmfgt_vf_f32m8_b4(avec, 0.0f, vl);
             vsum = __riscv_vfadd_vv_f32m8_m(mask, vsum, avec, vl);
         }
         vinit = __riscv_vfmv_v_f_f32m1(0.0f, 1);
@@ -6066,7 +5676,7 @@ real_t s3111_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         sum = 0.;
@@ -6092,14 +5702,12 @@ real_t s3112_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3112");
     BENCH_START(func_args);
-#ifndef LADDER
-    // max chunks: LEN_1D / vlmin, vlmin = VLEN_min(128b)*LMUL(8)/SEW(32) = 32
+#ifndef LADDER  /* intrinsic (benchmark) */
     float carries[LEN_1D / 32 + 1];
 
     real_t sum = 0.0f;
     for (int nl = 0; nl < iterations; nl++) {
 
-        // Pass 1: vfredusum per chunk → compute carries
         size_t num_chunks = 0;
         real_t running = 0.0f;
         for (size_t i = 0; i < LEN_1D; ) {
@@ -6115,7 +5723,6 @@ real_t s3112_tuned(struct args_t * func_args)
         }
         sum = running;
 
-        // Pass 2: within-chunk Hillis-Steele (no mask) + add carry
         size_t chunk_idx = 0;
         for (size_t i = 0; i < LEN_1D; ) {
             size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
@@ -6137,7 +5744,7 @@ real_t s3112_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < iterations; nl++) {
         sum = (real_t)0.0;
@@ -6161,7 +5768,7 @@ real_t s3113_tuned(struct args_t * func_args)
 {
     initialise_arrays("s3113");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    reductions
 //    maximum of absolute value
 
@@ -6193,12 +5800,11 @@ real_t s3113_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return max;
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: fast-math max reduction */
     real_t max;
     for (int nl = 0; nl < iterations*4; nl++) {
         max = ABS(a[0]);
-        /* under -ffast-math the if-form max reduction over |a[i]| vectorizes directly */
         for (int i = 0; i < LEN_1D; i++) if ((ABS(a[i])) > max) max = ABS(a[i]);
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
@@ -6231,11 +5837,9 @@ real_t s321_tuned(struct args_t * func_args)
 {
     initialise_arrays("s321");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    recurrences
 //    first order linear recurrence
-//    a[i] = a[i] + a[i-1] * b[i]  =>  x[i] = c[i] + d[i]*x[i-1]
-//    parallel prefix scan on (c,d) with operator (c2+d2*c1, d2*d1)
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -6247,29 +5851,22 @@ real_t s321_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m4(avl);
 
-            // c[k] = a0[k], d[k] = b[k]
             vfloat32m4_t vc = __riscv_vle32_v_f32m4(ptr_a, vl);
             vfloat32m4_t vd = __riscv_vle32_v_f32m4(ptr_b, vl);
 
-            // Parallel prefix scan: (c,d) ⊕ (c',d') = (c'+d'*c, d'*d)
             for (size_t s = 1; s < vl; s *= 2) {
-                // Slide: get values from position k-s
                 vfloat32m4_t vc_zero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
                 vfloat32m4_t vd_one  = __riscv_vfmv_v_f_f32m4(1.0f, vl);
                 vfloat32m4_t vc_slid = __riscv_vslideup_vx_f32m4(vc_zero, vc, s, vl);
                 vfloat32m4_t vd_slid = __riscv_vslideup_vx_f32m4(vd_one, vd, s, vl);
 
-                // c = c + d * c_slid
                 vc = __riscv_vfmacc_vv_f32m4(vc, vd, vc_slid, vl);
-                // d = d * d_slid
                 vd = __riscv_vfmul_vv_f32m4(vd, vd_slid, vl);
             }
 
-            // Apply initial condition: x[k] = C[k] + D[k] * prev
             vfloat32m4_t vresult = __riscv_vfmacc_vf_f32m4(vc, prev, vd, vl);
             __riscv_vse32_v_f32m4(ptr_a, vresult, vl);
 
-            // Extract last element as prev for next chunk
             vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vresult, vl - 1, vl);
             prev = __riscv_vfmv_f_s_f32m4_f32(vlast);
 
@@ -6279,7 +5876,7 @@ real_t s321_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += a[i-1] * b[i];
@@ -6297,18 +5894,14 @@ real_t s322_tuned(struct args_t * func_args)
 {
     initialise_arrays("s322");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    recurrences
 //    second order linear recurrence
-//    a[i]=a[i]+b[i]a[i−1]+c[i]a[i−2] -> V[i]=M[i]V[i−1]+A[i]
-//    (A2​,M2​)∘(A1​,M1​)=(A2​+M2​A1​,M2​M1​)
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
-        //a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
-        // 初始條件：prev = [a[1], a[0]]^T
-        real_t prev0 = a[1];   // x[i-1]
-        real_t prev1 = a[0];   // x[i-2]
+        real_t prev0 = a[1];
+        real_t prev1 = a[0];
 
         size_t avl = LEN_1D - 2;
         real_t *ptr_a = &a[2];
@@ -6322,46 +5915,27 @@ real_t s322_tuned(struct args_t * func_args)
             vfloat32m2_t va = __riscv_vle32_v_f32m2(ptr_a, vl);
             vfloat32m2_t vb = __riscv_vle32_v_f32m2(ptr_b, vl);
             vfloat32m2_t vc = __riscv_vle32_v_f32m2(ptr_c, vl);
-            /*
-            a[i]   =  b[i] c[i]  *  a[i-1]  + a[i]
-            a[i-1]    1    0        a[i-2]    0
-
-            V[i]   =  M[i]       *  V[i-1]  + A[i]
-            */
-            vfloat32m2_t vA0 = va;// A[i][0] = a[i]
-            vfloat32m2_t vA1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);// A[i][1] = 0
-            vfloat32m2_t vM00 = vb;// M[0][0] = b[i]
-            vfloat32m2_t vM01 = vc;// M[0][1] = c[i]
-            vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);  // M[1][0] = 1
-            vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);  // M[1][1] = 0
+            vfloat32m2_t vA0 = va;
+            vfloat32m2_t vA1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+            vfloat32m2_t vM00 = vb;
+            vfloat32m2_t vM01 = vc;
+            vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);
+            vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
 
             vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
             vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
             for (size_t s = 1; s < vl; s *= 2) {
-                // slide left operand (index k-s)
                 vfloat32m2_t sA0  = __riscv_vslideup_vx_f32m2(zero, vA0,  s, vl);
                 vfloat32m2_t sA1  = __riscv_vslideup_vx_f32m2(zero, vA1,  s, vl);
                 
-                /*
-                補
-                1 0
-                0 1
-                */
                 vfloat32m2_t sM00 = __riscv_vslideup_vx_f32m2(one,  vM00, s, vl);
                 vfloat32m2_t sM01 = __riscv_vslideup_vx_f32m2(zero, vM01, s, vl);
                 vfloat32m2_t sM10 = __riscv_vslideup_vx_f32m2(zero, vM10, s, vl);
                 vfloat32m2_t sM11 = __riscv_vslideup_vx_f32m2(one,  vM11, s, vl);
 
-                // newA = A + M * sA
-                // [vA0] + [vM00 vM01] [sA0]
-                // [vA1]   [vM10 vM11] [sA1]
                 vfloat32m2_t newA0 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA0, vM00, sA0, vl), vM01, sA1, vl);
                 vfloat32m2_t newA1 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA1, vM10, sA0, vl), vM11, sA1, vl);
 
-                // newM00 = vM00*sM00 + vM01*sM10
-                // newM01 = vM00*sM01 + vM01*sM11
-                // newM10 = vM10*sM00 + vM11*sM10
-                // newM11 = vM10*sM01 + vM11*sM11
                 vfloat32m2_t newM00 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM00, vl), vM01, sM10, vl);
                 vfloat32m2_t newM01 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM01, vl), vM01, sM11, vl);
                 vfloat32m2_t newM10 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM00, vl), vM11, sM10, vl);
@@ -6371,8 +5945,6 @@ real_t s322_tuned(struct args_t * func_args)
                 vM00 = newM00; vM01 = newM01;
                 vM10 = newM10; vM11 = newM11;
             }
-            // result = A + M * prev
-            // result[0] = A0 + M00*prev0 + M01*prev1
             vfloat32m2_t vresult = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(vA0, prev0, vM00, vl), prev1, vM01, vl);
             __riscv_vse32_v_f32m2(ptr_a, vresult, vl);
 
@@ -6386,7 +5958,7 @@ real_t s322_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 2; i < LEN_1D; i++) {
             a[i] = a[i] + a[i - 1] * b[i] + a[i - 2] * c[i];
@@ -6403,10 +5975,9 @@ real_t s323_tuned(struct args_t * func_args)
 {
     initialise_arrays("s323");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    recurrences
 //    coupled recurrence
-//    b[i] = b[i-1] + c[i] * (d[i]+e[i]);
 
 
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
@@ -6425,31 +5996,24 @@ real_t s323_tuned(struct args_t * func_args)
             vfloat32m4_t vd = __riscv_vle32_v_f32m4(ptr_d, vl);
             vfloat32m4_t ve = __riscv_vle32_v_f32m4(ptr_e, vl);
 
-            //vsum = c[i]*(d[i]+e[i])
             vfloat32m4_t vsum = __riscv_vfadd_vv_f32m4(vd, ve, vl);
             vsum = __riscv_vfmul_vv_f32m4(vc, vsum, vl);
 
-            //prefix scan: b[i] = b[i-1] + vsum[i]
             for(size_t s = 1; s < vl; s *= 2){
                 vfloat32m4_t zero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
                 vfloat32m4_t slid = __riscv_vslideup_vx_f32m4(zero, vsum, s, vl);
                 vsum = __riscv_vfadd_vv_f32m4(vsum, slid, vl);
             }
 
-            //套用初始條件: vb[i] = vsum[i] + prev
             vfloat32m4_t vb_result = __riscv_vfadd_vf_f32m4(vsum, prev, vl);
 
-            //a[i] = b[i-1] + c[i]*d[i]
-            //b[i-1] = vb_result 右移一格，最左補 prev
             vfloat32m4_t vb_prev  = __riscv_vfmv_v_f_f32m4(prev, vl);
             vfloat32m4_t vb_shift = __riscv_vslideup_vx_f32m4(vb_prev, vb_result, 1, vl);
             vfloat32m4_t va_result = __riscv_vfmacc_vv_f32m4(vb_shift, vc, vd, vl);
 
-            //寫回
             __riscv_vse32_v_f32m4(ptr_b, vb_result, vl);
             __riscv_vse32_v_f32m4(ptr_a, va_result, vl);
 
-            //更新 prev
             vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vb_result, vl - 1, vl);
             prev = __riscv_vfmv_f_s_f32m4_f32(vlast);
 
@@ -6459,7 +6023,7 @@ real_t s323_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] = b[i-1] + c[i] * d[i]; 
@@ -6477,7 +6041,7 @@ real_t s331_tuned(struct args_t * func_args)
 {
     initialise_arrays("s331");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    search loops
 //    if to last-1
 
@@ -6507,7 +6071,7 @@ real_t s331_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return j+1;
-#else
+#else  /* ladder (scalar) */
     int j;
     real_t chksum;
     for (int nl = 0; nl < iterations; nl++) {
@@ -6532,7 +6096,7 @@ real_t s332_tuned(struct args_t * func_args)
 {
     initialise_arrays("s332");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    search loops
 //    first value greater than threshold
 
@@ -6564,7 +6128,7 @@ real_t s332_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return value;
-#else
+#else  /* ladder (scalar) */
     int t = *(int*)func_args->arg_info;
 
 
@@ -6599,23 +6163,19 @@ real_t s341_tuned(struct args_t * func_args)
 {
     initialise_arrays("s341");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    packing
 //    pack positive values
-//    not vectorizable, value of j in unknown at each iteration
 
 
     for(int nl=0;nl<iterations;nl++){
         int j = 0;
         int i = 0;
         while(i<LEN_1D){
-            // set vector length
             size_t vl = __riscv_vsetvl_e32m8((size_t)(LEN_1D - i));
 
-            // load b[i .. i+vl-1]
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
 
-            // create mask for vb > 0.0
             vbool4_t vmask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.0f, vl);
 
             vfloat32m8_t res = __riscv_vcompress_vm_f32m8(vb, vmask, vl);
@@ -6631,7 +6191,7 @@ real_t s341_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, (real_t)0.);
     }
-#else
+#else  /* ladder (scalar) */
     int j;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
@@ -6654,10 +6214,9 @@ real_t s342_tuned(struct args_t * func_args)
 {
     initialise_arrays("s342");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    packing
 //    unpacking
-//    not vectorizable, value of j in unknown at each iteration
 
 
     for (int nl = 0; nl < iterations; nl++) {
@@ -6678,21 +6237,14 @@ real_t s342_tuned(struct args_t * func_args)
             vuint32m8_t prefix = __riscv_vmerge_vvm_u32m8(vzero, vone, mask, vl);
 
             for(size_t step = 1; step < vl; step<<=1){
-                // shifted = prefix shifted up by 'step'
                 vuint32m8_t shifted = __riscv_vslideup_vx_u32m8(vzero, prefix, step, vl);
-                // lane ids: [0,1,2,...]
                 vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
-                // active only for lanes >= step
                 vbool4_t active = __riscv_vmsgeu_vx_u32m8_b4(vid, step, vl);
-                // prefix[lane] += shifted[lane] for lane >= step
                 prefix = __riscv_vadd_vv_u32m8_m(active, prefix, shifted, vl);
             }
-            // rank = prefix - 1
             vuint32m8_t rank = __riscv_vsub_vx_u32m8(prefix, 1, vl);
-            // raw idx = j + rank
             vuint32m8_t raw_idx = __riscv_vadd_vx_u32m8(rank, j, vl);
 
-            // false lanes use safe index 0
             vuint32m8_t idx = __riscv_vmerge_vvm_u32m8(vzero, raw_idx, mask, vl);
 
             vuint32m8_t offset = __riscv_vsll_vx_u32m8(idx, 2, vl);
@@ -6711,7 +6263,7 @@ real_t s342_tuned(struct args_t * func_args)
     }
 
     
-#else
+#else  /* ladder (scalar) */
     int j = 0;
     for (int nl = 0; nl < iterations; nl++) {
         j = -1;
@@ -6734,10 +6286,9 @@ real_t s343_tuned(struct args_t * func_args)
 {
     initialise_arrays("s343");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    packing
 //    pack 2-d array into one dimension
-//    not vectorizable, value of k in unknown at each iteration
 
 
     ptrdiff_t stride = (ptrdiff_t)(LEN_2D * sizeof(real_t));
@@ -6770,7 +6321,7 @@ real_t s343_tuned(struct args_t * func_args)
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int k;
     for (int nl = 0; nl < 10*(BENCH_ITERS(1, 2)); nl++) {
         k = -1;
@@ -6796,7 +6347,7 @@ real_t s351_tuned(struct args_t * func_args)
 {
     initialise_arrays("s351");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop rerolling
 //    unrolled saxpy
 
@@ -6820,7 +6371,7 @@ real_t s351_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t alpha = c[0];
     for (int nl = 0; nl < 8*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i += 5) {
@@ -6841,7 +6392,7 @@ real_t s1351_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1351");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction pointer recognition
 
 
@@ -6865,7 +6416,7 @@ real_t s1351_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 8*iterations; nl++) {
         real_t* __restrict__ A = a;
         real_t* __restrict__ B = b;
@@ -6889,7 +6440,7 @@ real_t s352_tuned(struct args_t * func_args)
 {
     initialise_arrays("s352");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop rerolling
 //    unrolled dot product
 
@@ -6919,7 +6470,7 @@ real_t s352_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return dot;
-#else
+#else  /* ladder (scalar) */
     real_t dot;
     for (int nl = 0; nl < 8*iterations; nl++) {
         dot = (real_t)0.;
@@ -6938,16 +6489,13 @@ real_t s352_tuned(struct args_t * func_args)
 }
 
 // %3.5
-
-//int s353(int* __restrict__ ip)
 real_t s353_tuned(struct args_t * func_args)
 {
     initialise_arrays("s353");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    loop rerolling
 //    unrolled sparse saxpy
-//    gather is required
 
     int * __restrict__ ip = func_args->arg_info;
 
@@ -6961,10 +6509,8 @@ real_t s353_tuned(struct args_t * func_args)
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
-            // load integer indices, convert to byte offsets (* sizeof(real_t))
             vuint32m8_t vindex = __riscv_vle32_v_u32m8((uint32_t *)ptr_ip, vl);
             vindex = __riscv_vsll_vx_u32m8(vindex, 2, vl);
-            // gather from b
             vfloat32m8_t vb = __riscv_vloxei32_v_f32m8(b, vindex, vl);
             va = __riscv_vfmacc_vf_f32m8(va, alpha, vb, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
@@ -6975,7 +6521,7 @@ real_t s353_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -7008,7 +6554,7 @@ real_t s421_tuned(struct args_t * func_args)
 {
     initialise_arrays("s421");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    storage classes and equivalencing
 //    equivalence- no overlap
 
@@ -7037,7 +6583,7 @@ real_t s421_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     xx = flat_2d_array;
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
@@ -7056,7 +6602,7 @@ real_t s1421_tuned(struct args_t * func_args)
 {
     initialise_arrays("s1421");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    storage classes and equivalencing
 //    equivalence- no overlap
 
@@ -7082,7 +6628,7 @@ real_t s1421_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     xx = &b[LEN_1D/2];
 
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
@@ -7102,10 +6648,9 @@ real_t s422_tuned(struct args_t * func_args)
 {
     initialise_arrays("s422");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    storage classes and equivalencing
 //    common and equivalence statement
-//    anti-dependence, threshold of 4
 
 
     xx = flat_2d_array + 4;
@@ -7129,7 +6674,7 @@ real_t s422_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     xx = flat_2d_array + 4;
 
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
@@ -7149,11 +6694,10 @@ real_t s423_tuned(struct args_t * func_args)
 {
     initialise_arrays("s423");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    storage classes and equivalencing
 //    common and equivalenced variables - with anti-dependence
 
-    // do this again here
     int vl = 64;
     xx = flat_2d_array + vl;
 
@@ -7177,7 +6721,7 @@ real_t s423_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     int vl = 64;
     xx = flat_2d_array + vl;
 
@@ -7199,15 +6743,11 @@ real_t s424_tuned(struct args_t * func_args)
 {
     initialise_arrays("s424");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    storage classes and equivalencing
 //    common and equivalenced variables - overlap
-//    vectorizeable in strips of 64 or less
 
-//    For VLEN=1024, Clang achieves less instruction count than intrinsic version.
-//    Reason: Clang knows VLEN=1024 and uses LMUL=2 to get vl=64 without extra instructions.
 
-    // do this again here
     int vl = 63;
     xx = flat_2d_array + vl;
 
@@ -7218,11 +6758,8 @@ real_t s424_tuned(struct args_t * func_args)
         real_t *ptr_f2da = flat_2d_array;
         real_t *ptr_a = a;
         while (avl > 0) {
-            // assume VLEN = 128 bits, so max vl = 32 for float32
             size_t mvl = __riscv_vsetvl_e32m8(avl);
-            mvl = mvl > 64 ? 64 : mvl; // limit vl to 64 (2048 bits)
-            //size_t mask = -(mvl <= 64);
-            //mvl = (mvl & mask) | (64 & ~mask);  // branchless limit to 64 (still compiled to a branch)
+            mvl = mvl > 64 ? 64 : mvl;
             vfloat32m8_t vf2da = __riscv_vle32_v_f32m8(ptr_f2da, mvl);
             vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, mvl);
             vfloat32m8_t vresult = __riscv_vfadd_vv_f32m8(vf2da, va, mvl);
@@ -7235,7 +6772,7 @@ real_t s424_tuned(struct args_t * func_args)
         
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
-#else
+#else  /* ladder (scalar) */
     int vl = 63;
     xx = flat_2d_array + vl;
 
@@ -7257,10 +6794,9 @@ real_t s431_tuned(struct args_t * func_args)
 {
     initialise_arrays("s431");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    parameters
 //    parameter statement
-//    k = 2*1-2 = 0, so a[i+k] = a[i]: no loop-carried dependence
 
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
@@ -7281,7 +6817,7 @@ real_t s431_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int k1=1;
     int k2=2;
     int k=2*k1-k2;
@@ -7304,7 +6840,7 @@ real_t s441_tuned(struct args_t * func_args)
 {
     initialise_arrays("s441");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    non-logical if's
 //    arithmetic if
 
@@ -7335,7 +6871,7 @@ real_t s441_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
@@ -7359,7 +6895,7 @@ real_t s442_tuned(struct args_t * func_args)
 {
     initialise_arrays("s442");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    non-logical if's
 //    computed goto
 
@@ -7398,7 +6934,7 @@ real_t s442_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             switch (indx[i]) {
@@ -7434,7 +6970,7 @@ real_t s443_tuned(struct args_t * func_args)
 {
     initialise_arrays("s443");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    non-logical if's
 //    arithmetic if
 
@@ -7462,7 +6998,7 @@ real_t s443_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < 2*iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] <= (real_t)0.) {
@@ -7491,13 +7027,9 @@ real_t s451_tuned(struct args_t * func_args)
 {
     initialise_arrays("s451");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    intrinsic functions
 //    intrinsics
-//    Vector realization needs a vector math library (glibc libmvec has no RVV support; SLEEF does).
-//    Guarded by USE_SLEEF: build with -DUSE_SLEEF -fveclib=SLEEF and link SLEEF's RVV kernels
-//    (Sleef_sinfx/cosfx_u10rvvm2). Default build is portable scalar libm. Verified on spike: SLEEF u10 (1 ULP)
-//    matches scalar libm within relaxed-FP tolerance; tail (vl<vlmax) handled correctly.
 #ifdef USE_SLEEF
     extern vfloat32m2_t Sleef_sinfx_u10rvvm2(vfloat32m2_t);
     extern vfloat32m2_t Sleef_cosfx_u10rvvm2(vfloat32m2_t);
@@ -7521,7 +7053,7 @@ real_t s451_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #endif
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 5); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = sinf(b[i]) + cosf(c[i]);
@@ -7539,7 +7071,7 @@ real_t s452_tuned(struct args_t * func_args)
 {
     initialise_arrays("s452");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    intrinsic functions
 //    seq function
 
@@ -7556,12 +7088,10 @@ real_t s452_tuned(struct args_t * func_args)
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(ptr_c, vl);
 
-            // generate (real_t)(i+1) = [base+1, base+2, ..., base+vl]
             vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
             vid = __riscv_vadd_vx_u32m8(vid, base + 1, vl);
             vfloat32m8_t vi = __riscv_vfcvt_f_xu_v_f32m8(vid, vl);
 
-            // a[i] = b[i] + c[i] * (i+1)
             vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vi, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
 
@@ -7573,7 +7103,7 @@ real_t s452_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i] * (real_t) (i+1);
@@ -7591,7 +7121,7 @@ real_t s453_tuned(struct args_t * func_args)
 {
     initialise_arrays("s453");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    induction varibale recognition
 
 
@@ -7605,13 +7135,11 @@ real_t s453_tuned(struct args_t * func_args)
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
 
-            // s = 2*(i+1), generate [2*(base+1), 2*(base+2), ...]
             vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
             vid = __riscv_vadd_vx_u32m8(vid, base + 1, vl);
             vid = __riscv_vsll_vx_u32m8(vid, 1, vl);
             vfloat32m8_t vs = __riscv_vfcvt_f_xu_v_f32m8(vid, vl);
 
-            // a[i] = s * b[i]
             vfloat32m8_t va = __riscv_vfmul_vv_f32m8(vs, vb, vl);
             __riscv_vse32_v_f32m8(ptr_a, va, vl);
 
@@ -7622,13 +7150,12 @@ real_t s453_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: induction-substituted */
     real_t s;
 
 
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-        /* induction_substitution: s = 2*(i+1) */
         for (int i = 0; i < LEN_1D; i++) a[i] = (real_t)(2.0*(i+1)) * b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -7680,11 +7207,9 @@ real_t s471_tuned(struct args_t * func_args){
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(ptr_d, vl);
             vfloat32m8_t ve = __riscv_vle32_v_f32m8(ptr_e, vl);
 
-            // x[i] = b[i] + d[i] * d[i]
             vfloat32m8_t vx = __riscv_vfmacc_vv_f32m8(vb, vd, vd, vl);
             __riscv_vse32_v_f32m8(ptr_x, vx, vl);
 
-            // b[i] = c[i] + d[i] * e[i]
             vfloat32m8_t new_vb = __riscv_vfmacc_vv_f32m8(vc, vd, ve, vl);
             __riscv_vse32_v_f32m8(ptr_b, new_vb, vl);
 
@@ -7708,7 +7233,7 @@ real_t s481_tuned(struct args_t * func_args)
 {
     initialise_arrays("s481");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    non-local goto's
 //    stop statement
 
@@ -7737,7 +7262,7 @@ real_t s481_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
@@ -7759,7 +7284,7 @@ real_t s482_tuned(struct args_t * func_args)
 {
     initialise_arrays("s482");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    non-local goto's
 //    other loop exit with code before exit
 
@@ -7787,7 +7312,7 @@ real_t s482_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
@@ -7802,15 +7327,13 @@ real_t s482_tuned(struct args_t * func_args)
 
 // %4.9
 
-//int s491(int* __restrict__ ip)
 real_t s491_tuned(struct args_t * func_args)
 {
     initialise_arrays("s491");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    vector semantics
 //    indirect addressing on lhs, store in sequence
-//    scatter is required
 
     int * __restrict__ ip = func_args->arg_info;
     
@@ -7820,28 +7343,21 @@ real_t s491_tuned(struct args_t * func_args)
         while(i<LEN_1D){
             size_t vl = __riscv_vsetvl_e32m8((size_t)(LEN_1D - i));
 
-            // load b[i .. i+vl-1]
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
-            // load c[i .. i+vl-1]
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[i], vl);
-            // load d[i .. i+vl-1]
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[i], vl);
 
-            //load ip[i .. i+vl-1]
             vuint32m8_t ip_vec = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
-            // byte_offset 
-            vuint32m8_t off = __riscv_vsll_vx_u32m8(ip_vec, 2, vl); // multiply by 4 to get byte offset
+            vuint32m8_t off = __riscv_vsll_vx_u32m8(ip_vec, 2, vl);
 
-            //fma
             vfloat32m8_t result = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
 
-            //scatter store result to a[ip[i .. i+vl-1]]
             __riscv_vsuxei32_v_f32m8(&a[0], off, result, vl);
 
             i += vl;
         }
     }
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -7858,15 +7374,13 @@ real_t s491_tuned(struct args_t * func_args)
 
 // %4.11
 
-//int s4112(int* __restrict__ ip, real_t s)
 real_t s4112_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4112");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    sparse saxpy
-//    gather is required
 
     struct{int * __restrict__ a;real_t b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
@@ -7878,10 +7392,9 @@ real_t s4112_tuned(struct args_t * func_args)
         while(i < LEN_1D){
             size_t vl = __riscv_vsetvl_e32m8(LEN_1D - i);
 
-            // load ip[i .. i+vl-1]
             vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
 
-            vidx = __riscv_vsll_vx_u32m8(vidx, 2, vl); // multiply by 4 to get byte offset
+            vidx = __riscv_vsll_vx_u32m8(vidx, 2, vl);
 
             vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
 
@@ -7895,7 +7408,7 @@ real_t s4112_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     struct{int * __restrict__ a;real_t b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     real_t s = x->b;
@@ -7914,15 +7427,13 @@ real_t s4112_tuned(struct args_t * func_args)
 
 // %4.11
 
-//int s4113(int* __restrict__ ip)
 real_t s4113_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4113");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    indirect addressing on rhs and lhs
-//    gather and scatter is required
 
     int * __restrict__ ip = func_args->arg_info;
 
@@ -7946,7 +7457,7 @@ real_t s4113_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -7963,15 +7474,13 @@ real_t s4113_tuned(struct args_t * func_args)
 
 // %4.11
 
-//int s4114(int* ip, int n1)
 real_t s4114_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4114");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    mix indirect addressing with variable lower and upper bounds
-//    gather is required
 
     struct{int * __restrict__ a;int b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
@@ -8004,7 +7513,7 @@ real_t s4114_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     struct{int * __restrict__ a;int b;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     int n1 = x->b;
@@ -8026,15 +7535,13 @@ real_t s4114_tuned(struct args_t * func_args)
 
 // %4.11
 
-//int s4115(int* __restrict__ ip)
 real_t s4115_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4115");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    sparse dot product
-//    gather is required
 
     int * __restrict__ ip = func_args->arg_info;
 
@@ -8068,7 +7575,7 @@ real_t s4115_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -8090,15 +7597,13 @@ real_t s4115_tuned(struct args_t * func_args)
 
 // %4.11
 
-//int s4116(int* __restrict__ ip, int j, int inc)
 real_t s4116_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4116");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    more complicated sparse sdot
-//    gather is required
 
     struct{int * __restrict__ a;int b;int c;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
@@ -8137,7 +7642,7 @@ real_t s4116_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     struct{int * __restrict__ a;int b;int c;} * x = func_args->arg_info;
     int * __restrict__ ip = x->a;
     int j = x->b;
@@ -8168,7 +7673,7 @@ real_t s4117_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4117");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    indirect addressing
 //    seq function
 
@@ -8196,7 +7701,7 @@ real_t s4117_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < iterations; nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i/2] * d[i];
@@ -8218,7 +7723,7 @@ real_t s4121_tuned(struct args_t * func_args)
 {
     initialise_arrays("s4121");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    statement functions
 //    elementwise multiplication
 
@@ -8244,10 +7749,10 @@ real_t s4121_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
-#if XFORM_STAGE >= 1
+#else  /* ladder (scalar) */
+#if XFORM_STAGE >= 1  /* stage 1: inlined */
     for (int nl = 0; nl < iterations; nl++) {
-        for (int i = 0; i < LEN_1D; i++) a[i] += b[i] * c[i];   /* inline f(b,c)=b*c */
+        for (int i = 0; i < LEN_1D; i++) a[i] += b[i] * c[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
@@ -8269,7 +7774,7 @@ real_t va_tuned(struct args_t * func_args)
 {
     initialise_arrays("va");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector assignment
 
@@ -8290,7 +7795,7 @@ real_t va_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i];
@@ -8304,15 +7809,13 @@ real_t va_tuned(struct args_t * func_args)
 
 // %5.1
 
-//int vag( int* __restrict__ ip)
 real_t vag_tuned(struct args_t * func_args)
 {
     initialise_arrays("vag");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector assignment, gather
-//    gather is required
 
     int * __restrict__ ip = func_args->arg_info;
 
@@ -8324,10 +7827,8 @@ real_t vag_tuned(struct args_t * func_args)
 
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            // load integer indices, convert to byte offsets (* sizeof(real_t))
             vuint32m8_t vindex = __riscv_vle32_v_u32m8((uint32_t *)ptr_ip, vl);
             vindex = __riscv_vsll_vx_u32m8(vindex, 2, vl);
-            // gather from b
             vfloat32m8_t vb = __riscv_vloxei32_v_f32m8(b, vindex, vl);
             __riscv_vse32_v_f32m8(ptr_a, vb, vl);
 
@@ -8337,7 +7838,7 @@ real_t vag_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -8354,15 +7855,13 @@ real_t vag_tuned(struct args_t * func_args)
 
 // %5.1
 
-//int vas( int* __restrict__ ip)
 real_t vas_tuned(struct args_t * func_args)
 {
     initialise_arrays("vas");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector assignment, scatter
-//    scatter is required
 
     int * __restrict__ ip = func_args->arg_info;
 
@@ -8385,7 +7884,7 @@ real_t vas_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     int * __restrict__ ip = func_args->arg_info;
 
 
@@ -8406,7 +7905,7 @@ real_t vif_tuned(struct args_t * func_args)
 {
     initialise_arrays("vif");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector if
 
@@ -8428,7 +7927,7 @@ real_t vif_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
@@ -8448,7 +7947,7 @@ real_t vpv_tuned(struct args_t * func_args)
 {
     initialise_arrays("vpv");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector plus vector
 
@@ -8471,7 +7970,7 @@ real_t vpv_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i];
@@ -8489,7 +7988,7 @@ real_t vtv_tuned(struct args_t * func_args)
 {
     initialise_arrays("vtv");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector times vector
 
@@ -8512,7 +8011,7 @@ real_t vtv_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] *= b[i];
@@ -8530,7 +8029,7 @@ real_t vpvtv_tuned(struct args_t * func_args)
 {
     initialise_arrays("vpvtv");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector plus vector times vector
 
@@ -8556,7 +8055,7 @@ real_t vpvtv_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
@@ -8570,12 +8069,11 @@ real_t vpvtv_tuned(struct args_t * func_args)
 
 // %5.1
 
-//real_t vpvts( real_t s)
 real_t vpvts_tuned(struct args_t * func_args)
 {
     initialise_arrays("vpvts");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector plus vector times scalar
 
@@ -8600,7 +8098,7 @@ real_t vpvts_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t s = *(int*)func_args->arg_info;
 
 
@@ -8621,7 +8119,7 @@ real_t vpvpv_tuned(struct args_t * func_args)
 {
     initialise_arrays("vpvpv");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector plus vector plus vector
 
@@ -8647,7 +8145,7 @@ real_t vpvpv_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] + c[i];
@@ -8665,7 +8163,7 @@ real_t vtvtv_tuned(struct args_t * func_args)
 {
     initialise_arrays("vtvtv");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector times vector times vector
 
@@ -8691,7 +8189,7 @@ real_t vtvtv_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[i] * b[i] * c[i];
@@ -8709,7 +8207,7 @@ real_t vsumr_tuned(struct args_t * func_args)
 {
     initialise_arrays("vsumr");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector sum reduction
 
@@ -8735,7 +8233,7 @@ real_t vsumr_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return sum;
-#else
+#else  /* ladder (scalar) */
     real_t sum;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         sum = 0.;
@@ -8758,7 +8256,7 @@ real_t vdotr_tuned(struct args_t * func_args)
 {
     initialise_arrays("vdotr");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    vector dot product reduction
 
@@ -8787,7 +8285,7 @@ real_t vdotr_tuned(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return dot;
-#else
+#else  /* ladder (scalar) */
     real_t dot;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         dot = 0.;
@@ -8810,10 +8308,9 @@ real_t vbor_tuned(struct args_t * func_args)
 {
     initialise_arrays("vbor");
     BENCH_START(func_args);
-#ifndef LADDER
+#ifndef LADDER  /* intrinsic (benchmark) */
 //    control loops
 //    basic operations rates, isolate arithmetic from memory traffic
-//    all combinations of three, 59 flops for 6 loads and 1 store.
 
 
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
@@ -8836,7 +8333,6 @@ real_t vbor_tuned(struct args_t * func_args)
             vfloat32m2_t ve1 = __riscv_vle32_v_f32m2(ptr_e, vl);
             vfloat32m2_t vf1 = __riscv_vle32_v_f32m2(ptr_f, vl);
 
-            // new a1 = a*b*c + a*b*d + a*b*e + a*b*f + a*c*d + a*c*e + a*c*f + a*d*e + a*d*f + a*e*f
             vfloat32m2_t tmp  = __riscv_vfmul_vv_f32m2(va1, vb1, vl);
             vfloat32m2_t na1  = __riscv_vfmul_vv_f32m2(tmp, vc1, vl);
             na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vd1, vl);
@@ -8852,7 +8348,6 @@ real_t vbor_tuned(struct args_t * func_args)
             tmp = __riscv_vfmul_vv_f32m2(va1, ve1, vl);
             na1 = __riscv_vfmacc_vv_f32m2(na1, tmp, vf1, vl);
 
-            // new b1 = b*c*d + b*c*e + b*c*f + b*d*e + b*d*f + b*e*f
             tmp = __riscv_vfmul_vv_f32m2(vb1, vc1, vl);
             vfloat32m2_t nb1  = __riscv_vfmul_vv_f32m2(tmp, vd1, vl);
             nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, ve1, vl);
@@ -8863,17 +8358,14 @@ real_t vbor_tuned(struct args_t * func_args)
             tmp = __riscv_vfmul_vv_f32m2(vb1, ve1, vl);
             nb1 = __riscv_vfmacc_vv_f32m2(nb1, tmp, vf1, vl);
 
-            // new c1 = c*d*e + c*d*f + c*e*f
             tmp = __riscv_vfmul_vv_f32m2(vc1, vd1, vl);
             vfloat32m2_t nc1  = __riscv_vfmul_vv_f32m2(tmp, ve1, vl);
             nc1 = __riscv_vfmacc_vv_f32m2(nc1, tmp, vf1, vl);
             tmp = __riscv_vfmul_vv_f32m2(vc1, ve1, vl);
             nc1 = __riscv_vfmacc_vv_f32m2(nc1, tmp, vf1, vl);
 
-            // new d1 = d*e*f
             vfloat32m2_t nd1  = __riscv_vfmul_vv_f32m2(__riscv_vfmul_vv_f32m2(vd1, ve1, vl), vf1, vl);
 
-            // x = na1 * nb1 * nc1 * nd1
             vfloat32m2_t vx = __riscv_vfmul_vv_f32m2(__riscv_vfmul_vv_f32m2(
                                     __riscv_vfmul_vv_f32m2(na1, nb1, vl), nc1, vl), nd1, vl);
             __riscv_vse32_v_f32m2(ptr_x, vx, vl);
@@ -8885,7 +8377,7 @@ real_t vbor_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#else  /* ladder (scalar) */
     real_t a1, b1, c1, d1, e1, f1;
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
