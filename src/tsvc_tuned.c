@@ -4575,7 +4575,7 @@ real_t s293_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
     for (int nl = 0; nl < 4*iterations; nl++) {
-        size_t n = LEN_1D;
+        size_t n = LEN_1D - 1;
         float a0 = a[0];
         float *ptr_a = a + 1;
         for (size_t vl; n > 0; n -= vl, ptr_a += vl) {
