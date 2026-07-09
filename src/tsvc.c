@@ -185,7 +185,7 @@ real_t s1113(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[LEN_1D/2] + b[i];
         }
@@ -374,7 +374,7 @@ real_t s121(struct args_t * func_args)
     BENCH_START(func_args);
 
     int j;
-    for (int nl = 0; nl < 3*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(3, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             j = i + 1;
             a[i] = a[j] + b[i];
@@ -755,7 +755,7 @@ real_t s1161(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (c[i] < (real_t)0.) {
                 goto L20;
@@ -787,7 +787,7 @@ real_t s162(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         if (k > 0) {
             for (int i = 0; i < LEN_1D-1; i++) {
                 a[i] = a[i + k] + b[i] * c[i];
@@ -814,7 +814,7 @@ real_t s171(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i * inc] += b[i];
         }
@@ -840,7 +840,7 @@ real_t s172(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = n1-1; i < LEN_1D; i += n3) {
             a[i] += b[i];
         }
@@ -862,7 +862,7 @@ real_t s173(struct args_t * func_args)
     BENCH_START(func_args);
 
     int k = LEN_1D/2;
-    for (int nl = 0; nl < 10*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D/2; i++) {
             a[i+k] = a[i] + b[i];
         }
@@ -887,7 +887,7 @@ real_t s174(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < M; i++) {
             a[i+M] = a[i] + b[i];
         }
@@ -1052,7 +1052,7 @@ real_t s1221(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 4; i < LEN_1D; i++) {
             b[i] = b[i - 4] + a[i];
         }
@@ -1693,7 +1693,7 @@ real_t s271(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
                 a[i] += b[i] * c[i];
@@ -1720,7 +1720,7 @@ real_t s272(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (e[i] >= t) {
                 a[i] += c[i] * d[i];
@@ -1745,7 +1745,7 @@ real_t s273(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += d[i] * e[i];
             if (a[i] < (real_t)0.)
@@ -1770,7 +1770,7 @@ real_t s274(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = c[i] + e[i] * d[i];
             if (a[i] > (real_t)0.) {
@@ -1846,7 +1846,7 @@ real_t s276(struct args_t * func_args)
     BENCH_START(func_args);
 
     int mid = (LEN_1D/2);
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (i+1 < mid) {
                 a[i] += b[i] * c[i];
@@ -1871,7 +1871,7 @@ real_t s277(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
                 if (a[i] >= (real_t)0.) {
                     goto L20;
@@ -1903,7 +1903,7 @@ real_t s278(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
                 goto L20;
@@ -1965,7 +1965,7 @@ real_t s1279(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] < (real_t)0.) {
                 if (b[i] > a[i]) {
@@ -2030,7 +2030,7 @@ real_t s2711(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] != (real_t)0.0) {
                 a[i] += b[i] * c[i];
@@ -2054,7 +2054,7 @@ real_t s2712(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > b[i]) {
                 a[i] += b[i] * c[i];
@@ -2080,7 +2080,7 @@ real_t s281(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             x = a[LEN_1D-i-1] + b[i] * c[i];
             a[i] = x-(real_t)1.0;
@@ -2104,7 +2104,7 @@ real_t s1281(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             x = b[i]*c[i] + a[i]*d[i] + e[i];
             a[i] = x-(real_t)1.0;
@@ -2129,7 +2129,7 @@ real_t s291(struct args_t * func_args)
     BENCH_START(func_args);
 
     int im1;
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         im1 = LEN_1D-1;
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = (b[i] + b[im1]) * (real_t).5;
@@ -2155,7 +2155,7 @@ real_t s292(struct args_t * func_args)
     BENCH_START(func_args);
 
     int im1, im2;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         im1 = LEN_1D-1;
         im2 = LEN_1D-2;
         for (int i = 0; i < LEN_1D; i++) {
@@ -2181,7 +2181,7 @@ real_t s293(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 4*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[0];
         }
@@ -2204,7 +2204,7 @@ real_t s2101(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             aa[i][i] += bb[i][i] * cc[i][i];
         }
@@ -2281,7 +2281,7 @@ real_t s311(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations*10; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         sum = (real_t)0.;
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
@@ -2310,7 +2310,7 @@ real_t s31111(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < 2000*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2000, 1); nl++) {
         sum = (real_t)0.;
         sum += test(a);
         sum += test(&a[4]);
@@ -2339,7 +2339,7 @@ real_t s312(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t prod;
-    for (int nl = 0; nl < 10*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         prod = (real_t)1.;
         for (int i = 0; i < LEN_1D; i++) {
             prod *= a[i];
@@ -2362,7 +2362,7 @@ real_t s313(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t dot;
-    for (int nl = 0; nl < iterations*5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         dot = (real_t)0.;
         for (int i = 0; i < LEN_1D; i++) {
             dot += a[i] * b[i];
@@ -2386,7 +2386,7 @@ real_t s314(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < iterations*5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         x = a[0];
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > x) {
@@ -2416,7 +2416,7 @@ real_t s315(struct args_t * func_args)
 
     real_t x, chksum;
     int index;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         x = a[0];
         index = 0;
         for (int i = 0; i < LEN_1D; ++i) {
@@ -2445,7 +2445,7 @@ real_t s316(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t x;
-    for (int nl = 0; nl < iterations*5; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         x = a[0];
         for (int i = 1; i < LEN_1D; ++i) {
             if (a[i] < x) {
@@ -2472,7 +2472,7 @@ real_t s317(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t q;
-    for (int nl = 0; nl < 5*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         q = (real_t)1.;
         for (int i = 0; i < LEN_1D/2; i++) {
             q *= (real_t).99;
@@ -2534,7 +2534,7 @@ real_t s319(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = c[i] + d[i];
@@ -2653,7 +2653,7 @@ real_t s3112(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         sum = (real_t)0.0;
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i];
@@ -2678,7 +2678,7 @@ real_t s3113(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t max;
-    for (int nl = 0; nl < iterations*4; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         max = ABS(a[0]);
         for (int i = 0; i < LEN_1D; i++) {
             if ((ABS(a[i])) > max) {
@@ -2773,7 +2773,7 @@ real_t s331(struct args_t * func_args)
 
     int j;
     real_t chksum;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] < (real_t)0.) {
@@ -2804,7 +2804,7 @@ real_t s332(struct args_t * func_args)
     int index;
     real_t value;
     real_t chksum;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         index = -2;
         value = -1.;
         for (int i = 0; i < LEN_1D; i++) {
@@ -2836,7 +2836,7 @@ real_t s341(struct args_t * func_args)
     BENCH_START(func_args);
 
     int j;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D; i++) {
             if (b[i] > (real_t)0.) {
@@ -2864,7 +2864,7 @@ real_t s342(struct args_t * func_args)
     BENCH_START(func_args);
 
     int j = 0;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D; i++) {
             if (a[i] > (real_t)0.) {
@@ -2921,7 +2921,7 @@ real_t s351(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t alpha = c[0];
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[i];
             a[i + 1] += alpha * b[i + 1];
@@ -2944,7 +2944,7 @@ real_t s1351(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         real_t* __restrict__ A = a;
         real_t* __restrict__ B = b;
         real_t* __restrict__ C = c;
@@ -2973,7 +2973,7 @@ real_t s352(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t dot;
-    for (int nl = 0; nl < 8*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         dot = (real_t)0.;
         for (int i = 0; i < LEN_1D; i += 5) {
             dot = dot + a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2]
@@ -3002,7 +3002,7 @@ real_t s353(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t alpha = c[0];
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[ip[i]];
             a[i + 1] += alpha * b[ip[i + 1]];
@@ -3186,7 +3186,7 @@ real_t s441(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
                 a[i] += b[i] * c[i];
@@ -3254,7 +3254,7 @@ real_t s443(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 2*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] <= (real_t)0.) {
                 goto L20;
@@ -3386,7 +3386,7 @@ real_t s481(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
                 exit (0);
@@ -3412,7 +3412,7 @@ real_t s482(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             if (c[i] > b[i]) break;
@@ -3439,7 +3439,7 @@ real_t s491(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[i] + c[i] * d[i];
         }
@@ -3467,7 +3467,7 @@ real_t s4112(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[ip[i]] * s;
         }
@@ -3493,7 +3493,7 @@ real_t s4113(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[ip[i]] = b[ip[i]] + c[i];
         }
@@ -3522,7 +3522,7 @@ real_t s4114(struct args_t * func_args)
     BENCH_START(func_args);
 
     int k;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = n1-1; i < LEN_1D; i++) {
             k = ip[i];
             a[i] = b[i] + c[LEN_1D-k+1-2] * d[i];
@@ -3551,7 +3551,7 @@ real_t s4115(struct args_t * func_args)
     BENCH_START(func_args);
 
     real_t sum;
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_1D; i++) {
             sum += a[i] * b[ip[i]];
@@ -3583,7 +3583,7 @@ real_t s4116(struct args_t * func_args)
 
     real_t sum;
     int off;
-    for (int nl = 0; nl < 100*iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(100, 1); nl++) {
         sum = 0.;
         for (int i = 0; i < LEN_2D-1; i++) {
             off = inc + i;
@@ -3607,7 +3607,7 @@ real_t s4117(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = b[i] + c[i/2] * d[i];
         }
@@ -3633,7 +3633,7 @@ real_t s4121(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < iterations; nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += f(b[i],c[i]);
         }
