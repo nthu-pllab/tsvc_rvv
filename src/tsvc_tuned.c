@@ -2748,15 +2748,17 @@ real_t s244_tuned(struct args_t * func_args)
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
             vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
+            vfloat32m8_t va_next = __riscv_vle32_v_f32m8(&a[base + 1], vl);
             vfloat32m8_t va = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
+            vfloat32m8_t vb_new = __riscv_vfadd_vv_f32m8(vc, vb, vl);
+            vfloat32m8_t va_out = __riscv_vfmacc_vv_f32m8(vb_new, va_next, vd, vl);
+            __riscv_vse32_v_f32m8(&a[base + 1], va_out, vl);
+            __riscv_vse32_v_f32m8(&b[base], vb_new, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
-            vb = __riscv_vfadd_vv_f32m8(vc, vb, vl);
-            __riscv_vse32_v_f32m8(&b[base], vb, vl);
 
             base += vl;
             avl -= vl;
         }
-        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
@@ -2854,13 +2856,15 @@ real_t s2244_tuned(struct args_t * func_args)
             size_t vl = __riscv_vsetvl_e32m8(avl);
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
+            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);
+            vfloat32m8_t va_next = __riscv_vfadd_vv_f32m8(vb, ve, vl);
             vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb, vc, vl);
+            __riscv_vse32_v_f32m8(&a[base + 1], va_next, vl);
             __riscv_vse32_v_f32m8(&a[base], va, vl);
 
             base += vl;
             avl -= vl;
         }
-        a[LEN_1D-1] = b[LEN_1D-2] + e[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
@@ -4074,7 +4078,7 @@ real_t s279_tuned(struct args_t * func_args)
             mask2 = __riscv_vmnot_m_b4(mask1, vl);
             temp = __riscv_vfmacc_vv_f32m8(__riscv_vfneg_v_f32m8(bvec, vl), dvec, dvec, vl);
             __riscv_vse32_v_f32m8_m(mask2, ptr_b, temp, vl);
-            mask3 = __riscv_vmfgt_vv_f32m8_b4(bvec, avec, vl);
+            mask3 = __riscv_vmfgt_vv_f32m8_b4(temp, avec, vl);
             mask1 = __riscv_vmand_mm_b4(mask2, mask3, vl);
             temp = __riscv_vfmacc_vv_f32m8(cvec, dvec, evec, vl);
             __riscv_vse32_v_f32m8_m(mask1, ptr_c, temp, vl);
@@ -4709,11 +4713,7 @@ real_t s2102_tuned(struct args_t * func_args)
 real_t s2111_tuned(struct args_t * func_args)
 {
 
-// **********************************************************
-//                                *
-//            IDIOM RECOGNITION            *
-//                                *
-// **********************************************************
+//    wavefronts, it will make jump in data access
 
     initialise_arrays("s2111");
     BENCH_START(func_args);
@@ -6107,6 +6107,7 @@ real_t s332_tuned(struct args_t * func_args)
             vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(avec, t, vl);
             long first = __riscv_vfirst_m_b4(mask, vl);
             if (first != -1) {
+                index = (LEN_1D - n) + (int)first;
                 vfloat32m8_t v_target = __riscv_vslidedown_vx_f32m8(avec, first, vl);
                 value = __riscv_vfmv_f_s_f32m8_f32(v_target);
                 break;
@@ -6525,12 +6526,6 @@ real_t s353_tuned(struct args_t * func_args)
     BENCH_STOP(func_args);
     return calc_checksum("s353");
 }
-
-// **********************************************************
-//                                *
-//             LANGUAGE COMPLETENESS            *
-//                                *
-// **********************************************************
 
 // %4.1
 // %4.2
