@@ -2762,13 +2762,15 @@ real_t s244_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
-#if XFORM_STAGE >= 1  /* stage 1: dead-store elim */
+#if XFORM_STAGE >= 1  /* stage 1: node-split (WAR) + rename (WAW) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
-            a[i] = b[i] + c[i] * d[i];
+            real_t a_next = a[i+1];
+            real_t a_i    = b[i] + c[i] * d[i];
             b[i] = c[i] + b[i];
+            a[i+1] = b[i] + a_next * d[i];
+            a[i] = a_i;
         }
-        a[LEN_1D-1] = b[LEN_1D-2] + a[LEN_1D-1] * d[LEN_1D-2];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
