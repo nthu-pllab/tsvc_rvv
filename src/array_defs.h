@@ -36,6 +36,9 @@ extern real_t* yy;
 #define NUM_ARRAYS 14
 extern char* array_names[]; // Array names for printing
 
+typedef enum {FLAT_2D_ARRAY_NameIDX, X_NameIDX, A_NameIDX, B_NameIDX, C_NameIDX, D_NameIDX, E_NameIDX,
+              AA_NameIDX, BB_NameIDX, CC_NameIDX, TT_NameIDX, INDX_NameIDX, XX_NameIDX, YY_NameIDX} array_name_index_t;
+
 // initial array values for random init_mode
 extern real_t flat_2d_array_init[LEN_2D*LEN_2D];
 extern real_t x_init[LEN_1D];

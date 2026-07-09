@@ -1042,77 +1042,77 @@ real_t MaxDV_compute_error(const unsigned int mask)
         real_t diff = calc_max_diff(flat_2d_array, flat_2d_array_MaxDV, sizeof(flat_2d_array) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 0; // Index for flat_2d_array
+            MaxDV_arr_index = FLAT_2D_ARRAY_NameIDX; // Index for flat_2d_array
         }
     }
     if (mask & ARRAY_X) {
         real_t diff = calc_max_diff(x, x_MaxDV, sizeof(x) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 1; // Index for x
+            MaxDV_arr_index = X_NameIDX; // Index for x
         }
     }
     if (mask & ARRAY_A) {
         real_t diff = calc_max_diff(a, a_MaxDV, sizeof(a) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 2; // Index for a
+            MaxDV_arr_index = A_NameIDX; // Index for a
         }
     }
     if (mask & ARRAY_B) {
         real_t diff = calc_max_diff(b, b_MaxDV, sizeof(b) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 3; // Index for b
+            MaxDV_arr_index = B_NameIDX; // Index for b
         }
     }
     if (mask & ARRAY_C) {
         real_t diff = calc_max_diff(c, c_MaxDV, sizeof(c) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 4; // Index for c
+            MaxDV_arr_index = C_NameIDX; // Index for c
         }
     }
     if (mask & ARRAY_D) {
         real_t diff = calc_max_diff(d, d_MaxDV, sizeof(d) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 5; // Index for d
+            MaxDV_arr_index = D_NameIDX; // Index for d
         }
     }
     if (mask & ARRAY_E) {
         real_t diff = calc_max_diff(e, e_MaxDV, sizeof(e) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 6; // Index for e
+            MaxDV_arr_index = E_NameIDX; // Index for e
         }
     }
     if (mask & ARRAY_AA) {
         real_t diff = calc_max_diff(&aa[0][0], &aa_MaxDV[0][0], sizeof(aa) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 7; // Index for aa
+            MaxDV_arr_index = AA_NameIDX; // Index for aa
         }
     }
     if (mask & ARRAY_BB) {
         real_t diff = calc_max_diff(&bb[0][0], &bb_MaxDV[0][0], sizeof(bb) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 8; // Index for bb
+            MaxDV_arr_index = BB_NameIDX; // Index for bb
         }
     }
     if (mask & ARRAY_CC) {
         real_t diff = calc_max_diff(&cc[0][0], &cc_MaxDV[0][0], sizeof(cc) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 9; // Index for cc
+            MaxDV_arr_index = CC_NameIDX; // Index for cc
         }
     }
     if (mask & ARRAY_TT) {
         real_t diff = calc_max_diff(&tt[0][0], &tt_MaxDV[0][0], sizeof(tt) / sizeof(real_t));
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 10; // Index for tt
+            MaxDV_arr_index = TT_NameIDX; // Index for tt
         }
     }
     if (mask & ARRAY_INDX) {
@@ -1121,7 +1121,7 @@ real_t MaxDV_compute_error(const unsigned int mask)
             if (indx[i] != indx_MaxDV[i]) {
                 // If there's a mismatch, we can set max_diff to a large value to indicate an error
                 max_diff = FLT_MAX; // or any value greater than the acceptable threshold
-                MaxDV_arr_index = 11; // Index for indx
+                MaxDV_arr_index = INDX_NameIDX; // Index for indx
                 break;
             }
         }
@@ -1130,14 +1130,14 @@ real_t MaxDV_compute_error(const unsigned int mask)
         real_t diff = calc_max_diff(xx_MaxDV, xx, LEN_1D);
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 12; // Index for xx
+            MaxDV_arr_index = XX_NameIDX; // Index for xx
         }
     }
     if (mask & ARRAY_YY) {
         real_t diff = calc_max_diff(yy_MaxDV, yy, LEN_1D);
         if (diff > max_diff) {
             max_diff = diff;
-            MaxDV_arr_index = 13; // Index for yy
+            MaxDV_arr_index = YY_NameIDX; // Index for yy
         }
     }
 
@@ -1151,77 +1151,77 @@ real_t MaxDV_compute_error_ratio(const unsigned int mask)
         real_t diff_ratio = calc_max_diff_ratio(flat_2d_array, flat_2d_array_MaxDV, sizeof(flat_2d_array) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 0; // Index for flat_2d_array
+            MaxDV_ratio_arr_index = FLAT_2D_ARRAY_NameIDX; // Index for flat_2d_array
         }
     }
     if (mask & ARRAY_X) {
         real_t diff_ratio = calc_max_diff_ratio(x, x_MaxDV, sizeof(x) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 1; // Index for x
+            MaxDV_ratio_arr_index = X_NameIDX; // Index for x
         }
     }
     if (mask & ARRAY_A) {
         real_t diff_ratio = calc_max_diff_ratio(a, a_MaxDV, sizeof(a) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 2; // Index for a
+            MaxDV_ratio_arr_index = A_NameIDX; // Index for a
         }
     }
     if (mask & ARRAY_B) {
         real_t diff_ratio = calc_max_diff_ratio(b, b_MaxDV, sizeof(b) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 3; // Index for b
+            MaxDV_ratio_arr_index = B_NameIDX; // Index for b
         }
     }
     if (mask & ARRAY_C) {
         real_t diff_ratio = calc_max_diff_ratio(c, c_MaxDV, sizeof(c) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 4; // Index for c
+            MaxDV_ratio_arr_index = C_NameIDX; // Index for c
         }
     }
     if (mask & ARRAY_D) {
         real_t diff_ratio = calc_max_diff_ratio(d, d_MaxDV, sizeof(d) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 5; // Index for d
+            MaxDV_ratio_arr_index = D_NameIDX; // Index for d
         }
     }
     if (mask & ARRAY_E) {
         real_t diff_ratio = calc_max_diff_ratio(e, e_MaxDV, sizeof(e) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 6; // Index for e
+            MaxDV_ratio_arr_index = E_NameIDX; // Index for e
         }
     }
     if (mask & ARRAY_AA) {
         real_t diff_ratio = calc_max_diff_ratio(&aa[0][0], &aa_MaxDV[0][0], sizeof(aa) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 7; // Index for aa
+            MaxDV_ratio_arr_index = AA_NameIDX; // Index for aa
         }
     }
     if (mask & ARRAY_BB) {
         real_t diff_ratio = calc_max_diff_ratio(&bb[0][0], &bb_MaxDV[0][0], sizeof(bb) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 8; // Index for bb
+            MaxDV_ratio_arr_index = BB_NameIDX; // Index for bb
         }
     }
     if (mask & ARRAY_CC) {
         real_t diff_ratio = calc_max_diff_ratio(&cc[0][0], &cc_MaxDV[0][0], sizeof(cc) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 9; // Index for cc
+            MaxDV_ratio_arr_index = CC_NameIDX; // Index for cc
         }
     }
     if (mask & ARRAY_TT) {
         real_t diff_ratio = calc_max_diff_ratio(&tt[0][0], &tt_MaxDV[0][0], sizeof(tt) / sizeof(real_t));
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 10; // Index for tt
+            MaxDV_ratio_arr_index = TT_NameIDX; // Index for tt
         }
     }
     if (mask & ARRAY_INDX) {
@@ -1230,7 +1230,7 @@ real_t MaxDV_compute_error_ratio(const unsigned int mask)
             if (indx[i] != indx_MaxDV[i]) {
                 // If there's a mismatch, we can set max_diff_ratio to a large value to indicate an error
                 max_diff_ratio = FLT_MAX; // or any value greater than the acceptable threshold
-                MaxDV_ratio_arr_index = 11; // Index for indx
+                MaxDV_ratio_arr_index = INDX_NameIDX; // Index for indx
                 break;
             }
         }
@@ -1239,14 +1239,14 @@ real_t MaxDV_compute_error_ratio(const unsigned int mask)
         real_t diff_ratio = calc_max_diff_ratio(xx_MaxDV, xx, LEN_1D);
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 12; // Index for xx
+            MaxDV_ratio_arr_index = XX_NameIDX; // Index for xx
         }
     }
     if (mask & ARRAY_YY) {
         real_t diff_ratio = calc_max_diff_ratio(yy_MaxDV, yy, LEN_1D);
         if (diff_ratio > max_diff_ratio) {
             max_diff_ratio = diff_ratio;
-            MaxDV_ratio_arr_index = 13; // Index for yy
+            MaxDV_ratio_arr_index = YY_NameIDX; // Index for yy
         }
     }
 
