@@ -56,6 +56,13 @@ real_t s000_tuned(struct args_t *func_args)
     }
 
     BENCH_STOP(func_args);
+
+    if (is_selected("s000", LINEAR_DEPENDENCE, &params)) {
+        MaxDV = MaxDV_compute_error(ARRAY_A);
+        MaxDV_ratio = MaxDV_compute_error_ratio(ARRAY_A);
+        print_MaxDV = true;
+    }
+
     return calc_checksum("s000");
 
 }
@@ -98,6 +105,13 @@ real_t s111_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    ///*
+    if (is_selected("s111", LINEAR_DEPENDENCE, &params)) {
+        MaxDV = MaxDV_compute_error(ARRAY_A);
+        MaxDV_ratio = MaxDV_compute_error_ratio(ARRAY_A);
+        print_MaxDV = true;
+    }
+    //*/
     return calc_checksum("s111");
 }
 
@@ -148,6 +162,13 @@ real_t s1111_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    ///*
+    if (is_selected("s1111", LINEAR_DEPENDENCE, &params)) {
+        MaxDV = MaxDV_compute_error(ARRAY_A);
+        MaxDV_ratio = MaxDV_compute_error_ratio(ARRAY_A);
+        print_MaxDV = true;
+    }
+    //*/
     return calc_checksum("s1111");
 }
 
@@ -186,6 +207,13 @@ real_t s112_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s112");
 }
 
@@ -218,6 +246,13 @@ real_t s1112_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s1112");
 }
 
@@ -252,6 +287,13 @@ real_t s113_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s113");
 }
 
@@ -317,6 +359,13 @@ real_t s1113_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s1113");
 }
 
@@ -365,6 +414,13 @@ real_t s114_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s114");
 }
 
@@ -411,6 +467,13 @@ real_t s115_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s115");
 }
 
@@ -458,6 +521,13 @@ real_t s1115_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s1115");
 }
 
@@ -507,6 +577,13 @@ real_t s116_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s116");
 }
 
@@ -556,6 +633,13 @@ real_t s118_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s118");
 }
 
@@ -602,6 +686,13 @@ real_t s119_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s119");
 }
 
@@ -646,6 +737,13 @@ real_t s1119_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s1119");
 }
 
@@ -682,6 +780,13 @@ real_t s121_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s121");
 }
 
@@ -766,6 +871,13 @@ real_t s122_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s122");
 }
 
@@ -839,6 +951,13 @@ real_t s123_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s123");
 }
 
@@ -898,6 +1017,13 @@ real_t s124_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s124");
 }
 
@@ -947,6 +1073,13 @@ real_t s125_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s125");
 }
 
@@ -1019,6 +1152,13 @@ real_t s126_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s126");
 }
 
@@ -1076,6 +1216,13 @@ real_t s127_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s127");
 }
 
@@ -1132,6 +1279,13 @@ real_t s128_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    ///*
+    if (is_selected("s128", INDUCTION_VARIABLE, &params)) {
+        MaxDV = MaxDV_compute_error(ARRAY_A | ARRAY_B);
+        MaxDV_ratio = MaxDV_compute_error_ratio(ARRAY_A | ARRAY_B);
+        print_MaxDV = true;
+    }
+    //*/
     return calc_checksum("s128");
 }
 
@@ -1175,6 +1329,13 @@ real_t s131_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s131");
 }
 
@@ -1224,6 +1385,13 @@ real_t s132_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s132");
 }
 
@@ -1298,6 +1466,13 @@ real_t s141_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s141");
 }
 
@@ -1345,6 +1520,13 @@ real_t s151_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s151");
 }
 
@@ -1406,6 +1588,13 @@ real_t s152_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s152");
 }
 
@@ -1468,6 +1657,13 @@ L10:
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s161");
 }
 
@@ -1529,6 +1725,13 @@ L10:
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s1161");
 }
 
@@ -1577,6 +1780,13 @@ real_t s162_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s162");
 }
 
@@ -1621,6 +1831,13 @@ real_t s171_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s171");
 }
 
@@ -1682,6 +1899,13 @@ real_t s172_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s172");
 }
 
@@ -1723,6 +1947,13 @@ real_t s173_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s173");
 }
 
@@ -1767,6 +1998,13 @@ real_t s174_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s174");
 }
 
@@ -1827,6 +2065,13 @@ real_t s175_tuned(struct args_t * func_args)
 #endif
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s175");
 }
 
@@ -1875,6 +2120,13 @@ real_t s176_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+    /*
+    if (is_selected("s", , &params)) {
+        MaxDV = MaxDV_compute_error();
+        MaxDV_ratio = MaxDV_compute_error_ratio();
+        print_MaxDV = true;
+    }
+    */
     return calc_checksum("s176");
 }
 
@@ -2679,6 +2931,13 @@ real_t s242_tuned(struct args_t * func_args)
     }
 #endif
     BENCH_STOP(func_args);
+
+    if (is_selected("s242", NODE_SPLITTING, &params)) {
+        MaxDV = MaxDV_compute_error(ARRAY_A);
+        MaxDV_ratio = MaxDV_compute_error_ratio(ARRAY_A);
+        print_MaxDV = true;
+    }
+
     return calc_checksum("s242");
 }
 

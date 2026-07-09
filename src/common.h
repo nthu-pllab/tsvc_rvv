@@ -132,4 +132,20 @@ void init(int** ip, real_t* s1, real_t* s2);
 int initialise_arrays(const char* name);
 real_t calc_checksum(const char * name);
 
+#include <stdbool.h>
+// Flag to enable MaxDV printing.
+extern bool print_MaxDV;
+// Variables to store the maximum difference value.
+extern real_t MaxDV;
+extern int MaxDV_index; // Index to identify the position of MaxDV in the array
+extern int MaxDV_arr_index; // Index to identify which array has the MaxDV
+extern real_t MaxDV_ratio;
+extern int MaxDV_ratio_index; // Index to identify the position of MaxDV_ratio in the array
+extern int MaxDV_ratio_arr_index; // Index to identify which array has the MaxDV_ratio
+// Save arrays involved in the (scalar) loop for later calculation of maximum difference value (MaxDV)
+void MaxDV_save_arrays(const unsigned int mask);
+// Compute the maximum difference value (MaxDV) between the arrays saved by MaxDV_save_arrays and the corresponding arrays in the (tuned) loop
+real_t MaxDV_compute_error(const unsigned int mask);
+// Compute the maximum difference ratio between the arrays saved by MaxDV_save_arrays and the corresponding arrays in the (tuned) loop
+real_t MaxDV_compute_error_ratio(const unsigned int mask);
 #endif

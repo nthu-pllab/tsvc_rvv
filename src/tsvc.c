@@ -51,6 +51,9 @@ real_t x_init[LEN_1D];
 real_t a_init[LEN_1D],b_init[LEN_1D],c_init[LEN_1D],d_init[LEN_1D],e_init[LEN_1D],
        aa_init[LEN_2D][LEN_2D],bb_init[LEN_2D][LEN_2D],cc_init[LEN_2D][LEN_2D],tt_init[LEN_2D][LEN_2D];
 
+// Array names for printing
+char* array_names[] = {"flat_2d_array", "x", "a", "b", "c", "d", "e", "aa", "bb", "cc", "tt", "indx", "xx", "yy", "--"};
+
 real_t s000(struct args_t * func_args)
 {
 
@@ -68,6 +71,12 @@ real_t s000(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s000_tuned", LINEAR_DEPENDENCE|TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays(ARRAY_A);
+    }
+    
     return calc_checksum(__func__);
 }
 
@@ -89,6 +98,12 @@ real_t s111(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    ///*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s111_tuned", LINEAR_DEPENDENCE|TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays(ARRAY_A);
+    }
+    //*/
     return calc_checksum(__func__);
 }
 
@@ -109,6 +124,12 @@ real_t s1111(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    ///*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s1111_tuned", LINEAR_DEPENDENCE|TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays(ARRAY_A);
+    }
+    //*/
     return calc_checksum(__func__);
 }
 
@@ -131,6 +152,12 @@ real_t s112(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -151,6 +178,12 @@ real_t s1112(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -173,6 +206,12 @@ real_t s113(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -193,6 +232,12 @@ real_t s1113(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -218,6 +263,12 @@ real_t s114(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -242,6 +293,12 @@ real_t s115(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -264,6 +321,12 @@ real_t s1115(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -289,6 +352,12 @@ real_t s116(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -313,6 +382,12 @@ real_t s118(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -337,6 +412,12 @@ real_t s119(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -359,6 +440,12 @@ real_t s1119(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -383,6 +470,12 @@ real_t s121(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -414,6 +507,12 @@ real_t s122(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s122");
 }
 
@@ -444,6 +543,12 @@ real_t s123(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s123");
 }
 
@@ -474,6 +579,12 @@ real_t s124(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s124");
 }
 
@@ -500,6 +611,12 @@ real_t s125(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s125");
 }
 
@@ -527,6 +644,12 @@ real_t s126(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s126");
 }
 
@@ -554,6 +677,12 @@ real_t s127(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s127");
 }
 
@@ -582,6 +711,12 @@ real_t s128(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    ///*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s128_tuned", INDUCTION_VARIABLE|TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays(ARRAY_A | ARRAY_B);
+    }
+    //*/
     return calc_checksum("s128");
 }
 
@@ -604,6 +739,12 @@ real_t s131(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s131");
 }
 
@@ -628,6 +769,12 @@ real_t s132(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s132");
 }
 
@@ -656,6 +803,12 @@ real_t s141(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s141");
 }
 
@@ -683,6 +836,12 @@ real_t s151(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s151");
 }
 
@@ -711,6 +870,12 @@ real_t s152(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum("s152");
 }
 
@@ -742,6 +907,12 @@ L10:
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -771,6 +942,12 @@ L10:
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -797,6 +974,12 @@ real_t s162(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -822,6 +1005,12 @@ real_t s171(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -848,6 +1037,12 @@ real_t s172(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -870,6 +1065,12 @@ real_t s173(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -895,6 +1096,12 @@ real_t s174(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -920,6 +1127,12 @@ real_t s175(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -945,6 +1158,12 @@ real_t s176(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+    /*
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s_tuned", |TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays();
+    }
+    */
     return calc_checksum(__func__);
 }
 
@@ -1292,6 +1511,12 @@ real_t s242(struct args_t * func_args)
     }
 
     BENCH_STOP(func_args);
+
+    print_MaxDV = false; // disable MaxDV printing for non-tuned loops
+    if (is_selected("s242_tuned", NODE_SPLITTING|TUNED, &params)) { // this condition check may have performance overhead.
+        MaxDV_save_arrays(ARRAY_A);
+    }
+
     return calc_checksum(__func__);
 }
 
@@ -3973,15 +4198,26 @@ void time_function(test_function_t vector_func, void * arg_info)
 #ifdef SIMULATOR
     uint64_t count = func_args.c2 - func_args.c1;
     //printf("%12lu\t%f\n", count, result);
-    printf("%22lu | %16.9g | %16a\n", count, result, result);
+    printf("%22lu | %16.9g | %16a | ", count, result, result);
 #else
     double tic=func_args.t1.tv_sec+(func_args.t1.tv_usec/1000000.0);
     double toc=func_args.t2.tv_sec+(func_args.t2.tv_usec/1000000.0);
 
     double taken = toc-tic;
 
-    printf("%22.3f | %16.9g | %16a\n", taken, result, result);
+    printf("%22.3f | %16.9g | %16a | ", taken, result, result);
 #endif
+
+    if (print_MaxDV) {
+        if (MaxDV > 0. || MaxDV_ratio > 0.)
+            printf("%16.9g | %13s[%5d] | %16.9g | %13s[%5d]\n", MaxDV, array_names[MaxDV_arr_index], MaxDV_index, MaxDV_ratio, array_names[MaxDV_ratio_arr_index], MaxDV_ratio_index);
+        else
+            printf("%16.9g | %20s | %16.9g | %20s\n", MaxDV, "--", MaxDV_ratio, "--");
+    }
+    else {
+        printf("%16s | %20s | %16s | %20s\n", "--", "--", "--", "--");
+    }
+    print_MaxDV = false;
 }
 
 int main(int argc, char ** argv){
@@ -4317,10 +4553,10 @@ int main(int argc, char ** argv){
 
 #ifdef SIMULATOR
     //printf("%-14sInstCount \tChecksum\n", "Loop");
-    printf("%-14s | %-22s | %-16s | %-16s\n", "Loop", "InstCount", "Checksum", "Checksum(Hex)");
+    printf("%-14s | %-22s | %-16s | %-16s | %-16s | %-20s | %-16s | %-20s\n", "Loop", "InstCount", "Checksum", "Checksum(Hex)", "Max Diff-Value", "ValueIDX", "Max Diff-Ratio", "RatioIDX");
 #else
     //printf("%-14sTime(sec) \tChecksum\n", "Loop");
-    printf("%-14s | %-22s | %-16s | %-16s\n", "Loop", "Time(sec)", "Checksum", "Checksum(Hex)");
+    printf("%-14s | %-22s | %-16s | %-16s | %-16s | %-20s | %-16s | %-20s\n", "Loop", "Time(sec)", "Checksum", "Checksum(Hex)", "Max Diff-Value", "ValueIDX", "Max Diff-Ratio", "RatioIDX");
 #endif
 
     for (int i = 0; i < num_loops; i++) {
