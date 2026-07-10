@@ -591,11 +591,10 @@ real_t s131(struct args_t * func_args)
 {
 //    global data flow analysis
 //    forward substitution
-// [TSVC RVV] weak test:
-//   the labeled "forward substitution" (m=1) is trivial for a modern compiler, but
-//   the loop still poses a real question: a[i]=a[i+1]+b[i] reads a[i+1] one iteration
-//   before it is overwritten -- a FORWARD distance-1 anti-dependence (WAR), safe to
-//   vectorize only if the compiler classifies it as anti (not flow/recurrence).
+// [TSVC RVV] sound (easy but genuine):
+//   tests global data-flow -- the compiler must read m=1 across basic blocks to learn
+//   the a[i+m] distance; only then can it vectorize and handle the resulting forward
+//   distance-1 anti-dependence. easy for modern compilers, but a real capability, not a defect.
 
     initialise_arrays("s131");
     BENCH_START(func_args);
