@@ -2632,10 +2632,9 @@ real_t s242_tuned(struct args_t * func_args)
 {
 
 //    node splitting
-//    Mathematically equivalent but different result due to different operation order
-// [TSVC RVV] mislabeled:
-//   comment says node-splitting, but a[i]=a[i-1]+... is just a running total (recurrence);
-//   what it really needs is a prefix-scan, not node-splitting.
+// [TSVC RVV] recurrence, partially vectorizable:
+//   split the statement -- t[i]=s1+s2+b[i]+c[i]+d[i] vectorizes (distribute/node-split),
+//   leaving the scan a[i]=a[i-1]+t[i]. both transforms apply.
 
     initialise_arrays("s242");
     BENCH_START(func_args);

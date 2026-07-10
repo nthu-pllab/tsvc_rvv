@@ -1279,9 +1279,9 @@ real_t s242(struct args_t * func_args)
 {
 
 //    node splitting
-// [TSVC RVV] mislabeled:
-//   comment says node-splitting, but a[i]=a[i-1]+... is just a running total (recurrence);
-//   what it really needs is a prefix-scan, not node-splitting.
+// [TSVC RVV] recurrence, partially vectorizable:
+//   split the statement -- t[i]=s1+s2+b[i]+c[i]+d[i] vectorizes (distribute/node-split),
+//   leaving the scan a[i]=a[i-1]+t[i]. both transforms apply.
 
     struct{real_t a;real_t b;} * x = func_args->arg_info;
     real_t s1 = x->a;
@@ -1293,14 +1293,6 @@ real_t s242(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1,5); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             a[i] = a[i - 1] + s1 + s2 + b[i] + c[i] + d[i];
-
-            // a[i] = s1 + s2 + b[i] + c[i] + d[i] + a[i - 1];
-            // or
-            // a[i] = a[i - 1] + (s1 + s2 + b[i] + c[i] + d[i]);
-            // wcwang: 
-            // By this way, checksum of the vectorized version (version 1) can be aligned 
-            // with the scalar version without converting part of float operations
-            // into integer operations.
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
