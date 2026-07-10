@@ -2121,7 +2121,7 @@ real_t s1221_tuned(struct args_t * func_args)
 {
 
 //    run-time symbolic resolution
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (wrong):
 //   comment says "run-time symbolic", but the distance is a plain constant (4).
 //   what it really tests: a distance-4 recurrence, vectorizable when VL<=4.
 
@@ -2632,7 +2632,7 @@ real_t s242_tuned(struct args_t * func_args)
 {
 
 //    node splitting
-// [TSVC RVV] recurrence -- more than node-splitting:
+// [TSVC RVV] label mismatch (partial):
 //   a[i]=a[i-1]+s1+s2+b[i]+c[i]+d[i]. vectorizing takes scalar-expansion (t->t[i]) +
 //   distribution + node-split to isolate t[i]=s1+s2+b[i]+c[i]+d[i] (vectorizable), then a
 //   scan for a[i]=a[i-1]+t[i]. the sole "node splitting" label is insufficient.
@@ -2706,7 +2706,7 @@ real_t s243_tuned(struct args_t * func_args)
 
 //    node splitting
 //    false dependence cycle breaking
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (wrong):
 //   the "dependence cycle" is fake -- one store is dead and drops out, so no
 //   node-splitting is needed (unlike s244, where it is real).
 
@@ -2867,7 +2867,7 @@ real_t s2244_tuned(struct args_t * func_args)
 
 //    node splitting
 //    cycle with ture and anti dependency
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (wrong):
 //   comment says a true+anti cycle, but a is only written (never read here),
 //   so it is a plain write-after-write, not a cycle.
 
@@ -3083,7 +3083,7 @@ real_t s3251_tuned(struct args_t * func_args)
 
 //    scalar and array expansion
 //    scalar expansion
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (absent):
 //   comment says scalar expansion, but there is no scalar and the loop already
 //   vectorizes as-is (nothing to transform). added in the C port; not in the Fortran.
 
@@ -3839,7 +3839,7 @@ real_t s2275_tuned(struct args_t * func_args)
 {
 
 //    loop distribution is needed to be able to interchange
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (absent):
 //   the recurrence that would force an interchange (see s275) is gone -- the body is
 //   plain element-wise. added in the C port; not in the original Fortran.
 
@@ -4440,7 +4440,7 @@ real_t s1281_tuned(struct args_t * func_args)
 
 //    crossing thresholds
 //    index set splitting
-// [TSVC RVV] mislabeled:
+// [TSVC RVV] label mismatch (absent):
 //   comment is copied from s281 ("reverse access"), but this reads a[i] forward --
 //   no reversal, fully parallel. added in the C port; not in the original Fortran.
 
