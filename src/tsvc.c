@@ -591,10 +591,6 @@ real_t s131(struct args_t * func_args)
 {
 //    global data flow analysis
 //    forward substitution
-// [TSVC RVV] sound (easy but genuine):
-//   tests global data-flow -- the compiler must read m=1 across basic blocks to learn
-//   the a[i+m] distance; only then can it vectorize and handle the resulting forward
-//   distance-1 anti-dependence. easy for modern compilers, but a real capability, not a defect.
 
     initialise_arrays("s131");
     BENCH_START(func_args);
@@ -617,9 +613,6 @@ real_t s132(struct args_t * func_args)
 {
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
-// [TSVC RVV] weak test:
-//   j,k are constants, so the "ambiguous subscripts" fold to plainly-different
-//   columns (no dependence). trivial for a modern compiler.
 
     initialise_arrays("s132");
     BENCH_START(func_args);
@@ -3196,9 +3189,6 @@ real_t s431(struct args_t * func_args)
 
 //    parameters
 //    parameter statement
-// [TSVC RVV] weak test:
-//   the parameter folds to k=0, leaving a[i]+=b[i] (no dependence). the "parameter
-//   propagation" challenge is trivial today.
 
     int k1=1;
     int k2=2;
