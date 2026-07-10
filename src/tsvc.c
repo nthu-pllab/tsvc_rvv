@@ -591,10 +591,9 @@ real_t s131(struct args_t * func_args)
 {
 //    global data flow analysis
 //    forward substitution
-// [TSVC RVV] sound (tier-2 boundary):
-//   forward-subst of m=1 is stale (const-prop is universal now), BUT a forcing
-//   distance-1 anti-dep residual (a[i]=a[i+1]+b[i]) keeps it a valid test.
-//   original (m=1 hardcoded in 1988), NOT translation.
+// [TSVC RVV] weak test:
+//   the labeled "forward substitution" (m=1) is trivial for a modern compiler, but
+//   the loop still tests something real: a distance-1 backward dependency.
 
     initialise_arrays("s131");
     BENCH_START(func_args);
@@ -617,10 +616,9 @@ real_t s132(struct args_t * func_args)
 {
 //    global data flow analysis
 //    loop with multiple dimension ambiguous subscripts
-// [TSVC RVV] sound-degraded (tier-2):
-//   j,k are hardcoded constants -> const-prop gives different columns
-//   (aa[i][j] vs aa[i-1][k]), no dependence (obstacle nonforcing).
-//   original-stale (const-prop universal), NOT translation.
+// [TSVC RVV] weak test:
+//   j,k are constants, so the "ambiguous subscripts" fold to plainly-different
+//   columns (no dependence). trivial for a modern compiler.
 
     initialise_arrays("s132");
     BENCH_START(func_args);
@@ -865,10 +863,10 @@ real_t s173(struct args_t * func_args)
 {
 //    symbolics
 //    expression in loop bounds and subscripts
-// [TSVC RVV] sound-degraded (tier-2):
-//   symbolic disjointness challenge intact, but TSVC_2 froze the 1988 runtime arg n
-//   as the macro LEN_1D (k=n/2 -> LEN_1D/2) -> a const-fold path bypasses the symbolic
-//   reasoning (discriminativeness decay; provenance: translation).
+// [TSVC RVV] weak test:
+//   meant to test symbolic-subscript reasoning, but the C port fixed the size to a
+//   constant (LEN_1D), so a compiler can just constant-fold instead.
+//   (in the original Fortran, n was a run-time argument.)
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -942,10 +940,9 @@ real_t s176(struct args_t * func_args)
 
 //    symbolics
 //    convolution
-// [TSVC RVV] perf deviation (not a defect):
-//   repo shrank the convolution window LEN_1D/2 -> LEN_1D/16 for simulation tractability.
-//   challenge (convolution) and class (sound) unchanged;
-//   measured numbers deviate from TSVC_2 -- disclose.
+// [TSVC RVV] modified for speed:
+//   the convolution window was shrunk (LEN_1D/2 -> LEN_1D/16) so it runs under the
+//   simulator. not a bug, but its timing no longer matches stock TSVC_2.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1065,8 +1062,8 @@ real_t s1221(struct args_t * func_args)
 
 //    run-time symbolic resolution
 // [TSVC RVV] mislabeled:
-//   distance is the constant 4 (not run-time symbolic) -> label-drift.
-//   true challenge = constant-distance-4 recurrence, vectorizable @VF<=4. (see lvp_sweep.json)
+//   comment says "run-time symbolic", but the distance is a plain constant (4).
+//   what it really tests: a distance-4 recurrence, vectorizable when VL<=4.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1089,7 +1086,7 @@ real_t s222(struct args_t * func_args)
 
 //    loop distribution
 //    partial loop vectorization, recurrence in middle
-// [TSVC RVV] as-shipped defective, repo repaired (fork):
+// [TSVC RVV] fixed here (was defective in TSVC_2):
 //   restored to the ORIGINAL Fortran semantics. Maleki's C port (kept by TSVC_2) degraded the middle
 //    statement to e[i]=e[i-1]*e[i-1] (disconnected from a,b): that made the a round-trip cancel exactly (a
 //    no-op) and left the checksum (sum_a+sum_b) blind to the only written array. Original middle statement
@@ -1289,8 +1286,8 @@ real_t s242(struct args_t * func_args)
 
 //    node splitting
 // [TSVC RVV] mislabeled:
-//   not node-splitting -- a[i]=a[i-1]+s1+s2+... is a first-order linear recurrence;
-//   true challenge = scan.
+//   comment says node-splitting, but a[i]=a[i-1]+... is just a running total (recurrence);
+//   what it really needs is a prefix-scan, not node-splitting.
 
     struct{real_t a;real_t b;} * x = func_args->arg_info;
     real_t s1 = x->a;
@@ -1326,8 +1323,8 @@ real_t s243(struct args_t * func_args)
 //    node splitting
 //    false dependence cycle breaking
 // [TSVC RVV] mislabeled:
-//   false cycle -- a within-iteration dead store dissolved by basic DSE (asm-verified);
-//   no node-split needed (contrast s244, which survives DSE).
+//   the "dependence cycle" is fake -- one store is dead and drops out, so no
+//   node-splitting is needed (unlike s244, where it is real).
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1396,8 +1393,8 @@ real_t s2244(struct args_t * func_args)
 //    node splitting
 //    cycle with ture and anti dependency
 // [TSVC RVV] mislabeled:
-//   a is write-only across both statements -> pure WAW output-dependence,
-//   not a true+anti cycle.
+//   comment says a true+anti cycle, but a is only written (never read here),
+//   so it is a plain write-after-write, not a cycle.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1466,9 +1463,9 @@ real_t s2251(struct args_t * func_args)
 
 //    scalar and array expansion
 //    scalar expansion
-// [TSVC RVV] as-shipped untestable:
-//   TSVC_2 dropped this loop's array init (uninitialized reads); repo restored the init.
-//   loop body is sound (scalar expansion, wrap-around s carries prev iter).
+// [TSVC RVV] fixed here (was untestable in TSVC_2):
+//   TSVC_2 shipped this loop without initializing its array (it read garbage);
+//   this repo restored the init. the loop itself is fine.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1493,8 +1490,8 @@ real_t s3251(struct args_t * func_args)
 //    scalar and array expansion
 //    scalar expansion
 // [TSVC RVV] mislabeled:
-//   no scalar present; under statement-wise whole-vector execution the loop is
-//   legal as-written (zero-rung ladder). port-added variant (not in 1988 Fortran).
+//   comment says scalar expansion, but there is no scalar and the loop already
+//   vectorizes as-is (nothing to transform). added in the C port; not in the Fortran.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1852,9 +1849,8 @@ real_t s2275(struct args_t * func_args)
 
 //    loop distribution is needed to be able to interchange
 // [TSVC RVV] mislabeled:
-//   the interchange-forcing recurrence (cf s275) was dropped -> body is element-wise;
-//   only imperfect-nest distribution applies, interchange not forced.
-//   port-added variant (not in 1988 Fortran).
+//   the recurrence that would force an interchange (see s275) is gone -- the body is
+//   plain element-wise. added in the C port; not in the original Fortran.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -2139,8 +2135,8 @@ real_t s1281(struct args_t * func_args)
 //    index set splitting
 //    reverse data access
 // [TSVC RVV] mislabeled:
-//   reads a[i] FORWARD (no reversal, cf s281) -> fully parallel, no crossing threshold.
-//   port-added variant (not in 1988 Fortran).
+//   comment is copied from s281 ("reverse access"), but this reads a[i] forward --
+//   no reversal, fully parallel. added in the C port; not in the original Fortran.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -2631,7 +2627,7 @@ real_t s13110(struct args_t * func_args)
 
 //    reductions
 //    max reduction, 2 dimensions
-// [TSVC RVV] as-shipped corrupt (byte-identical duplicate of s3110), repo repaired (fork):
+// [TSVC RVV] fixed here (was a duplicate in TSVC_2):
 //   Maleki's s13110 was a max-only reduction mislabeled with s3110's
 //    "index reduction" comment; TSVC_2 "fixed" it toward the comment (added xindex/yindex), making it a
 //    byte-identical DUPLICATE of s3110. We restore a correct, distinct 2D max-reduction: comment, loop, and
@@ -3199,10 +3195,9 @@ real_t s431(struct args_t * func_args)
 
 //    parameters
 //    parameter statement
-// [TSVC RVV] sound-degraded (tier-2):
-//   PARAMETER k=2*k1-k2=0 folds to a[i]+=b[i] (no dep); the const-prop-through-
-//   named-constant challenge is stale (universal now).
-//   original (Fortran PARAMETER = compile-time by language), NOT translation-frozen.
+// [TSVC RVV] weak test:
+//   the parameter folds to k=0, leaving a[i]+=b[i] (no dependence). the "parameter
+//   propagation" challenge is trivial today.
 
     int k1=1;
     int k2=2;
@@ -3864,9 +3859,8 @@ real_t vpvts(struct args_t * func_args)
 //    control loops
 //    vector plus vector times scalar
 // [TSVC RVV] defective:
-//   scalar 's' read via *(int*)func_args->arg_info type-puns a float scalar as int
-//   (wrong value). control baseline -> vectorizes regardless; value-quirk only,
-//   does not affect the LVP ladder.
+//   the scalar 's' is read with the wrong type (int bits of a float) -> wrong value.
+//   harmless for this control-baseline loop (it vectorizes either way).
 
     real_t s = *(int*)func_args->arg_info;
 
