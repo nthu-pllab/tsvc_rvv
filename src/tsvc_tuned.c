@@ -3096,29 +3096,21 @@ real_t s3251_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        a[LEN_1D-1] = b[LEN_1D-2] + c[LEN_1D-2];
-        size_t avl = LEN_1D - 2;
-        size_t base = LEN_1D - 1;
+        size_t avl = LEN_1D - 1, base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            base -= vl;
-
-            vfloat32m8_t vb_l1 = __riscv_vle32_v_f32m8(&b[base-1], vl);
-            vfloat32m8_t vc_l1 = __riscv_vle32_v_f32m8(&c[base-1], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base], vl);
             vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base], vl);
             vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base], vl);
-            vfloat32m8_t va = __riscv_vfadd_vv_f32m8(vb_l1, vc_l1, vl);
-            __riscv_vse32_v_f32m8(&a[base], va, vl);
-            vfloat32m8_t vb = __riscv_vfmul_vv_f32m8(vc, ve, vl);
-            __riscv_vse32_v_f32m8(&b[base], vb, vl);
+            vfloat32m8_t va1 = __riscv_vfadd_vv_f32m8(vb, vc, vl);
+            __riscv_vse32_v_f32m8(&a[base + 1], va1, vl);
+            vfloat32m8_t vbn = __riscv_vfmul_vv_f32m8(vc, ve, vl);
+            __riscv_vse32_v_f32m8(&b[base], vbn, vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);
             vfloat32m8_t vd = __riscv_vfmul_vv_f32m8(va, ve, vl);
             __riscv_vse32_v_f32m8(&d[base], vd, vl);
-
-            avl -= vl;
+            base += vl; avl -= vl;
         }
-        b[0] = c[0] * e[0];
-        d[0] = a[0] * e[0];
-
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
