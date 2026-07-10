@@ -2161,9 +2161,10 @@ real_t s222_tuned(struct args_t * func_args)
 
 //    loop distribution
 //    partial loop vectorization, recurrence in middle
-// [TSVC RVV] fixed here (was defective in TSVC_2):
-//   the C port broke the middle statement so the checksum ignored the result;
-//   this repo restored the original Fortran computation.
+// [TSVC RVV] differs from TSVC_2:
+//   TSVC_2's middle statement (e[i]=e[i-1]*e[i-1]) makes the two a-updates cancel, so the checksum
+//   does not reflect the loop's result; this repo uses the original 1988 Fortran statement
+//   (b[i]=b[i-1]*b[i-1]*a[i]), keeping it a genuine partial-vec test.
 
     initialise_arrays("s222");
     BENCH_START(func_args);
@@ -3017,9 +3018,9 @@ real_t s2251_tuned(struct args_t * func_args)
 
 //    scalar and array expansion
 //    scalar expansion
-// [TSVC RVV] fixed here (was untestable in TSVC_2):
-//   TSVC_2 shipped this loop without initializing its array (it read garbage);
-//   this repo restored the init. the loop itself is fine.
+// [TSVC RVV] differs from TSVC_2:
+//   TSVC_2 does not initialize this loop's array (so it reads unspecified values);
+//   this repo adds the initialization. the loop body is unchanged.
 
     initialise_arrays("s2251");
     BENCH_START(func_args);
@@ -5614,9 +5615,9 @@ real_t s13110_tuned(struct args_t * func_args)
 
 //    reductions
 //    max reduction, 2 dimensions (no index) -- distinct from s3110's argmax
-// [TSVC RVV] fixed here (was a duplicate in TSVC_2):
-//   TSVC_2 made this byte-identical to s3110; this repo restored a distinct
-//   max-only reduction.
+// [TSVC RVV] differs from TSVC_2:
+//   TSVC_2's s13110 is byte-identical to s3110; this repo uses a distinct 2D max-only
+//   reduction (matching the "max reduction, no index" label).
 
     initialise_arrays("s13110");
     BENCH_START(func_args);

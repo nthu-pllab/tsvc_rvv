@@ -1080,13 +1080,13 @@ real_t s222(struct args_t * func_args)
 
 //    loop distribution
 //    partial loop vectorization, recurrence in middle
-// [TSVC RVV] fixed here (was defective in TSVC_2):
-//   restored to the ORIGINAL Fortran semantics. Maleki's C port (kept by TSVC_2) degraded the middle
-//    statement to e[i]=e[i-1]*e[i-1] (disconnected from a,b): that made the a round-trip cancel exactly (a
-//    no-op) and left the checksum (sum_a+sum_b) blind to the only written array. Original middle statement
-//    b[i]=b[i-1]*b[i-1]*a[i] MUTATES b between the two a-statements, so a does NOT cancel; it is a genuine
-//    partial-vec test (distribute: vec S1 | scalar S2 recurrence | vec S3). The recurrence is a squaring map,
-//    so the init keeps |b|<=1 (b=1) to stay bounded -- randomized-init differential testing must respect this.
+// [TSVC RVV] differs from TSVC_2:
+//   this repo uses the original 1988 Fortran middle statement b[i]=b[i-1]*b[i-1]*a[i], which mutates b
+//   between the two a-statements (so a does not cancel) -- a genuine partial-vec test (distribute:
+//   vec S1 | scalar S2 recurrence | vec S3). TSVC_2's C port uses e[i]=e[i-1]*e[i-1] (disconnected from
+//   a,b); under it the two a-statements cancel, so the checksum (sum_a+sum_b) does not reflect the result.
+//   the recurrence is a squaring map, so init keeps |b|<=1 (b=1) to stay bounded; randomized-init
+//   differential testing must respect this.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1457,9 +1457,9 @@ real_t s2251(struct args_t * func_args)
 
 //    scalar and array expansion
 //    scalar expansion
-// [TSVC RVV] fixed here (was untestable in TSVC_2):
-//   TSVC_2 shipped this loop without initializing its array (it read garbage);
-//   this repo restored the init. the loop itself is fine.
+// [TSVC RVV] differs from TSVC_2:
+//   TSVC_2 does not initialize this loop's array (so it reads unspecified values);
+//   this repo adds the initialization. the loop body is unchanged.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -2621,11 +2621,11 @@ real_t s13110(struct args_t * func_args)
 
 //    reductions
 //    max reduction, 2 dimensions
-// [TSVC RVV] fixed here (was a duplicate in TSVC_2):
-//   Maleki's s13110 was a max-only reduction mislabeled with s3110's
-//    "index reduction" comment; TSVC_2 "fixed" it toward the comment (added xindex/yindex), making it a
-//    byte-identical DUPLICATE of s3110. We restore a correct, distinct 2D max-reduction: comment, loop, and
-//    checksum all agree (no index). Standard TSVC_2's s13110 == s3110 (duplicate); ours is the intended max-only.
+// [TSVC RVV] differs from TSVC_2:
+//   in the 2011 C port, s13110 was a max-only reduction carrying s3110's "index reduction" comment;
+//    TSVC_2 aligned the code to that comment (added xindex/yindex), so its s13110 is byte-identical
+//    to s3110. this repo uses a distinct 2D max-only reduction where comment, loop, and checksum agree
+//    (no index) -- the intended max-only variant.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
