@@ -1843,7 +1843,7 @@ real_t s176_tuned(struct args_t * func_args)
 //    convolution
 // [TSVC RVV] modified for speed:
 //   the convolution window was shrunk (LEN_1D/2 -> LEN_1D/16) so it runs under the
-//   simulator. not a bug, but its timing no longer matches stock TSVC_2.
+//   simulator. not a bug, but its timing no longer matches TSVC_2.
 
     initialise_arrays("s176");
     BENCH_START(func_args);
