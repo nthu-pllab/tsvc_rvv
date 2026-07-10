@@ -2632,9 +2632,10 @@ real_t s242_tuned(struct args_t * func_args)
 {
 
 //    node splitting
-// [TSVC RVV] recurrence, partially vectorizable:
-//   split the statement -- t[i]=s1+s2+b[i]+c[i]+d[i] vectorizes (distribute/node-split),
-//   leaving the scan a[i]=a[i-1]+t[i]. both transforms apply.
+// [TSVC RVV] recurrence -- more than node-splitting:
+//   a[i]=a[i-1]+s1+s2+b[i]+c[i]+d[i]. vectorizing takes scalar-expansion (t->t[i]) +
+//   distribution + node-split to isolate t[i]=s1+s2+b[i]+c[i]+d[i] (vectorizable), then a
+//   scan for a[i]=a[i-1]+t[i]. the sole "node splitting" label is insufficient.
 
     initialise_arrays("s242");
     BENCH_START(func_args);
