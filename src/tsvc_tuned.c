@@ -2706,10 +2706,6 @@ real_t s243_tuned(struct args_t * func_args)
 
 //    node splitting
 //    false dependence cycle breaking
-// [TSVC RVV] node-split (real anti-dep cycle):
-//   S3 reads a[i+1], which S1 overwrites next iteration -- an anti-dependence from
-//   a[i+1] back to the first a[i] that closes the cycle S1->S2->S3->S1. break it by
-//   node-splitting: preload a[i+1] into a temp before S1 overwrites it -> vectorizable.
 
     initialise_arrays("s243");
     BENCH_START(func_args);
