@@ -3836,9 +3836,9 @@ real_t s2275_tuned(struct args_t * func_args)
 {
 
 //    loop distribution is needed to be able to interchange
-// [TSVC RVV] label mismatch (absent):
-//   the recurrence that would force an interchange (see s275) is gone -- the body is
-//   plain element-wise. added in the C port; not in the original Fortran.
+// [TSVC RVV] profitability -- interchange for locality:
+//   aa[j][i] is column-strided in inner-j; distribution (peel a[i]) then interchange
+//   makes it unit-stride (i inner). legal as-written; the transform is for locality.
 
     initialise_arrays("s2275");
     BENCH_START(func_args);
@@ -3873,6 +3873,25 @@ real_t s2275_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
+#if XFORM_STAGE >= 2  /* stage 2: distributed + interchanged */
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int j = 0; j < LEN_2D; j++)
+            for (int i = 0; i < LEN_2D; i++)
+                aa[j][i] = aa[j][i] + bb[j][i] * cc[j][i];
+        for (int i = 0; i < LEN_2D; i++)
+            a[i] = b[i] + c[i] * d[i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#elif XFORM_STAGE >= 1  /* stage 1: distributed */
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++)
+            for (int j = 0; j < LEN_2D; j++)
+                aa[j][i] = aa[j][i] + bb[j][i] * cc[j][i];
+        for (int i = 0; i < LEN_2D; i++)
+            a[i] = b[i] + c[i] * d[i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: as-written */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < LEN_2D; j++) {
@@ -3882,6 +3901,7 @@ real_t s2275_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s2275");

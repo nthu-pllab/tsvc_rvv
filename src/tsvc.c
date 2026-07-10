@@ -1833,9 +1833,9 @@ real_t s2275(struct args_t * func_args)
 {
 
 //    loop distribution is needed to be able to interchange
-// [TSVC RVV] label mismatch (absent):
-//   the recurrence that would force an interchange (see s275) is gone -- the body is
-//   plain element-wise. added in the C port; not in the original Fortran.
+// [TSVC RVV] profitability -- interchange for locality:
+//   aa[j][i] is column-strided in inner-j; distribution (peel a[i]) then interchange
+//   makes it unit-stride (i inner). legal as-written; the transform is for locality.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
