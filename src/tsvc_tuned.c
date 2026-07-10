@@ -3035,34 +3035,32 @@ real_t s2251_tuned(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef LADDER  /* intrinsic (benchmark) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        /* scalar-expansion + distance-1 slide, distributed: the a-loop reads ORIGINAL b before the b-loop overwrites it */
-        a[0] = (real_t)0.0;
-        size_t avl = LEN_1D - 1, base = 0;
+        /* scalar-expansion via slide: s[i]=b[i-1]+c[i-1], carried by vfslide1up (scalar carry across chunks) */
+        real_t carry = (real_t)0.0;   /* s[0] = 0 */
+        size_t avl = LEN_1D, base = 0;
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[base],     vl);
-            vfloat32m8_t vc = __riscv_vle32_v_f32m8(&c[base],     vl);
-            vfloat32m8_t ve = __riscv_vle32_v_f32m8(&e[base + 1], vl);
-            vfloat32m8_t va = __riscv_vfmul_vv_f32m8(__riscv_vfadd_vv_f32m8(vb, vc, vl), ve, vl);
-            __riscv_vse32_v_f32m8(&a[base + 1], va, vl);
-            base += vl; avl -= vl;
-        }
-        avl = LEN_1D; base = 0;
-        while (avl > 0) {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[base], vl);
-            __riscv_vse32_v_f32m8(&b[base], __riscv_vfadd_vv_f32m8(va, vd, vl), vl);
+            vfloat32m8_t vsc = __riscv_vfadd_vv_f32m8(__riscv_vle32_v_f32m8(&b[base], vl),
+                                                      __riscv_vle32_v_f32m8(&c[base], vl), vl);
+            vfloat32m8_t vs  = __riscv_vfslide1up_vf_f32m8(vsc, carry, vl);
+            vfloat32m8_t va  = __riscv_vfmul_vv_f32m8(vs, __riscv_vle32_v_f32m8(&e[base], vl), vl);
+            __riscv_vse32_v_f32m8(&a[base], va, vl);
+            __riscv_vse32_v_f32m8(&b[base], __riscv_vfadd_vv_f32m8(va, __riscv_vle32_v_f32m8(&d[base], vl), vl), vl);
+            carry = __riscv_vfmv_f_s_f32m8_f32(__riscv_vslidedown_vx_f32m8(vsc, vl - 1, vl));
             base += vl; avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
-#if XFORM_STAGE >= 1  /* stage 1: scalar-expansion + slide */
+#if XFORM_STAGE >= 1  /* stage 1: scalar expansion */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        a[0] = (real_t)0.0;
-        for (int i = 1; i < LEN_1D; i++) a[i] = (b[i-1]+c[i-1]) * e[i];
-        for (int i = 0; i < LEN_1D; i++) b[i] = a[i]+d[i];
+        real_t s = (real_t)0.0;
+        for (int i = 0; i < LEN_1D; i++) {
+            real_t sc = b[i] + c[i];   /* capture original b[i] before the store below */
+            a[i] = s * e[i];
+            b[i] = a[i] + d[i];
+            s = sc;                    /* first-order recurrence: compiler vector-register-expands + slides */
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
