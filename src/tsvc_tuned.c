@@ -2733,7 +2733,7 @@ real_t s243_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
-#if XFORM_STAGE >= 1  /* stage 1: node-split -- scalar temp holds a[i+1], breaking the S1->S2->S3->S1 anti-dep cycle (compiler scalar-expands t) */
+#if XFORM_STAGE >= 1  /* stage 1: node-split */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             real_t t = a[i+1];
