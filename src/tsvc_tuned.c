@@ -1144,7 +1144,9 @@ real_t s131_tuned(struct args_t * func_args)
 //    forward substitution
 // [TSVC RVV] weak test:
 //   the labeled "forward substitution" (m=1) is trivial for a modern compiler, but
-//   the loop still tests something real: a distance-1 backward dependency.
+//   the loop still poses a real question: a[i]=a[i+1]+b[i] reads a[i+1] one iteration
+//   before it is overwritten -- a FORWARD distance-1 anti-dependence (WAR), safe to
+//   vectorize only if the compiler classifies it as anti (not flow/recurrence).
 
     initialise_arrays("s131");
     BENCH_START(func_args);
