@@ -859,8 +859,8 @@ real_t s173(struct args_t * func_args)
 //    expression in loop bounds and subscripts
 // [TSVC RVV] weak test:
 //   meant to test symbolic-subscript reasoning, but the C port fixed the size to a
-//   constant (LEN_1D), so a compiler can just constant-fold instead.
-//   (in the original Fortran, n was a run-time argument.)
+//   constant (LEN_1D), so the write/read disjointness follows by constant-folding
+//   instead of the symbolic relation. (in the original Fortran, n was a run-time argument.)
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -1474,8 +1474,9 @@ real_t s3251(struct args_t * func_args)
 //    scalar and array expansion
 //    scalar expansion
 // [TSVC RVV] label mismatch (absent):
-//   comment says scalar expansion, but there is no scalar and the loop already
-//   vectorizes as-is (nothing to transform). added in the C port; not in the Fortran.
+//   comment says scalar expansion, but there is no scalar; under statement-wise
+//   vector execution the loop is legal as-written (no transform of any class needed).
+//   added in the C port; not in the Fortran.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);
@@ -3841,7 +3842,7 @@ real_t vpvts(struct args_t * func_args)
 //    vector plus vector times scalar
 // [TSVC RVV] defective:
 //   the scalar 's' is read with the wrong type (int bits of a float) -> wrong value.
-//   harmless for this control-baseline loop (it vectorizes either way).
+//   a content defect, but it does not change the loop's structure (a control-baseline saxpy).
 
     real_t s = *(int*)func_args->arg_info;
 
