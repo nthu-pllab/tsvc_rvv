@@ -2418,6 +2418,27 @@ real_t s233_tuned(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* ladder (scalar) */
+#if XFORM_STAGE >= 2  /* stage 2: distributed + interchanged (aa loop) */
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int j = 1; j < LEN_2D; j++)
+            for (int i = 1; i < LEN_2D; i++)
+                aa[j][i] = aa[j-1][i] + cc[j][i];
+        for (int i = 1; i < LEN_2D; i++)
+            for (int j = 1; j < LEN_2D; j++)
+                bb[j][i] = bb[j][i-1] + cc[j][i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#elif XFORM_STAGE >= 1  /* stage 1: distributed */
+    for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
+        for (int i = 1; i < LEN_2D; i++)
+            for (int j = 1; j < LEN_2D; j++)
+                aa[j][i] = aa[j-1][i] + cc[j][i];
+        for (int i = 1; i < LEN_2D; i++)
+            for (int j = 1; j < LEN_2D; j++)
+                bb[j][i] = bb[j][i-1] + cc[j][i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: as-written */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 1; j < LEN_2D; j++) {
@@ -2429,6 +2450,7 @@ real_t s233_tuned(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s233");
