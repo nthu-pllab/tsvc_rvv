@@ -5633,7 +5633,7 @@ real_t s13110_tuned(struct args_t * func_args)
 //    reductions
 //    max reduction, 2 dimensions (no index) -- distinct from s3110's argmax
 // [TSVC RVV] differs from TSVC_2:
-//   TSVC_2's s13110 is byte-identical to s3110; this repo uses a distinct 2D max-only
+//   TSVC_2's s13110 is a duplicate of s3110; this repo uses a distinct 2D max-only
 //   reduction (matching the "max reduction, no index" label).
 
     initialise_arrays("s13110");

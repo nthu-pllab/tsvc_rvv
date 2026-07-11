@@ -2614,8 +2614,8 @@ real_t s13110(struct args_t * func_args)
 //    max reduction, 2 dimensions
 // [TSVC RVV] differs from TSVC_2:
 //   in the 2011 C port, s13110 was a max-only reduction carrying s3110's "index reduction" comment;
-//    TSVC_2 aligned the code to that comment (added xindex/yindex), so its s13110 is byte-identical
-//    to s3110. this repo uses a distinct 2D max-only reduction where comment, loop, and checksum agree
+//    TSVC_2 aligned the code to that comment (added xindex/yindex), so its s13110 is a duplicate of
+//    s3110. this repo uses a distinct 2D max-only reduction where comment, loop, and checksum agree
 //    (no index) -- the intended max-only variant.
 
     initialise_arrays(__func__);
