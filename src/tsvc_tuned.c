@@ -8363,27 +8363,25 @@ real_t vbor_tuned(struct args_t * func_args)
             vfloat32m2_t ve1 = __riscv_vle32_v_f32m2(ptr_e, vl);
             vfloat32m2_t vf1 = __riscv_vle32_v_f32m2(ptr_f, vl);
 
-            /* factor out the leading var per line and share nested pairwise sums:
-               a1=a*S2(b,c,d,e,f)  b1=b*S2(c,d,e,f)  c1=c*S2(d,e,f)  d1=d*(e*f)
-               where each S2 (sum of pairwise products) contains the next -> build with FMA. */
-            vfloat32m2_t ef    = __riscv_vfmul_vv_f32m2(ve1, vf1, vl);            /* e*f            */
-            vfloat32m2_t sdef  = __riscv_vfmacc_vv_f32m2(ef, vd1, ve1, vl);       /* +d*e           */
-            sdef  = __riscv_vfmacc_vv_f32m2(sdef, vd1, vf1, vl);                  /* +d*f = S2(d,e,f)*/
-            vfloat32m2_t scdef = __riscv_vfmacc_vv_f32m2(sdef, vc1, vd1, vl);     /* +c*d           */
-            scdef = __riscv_vfmacc_vv_f32m2(scdef, vc1, ve1, vl);                 /* +c*e           */
-            scdef = __riscv_vfmacc_vv_f32m2(scdef, vc1, vf1, vl);                 /* +c*f = S2(c..f)*/
-            vfloat32m2_t sbcdef= __riscv_vfmacc_vv_f32m2(scdef, vb1, vc1, vl);    /* +b*c           */
-            sbcdef= __riscv_vfmacc_vv_f32m2(sbcdef, vb1, vd1, vl);                /* +b*d           */
-            sbcdef= __riscv_vfmacc_vv_f32m2(sbcdef, vb1, ve1, vl);                /* +b*e           */
-            sbcdef= __riscv_vfmacc_vv_f32m2(sbcdef, vb1, vf1, vl);                /* +b*f = S2(b..f)*/
+            /* factored, but on independent chains for ILP (op-count parity with autovec but a
+               much shorter critical path -- serializing this hurt the board):
+               S2(d,e,f)=de+df+ef ; sum_c=c*(d+e+f) ; sum_b=b*(c+d+e+f), so each S2 nests. */
+            vfloat32m2_t ef_s = __riscv_vfadd_vv_f32m2(ve1, vf1, vl);            /* e+f              */
+            vfloat32m2_t ef   = __riscv_vfmul_vv_f32m2(ve1, vf1, vl);            /* e*f              */
+            vfloat32m2_t sdef = __riscv_vfmacc_vv_f32m2(ef, vd1, ef_s, vl);      /* ef + d*(e+f)     */
+            vfloat32m2_t t3   = __riscv_vfadd_vv_f32m2(vd1, ef_s, vl);           /* d+e+f            */
+            vfloat32m2_t t4   = __riscv_vfadd_vv_f32m2(vc1, t3, vl);             /* c+d+e+f          */
+            vfloat32m2_t scdef  = __riscv_vfmacc_vv_f32m2(sdef, vc1, t3, vl);    /* sdef + c*(d+e+f) */
+            vfloat32m2_t sbcdef = __riscv_vfmacc_vv_f32m2(scdef, vb1, t4, vl);   /* scdef+ b*(c..f)  */
 
             vfloat32m2_t na1 = __riscv_vfmul_vv_f32m2(va1, sbcdef, vl);
             vfloat32m2_t nb1 = __riscv_vfmul_vv_f32m2(vb1, scdef, vl);
             vfloat32m2_t nc1 = __riscv_vfmul_vv_f32m2(vc1, sdef, vl);
             vfloat32m2_t nd1 = __riscv_vfmul_vv_f32m2(vd1, ef, vl);
 
-            vfloat32m2_t vx = __riscv_vfmul_vv_f32m2(__riscv_vfmul_vv_f32m2(
-                                    __riscv_vfmul_vv_f32m2(na1, nb1, vl), nc1, vl), nd1, vl);
+            vfloat32m2_t vab = __riscv_vfmul_vv_f32m2(na1, nb1, vl);
+            vfloat32m2_t vcd = __riscv_vfmul_vv_f32m2(nc1, nd1, vl);
+            vfloat32m2_t vx  = __riscv_vfmul_vv_f32m2(vab, vcd, vl);             /* (a*b)*(c*d) tree */
             __riscv_vse32_v_f32m2(ptr_x, vx, vl);
 
             ptr_a += vl; ptr_b += vl; ptr_c += vl;
