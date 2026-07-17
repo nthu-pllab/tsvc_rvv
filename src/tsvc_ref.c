@@ -2421,7 +2421,7 @@ real_t s233_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: distributed + interchanged (aa loop) */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged (aa loop) -- profitability: loop is distance-0, stages improve locality */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
@@ -2576,7 +2576,7 @@ real_t s235_ref(struct args_t * func_args)
             }
         }
 #else  /* staged scalar source */
-  #if TRANSFORM_STAGE >= 2  /* stage 2: distributed + interchanged */
+  #if TRANSFORM_STAGE >= 2  /* stage 2: interchanged -- profitability: loop is distance-0, stages improve locality */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -2816,7 +2816,7 @@ real_t s244_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: node-split (WAR) + rename (WAW) */
+#if TRANSFORM_STAGE >= 1  /* stage 1: node-split (WAR) then rename (WAW) -- 2 transforms; residual (does not reach genuine auto-vec) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             real_t a_next = a[i+1];
@@ -3830,7 +3830,7 @@ real_t s275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: interchanged, if-converted */
+#if TRANSFORM_STAGE >= 1  /* stage 1: interchanged (guard left for the compiler to if-convert/mask) */
     for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 0; i < LEN_2D; i++) {
@@ -3898,7 +3898,7 @@ real_t s2275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: distributed + interchanged */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged -- profitability: loop is distance-0, stages improve locality */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
