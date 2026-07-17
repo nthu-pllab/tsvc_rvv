@@ -1682,6 +1682,9 @@ real_t s261(struct args_t * func_args)
 
 //    scalar and array expansion
 //    wrap-around scalar under an if
+// [TSVC RVV] label mismatch (wrong):
+//   comment names array/scalar expansion + wrap-around-under-if; the loop is scalar renaming
+//   (1988 Fortran s261, reused scalar t) -- none of those constructs are present here.
 
     initialise_arrays(__func__);
     BENCH_START(func_args);

@@ -3548,6 +3548,9 @@ real_t s261_ref(struct args_t * func_args)
 
 //    scalar and array expansion
 //    wrap-around scalar under an if
+// [TSVC RVV] label mismatch (wrong):
+//   comment names array/scalar expansion + wrap-around-under-if; the loop is scalar renaming
+//   (1988 Fortran s261, reused scalar t) -- none of those constructs are present here.
 
     initialise_arrays("s261");
     BENCH_START(func_args);
@@ -3577,16 +3580,27 @@ real_t s261_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: reordered */
-    real_t t;
+#if TRANSFORM_STAGE >= 2  /* stage 2: + topological reorder (compute c before a: carried flow on c) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
-            c[i] = c[i] * d[i];
-            a[i] = a[i] + b[i] + c[i-1];
+            real_t t2 = c[i] * d[i];
+            c[i] = t2;
+            real_t t1 = a[i] + b[i];
+            a[i] = t1 + c[i-1];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#elif TRANSFORM_STAGE >= 1  /* stage 1: scalar renaming (reused t -> t1, t2; original order) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        for (int i = 1; i < LEN_1D; ++i) {
+            real_t t1 = a[i] + b[i];
+            a[i] = t1 + c[i-1];
+            real_t t2 = c[i] * d[i];
+            c[i] = t2;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: as-written (reused scalar t) */
     real_t t;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
