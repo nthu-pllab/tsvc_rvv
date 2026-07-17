@@ -298,17 +298,21 @@ real_t s1113_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: node-split */
+#if TRANSFORM_STAGE >= 2  /* stage 2: scalar replacement -- capture a[N/2] in a per-half invariant scalar */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-        {   /* split at the single-point dep a[N/2]: iters up to N/2 read OLD a[N/2], after read NEW */
-            real_t amid = a[LEN_1D/2];
-            for (int i = 0; i <= LEN_1D/2; i++) a[i] = amid + b[i];
-            amid = a[LEN_1D/2];
-            for (int i = LEN_1D/2+1; i < LEN_1D; i++) a[i] = amid + b[i];
-        }
+        real_t amid = a[LEN_1D/2];
+        for (int i = 0; i <= LEN_1D/2; i++)       a[i] = amid + b[i];
+        amid = a[LEN_1D/2];
+        for (int i = LEN_1D/2+1; i < LEN_1D; i++)  a[i] = amid + b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#elif TRANSFORM_STAGE >= 1  /* stage 1: index-set split at the single-point dep i=N/2 */
+    for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
+        for (int i = 0; i <= LEN_1D/2; i++)        a[i] = a[LEN_1D/2] + b[i];
+        for (int i = LEN_1D/2+1; i < LEN_1D; i++)  a[i] = a[LEN_1D/2] + b[i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: as-written */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[LEN_1D/2] + b[i];
