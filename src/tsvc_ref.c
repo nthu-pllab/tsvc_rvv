@@ -5124,17 +5124,7 @@ real_t s314_ref(struct args_t * func_args)
     BENCH_STOP(func_args);
     return x;
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: scalar */
-    real_t x;
-    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
-        x = a[0];
-        for (int i = 0; i < LEN_1D; i++) if (a[i] > x) x = a[i];
-        dummy(a, b, c, d, e, aa, bb, cc, x);
-    }
-
-    BENCH_STOP(func_args);
-    return x;
-#else
+    /* max reduction: distance-0 idiom (vfredmax); no enabling transform needed */
     real_t x;
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         x = a[0];
@@ -5148,7 +5138,6 @@ real_t s314_ref(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return x;
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s314");
@@ -5289,17 +5278,7 @@ real_t s316_ref(struct args_t * func_args)
     BENCH_STOP(func_args);
     return x;
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: scalar */
-    real_t x;
-    for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
-        x = a[0];
-        for (int i = 1; i < LEN_1D; ++i) if (a[i] < x) x = a[i];
-        dummy(a, b, c, d, e, aa, bb, cc, x);
-    }
-
-    BENCH_STOP(func_args);
-    return x;
-#else
+    /* min reduction: distance-0 idiom (vfredmin); no enabling transform needed */
     real_t x;
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         x = a[0];
@@ -5313,7 +5292,6 @@ real_t s316_ref(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return x;
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s316");
