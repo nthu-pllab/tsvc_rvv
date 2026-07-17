@@ -559,7 +559,7 @@ int initialise_arrays(const char* name)
         set_1d_array(b, LEN_1D, one,unit);
     } else if (!strcmp(name, "s256")) {
         set_1d_array(a, LEN_1D, one,unit);
-        set_1d_array(d, LEN_1D, any,frac); // wcwang: d is used in s256 and s256_tuned, but not initialized by the original code.
+        set_1d_array(d, LEN_1D, any,frac); // wcwang: d is used in s256 and s256_ref, but not initialized by the original code.
         set_2d_array(aa, two,unit);
         set_2d_array(bb, one,unit);
     } else if (!strcmp(name, "s257")) {
@@ -1229,7 +1229,7 @@ static const struct { unsigned int flag; const char *name; } tag_names[] = {
     { EQUIVALENCING,        "equivalencing"        },
     { INDIRECT_ADDRESSING,  "indirect_addressing"  },
     { CONTROL_LOOPS,        "control_loops"        },
-    { TUNED,                "tuned"                },
+    { REF,                "ref"                },
 };
 #define NUM_TAGS (int)(sizeof(tag_names) / sizeof(tag_names[0]))
 

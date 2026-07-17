@@ -3,8 +3,8 @@ include ../makefiles/Makefile.defs
 
 COMMON_FILES=dummy.o common.o
 
-tuned_src = tsvc_tuned.c # wcwang: If not added, for GNU build, error "undefined reference to sxxx_tuned"
-TUNED_OBJS = $(tuned_src:.c=.o)
+ref_src = tsvc_ref.c # wcwang: If not added, for GNU build, error "undefined reference to sxxx_ref"
+REF_OBJS = $(ref_src:.c=.o)
 
 BIN_DIR=../bin/$(COMPILER)
 
@@ -12,7 +12,7 @@ libs=-lm
 
 all : $(BIN_DIR)/tsvc_vec $(BIN_DIR)/tsvc_novec
 
-$(BIN_DIR)/tsvc_% : tsvc_%.o $(COMMON_FILES) $(TUNED_OBJS)
+$(BIN_DIR)/tsvc_% : tsvc_%.o $(COMMON_FILES) $(REF_OBJS)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $^ $(libs) -o $@$(SUFFIX)
 

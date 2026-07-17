@@ -115,7 +115,7 @@ void parse_args(int argc, char **argv);
 #define EQUIVALENCING          (1 << 15)
 #define INDIRECT_ADDRESSING    (1 << 16)
 #define CONTROL_LOOPS          (1 << 17)
-#define TUNED                  (1 << 18)
+#define REF                  (1 << 18)
 
 // wcwang: macros for initialization modes
 #define INIT_DEFAULT 'd'

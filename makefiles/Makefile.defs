@@ -15,7 +15,7 @@ else ifdef FAST_MATH
 flags+=$(fast_math_flags)
 endif
 
-# Ladder experiment hook: pass -DLADDER -DXFORM_STAGE=k to select source-transform rungs in tsvc_tuned.c
-# e.g. make ... EXTRA_FLAGS="-DLADDER -DXFORM_STAGE=1"
+# Staged-transformation hook: pass -DSTAGED -DTRANSFORM_STAGE=k to select source-transform stages in tsvc_ref.c
+# e.g. make ... EXTRA_FLAGS="-DSTAGED -DTRANSFORM_STAGE=1"
 flags+=$(EXTRA_FLAGS)
 
