@@ -3371,6 +3371,11 @@ real_t s256_ref(struct args_t * func_args)
 
 //    scalar and array expansion
 //    array expansion
+// [TSVC RVV] stage = loop interchange (distance-1, legality; base scalar 720K -> 62K). Legal
+//   because a[] is i-invariant (recurrence reads only a[0], never written), so the cross-i WAR
+//   anti-dep on a[] is benign -- array-expanding a[] per-i (the "array expansion" named above)
+//   would remove it, but i-invariance means no source expansion is needed, just interchange.
+//   Matches the intrinsic (computes a[] once, then vectorizes aa over i -- same i-invariance).
 
     initialise_arrays("s256");
     BENCH_START(func_args);
