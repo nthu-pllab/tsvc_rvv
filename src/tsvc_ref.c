@@ -1486,6 +1486,10 @@ real_t s1161_ref(struct args_t * func_args)
 
 //    control flow
 //    tests for recognition of loop independent dependences
+// [TSVC RVV] profitability gap (auto-vec vs intrinsic): clang auto-vectorizes only via
+//   distribution (stage 2 -> two passes over the arrays); the intrinsic fuses to ONE masked
+//   pass. Legality is reached (distance-2) but clang's auto-vec form is suboptimal vs the
+//   fused intrinsic -- the stage is on-path to *vectorization*, not to the intrinsic's strategy.
 
     initialise_arrays("s1161");
     BENCH_START(func_args);
