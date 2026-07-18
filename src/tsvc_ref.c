@@ -1435,13 +1435,21 @@ real_t s161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: distributed */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution -- split into c-producer then c-consumer, which BREAKS the carried c[i+1]->c[i] dep so clang vectorizes each masked loop */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] <  (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] >= (real_t)0.) a[i]   = c[i] + d[i] * e[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if/else (control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR here -- the carried c[i+1]->c[i] dep blocks a single masked loop unless the compiler does the store-then-reload the intrinsic uses) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            if (b[i] < (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
+            else                   a[i]   = c[i] + d[i] * e[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: goto */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (b[i] < (real_t)0.) {
