@@ -2820,7 +2820,7 @@ real_t s244_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: node-split (WAR) then rename (WAW) -- 2 transforms; residual (does not reach genuine auto-vec) */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + reorder -- write a[i] after a[i+1] so the later store wins the carried WAW */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             real_t a_next = a[i+1];
@@ -2831,7 +2831,17 @@ real_t s244_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#elif TRANSFORM_STAGE >= 1  /* stage 1: node-split -- preload a[i+1] to break the anti (WAW still present) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            real_t a_next = a[i+1];
+            a[i] = b[i] + c[i] * d[i];
+            b[i] = c[i] + b[i];
+            a[i+1] = b[i] + a_next * d[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: as-written */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             a[i] = b[i] + c[i] * d[i];
