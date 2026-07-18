@@ -708,57 +708,39 @@ real_t s122_ref(struct args_t * func_args)
     int n1 = x->a;
     int n3 = x->b;
 
+    // [TSVC RVV] oracle matches the tested challenge: the GENERAL variable-stride vectorization
+    //   (strided vlse/vsse of a with runtime stride n3, reverse load of b). We deliberately do
+    //   NOT special-case n3==1 -- a unit-stride specialization would sidestep the variable-stride
+    //   / induction-recognition capability this kernel exists to exercise.
     ptrdiff_t neg_stride = -(ptrdiff_t)sizeof(real_t);
+    ptrdiff_t a_stride   = (ptrdiff_t)n3 * sizeof(real_t);
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t avl    = (LEN_1D - (n1 - 1) + n3 - 1) / n3;
         real_t *ptr_a = &a[n1 - 1];
         real_t *ptr_b = &b[LEN_1D - 1];
 
-        if (n3 == 1) {
-            while (avl > 0) {
-                size_t vl = __riscv_vsetvl_e32m8(avl);
+        while (avl > 0) {
+            size_t vl = __riscv_vsetvl_e32m8(avl);
 
-                vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
-                vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, neg_stride, vl);
-                va = __riscv_vfadd_vv_f32m8(va, vb, vl);
-                __riscv_vse32_v_f32m8(ptr_a, va, vl);
+            vfloat32m8_t va = __riscv_vlse32_v_f32m8(ptr_a, a_stride, vl);
+            vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, neg_stride, vl);
+            va = __riscv_vfadd_vv_f32m8(va, vb, vl);
+            __riscv_vsse32_v_f32m8(ptr_a, a_stride, va, vl);
 
-                ptr_a += vl;
-                ptr_b -= vl;
-                avl -= vl;
-            }
-        } else {
-            ptrdiff_t a_stride = n3 * sizeof(real_t);
-            while (avl > 0) {
-                size_t vl = __riscv_vsetvl_e32m8(avl);
-
-                vfloat32m8_t va = __riscv_vlse32_v_f32m8(ptr_a, a_stride, vl);
-                vfloat32m8_t vb = __riscv_vlse32_v_f32m8(ptr_b, neg_stride, vl);
-                va = __riscv_vfadd_vv_f32m8(va, vb, vl);
-                __riscv_vsse32_v_f32m8(ptr_a, a_stride, va, vl);
-
-                ptr_a += vl * n3;
-                ptr_b -= vl;
-                avl -= vl;
-            }
+            ptr_a += vl * n3;
+            ptr_b -= vl;
+            avl -= vl;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: versioned */
-    struct{int a;int b;} * x = func_args->arg_info;
-    int n1 = x->a;
-    int n3 = x->b;
-
-    int j, k;
-    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        j = 1;
-        k = 0;
-        if (n3 == 1) { for (int i = n1-1; i < LEN_1D; i++)     { k += j; a[i] += b[LEN_1D - k]; } }
-        else         { for (int i = n1-1; i < LEN_1D; i += n3) { k += j; a[i] += b[LEN_1D - k]; } }
-        dummy(a, b, c, d, e, aa, bb, cc, 0.);
-    }
-#else
+    // [TSVC RVV] NO expressible enabling stage. The kernel's challenge is variable-stride /
+    //   induction-variable recognition; its vectorization is a strided (vlse/vsse) loop. That
+    //   checkpoint is NOT C-expressible -- no C source rewrite forces strided codegen; you can
+    //   only change the arg values, not the strategy. Versioning on n3==1 reaches only a
+    //   UNIT-STRIDE specialization that sidesteps the tested capability (off-path; it exploits
+    //   the harness passing n1=1,n3=1), so it is NOT counted as a stage. Distance = residual
+    //   (missing analysis, C-inexpressible). Only the scalar base is kept.
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
@@ -773,7 +755,6 @@ real_t s122_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s122");
