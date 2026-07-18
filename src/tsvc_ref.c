@@ -1229,36 +1229,23 @@ real_t s141_ref(struct args_t * func_args)
     initialise_arrays("s141");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    ptrdiff_t bb_col_stride = LEN_2D * sizeof(real_t);
+    // [TSVC RVV] oracle uses the interchange -> UNIT-STRIDE row walk: for a fixed packed row j the
+    //   elements flat_2d_array[base .. base+j] and bb[j][0..j] are BOTH contiguous, so no gather is
+    //   needed. This beats a gather/scatter over the nonlinear column index (measured 42k vs 57k) and
+    //   is the same vectorization the stage-1 source reaches.
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
-        for (int i = 0; i < LEN_2D; i++) {
-            uint32_t k_base = (i+1) * ((i+1) - 1) / 2 + (i+1)-1;
-            uint32_t j_start = i;
-            size_t avl = LEN_2D - i;
-            real_t *ptr_bb = &bb[i][i];
-
+        for (int j = 0; j < LEN_2D; j++) {
+            int base = j * (j + 1) / 2;
+            size_t avl = (size_t)(j + 1);
+            real_t *ptr_flat = &flat_2d_array[base];
+            real_t *ptr_bb   = &bb[j][0];
             while (avl > 0) {
-                size_t vl = __riscv_vsetvl_e32m4(avl);
-
-                vuint32m4_t vid = __riscv_vid_v_u32m4(vl);
-                vuint32m4_t linear = __riscv_vmul_vx_u32m4(vid, j_start + 1, vl);
-                vuint32m4_t vid_m1 = __riscv_vsub_vx_u32m4(vid, 1, vl);
-                vuint32m4_t tri = __riscv_vmul_vv_u32m4(vid, vid_m1, vl);
-                tri = __riscv_vsrl_vx_u32m4(tri, 1, vl);
-                vuint32m4_t k_vec = __riscv_vadd_vv_u32m4(linear, tri, vl);
-                k_vec = __riscv_vadd_vx_u32m4(k_vec, k_base, vl);
-                vuint32m4_t k_bytes = __riscv_vsll_vx_u32m4(k_vec, 2, vl);
-
-                vfloat32m4_t vbb = __riscv_vlse32_v_f32m4(ptr_bb, bb_col_stride, vl);
-
-                vfloat32m4_t vflat = __riscv_vloxei32_v_f32m4(flat_2d_array, k_bytes, vl);
-                vflat = __riscv_vfadd_vv_f32m4(vflat, vbb, vl);
-                __riscv_vsoxei32_v_f32m4(flat_2d_array, k_bytes, vflat, vl);
-
-                k_base += vl * (j_start + 1) + vl * (vl - 1) / 2;
-                j_start += vl;
-                ptr_bb += vl * LEN_2D;
-                avl -= vl;
+                size_t vl = __riscv_vsetvl_e32m8(avl);
+                vfloat32m8_t vflat = __riscv_vle32_v_f32m8(ptr_flat, vl);
+                vfloat32m8_t vbb   = __riscv_vle32_v_f32m8(ptr_bb, vl);
+                vflat = __riscv_vfadd_vv_f32m8(vflat, vbb, vl);
+                __riscv_vse32_v_f32m8(ptr_flat, vflat, vl);
+                ptr_flat += vl; ptr_bb += vl; avl -= vl;
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
