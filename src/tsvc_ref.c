@@ -1669,17 +1669,12 @@ real_t s172_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: versioned */
-    struct{int a;int b;} * x = func_args->arg_info;
-    int n1 = x->a;
-    int n3 = x->b;
-
-    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        if (n3 == 1) for (int i = n1-1; i < LEN_1D; i++)     a[i] += b[i];
-        else         for (int i = n1-1; i < LEN_1D; i += n3) a[i] += b[i];
-        dummy(a, b, c, d, e, aa, bb, cc, 0.);
-    }
-#else
+    // [TSVC RVV] NO expressible enabling stage (same as s122): challenge is symbolic stride
+    //   ("vectorizable if n3 != 0"); the intended vectorization is a strided (vlse/vsse) loop,
+    //   which is NOT C-expressible and clang does not synthesize it. Versioning on n3==1 reaches
+    //   only a unit-stride specialization that sidesteps the tested capability and exploits the
+    //   harness args (n1=1,n3=1) -- off-path, not a stage. Distance = residual (missing analysis,
+    //   C-inexpressible). The intrinsic already uses strided vlse (matches intent). Only base kept.
     struct{int a;int b;} * x = func_args->arg_info;
     int n1 = x->a;
     int n3 = x->b;
@@ -1690,7 +1685,6 @@ real_t s172_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s172");
