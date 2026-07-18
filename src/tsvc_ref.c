@@ -1816,15 +1816,14 @@ real_t s175_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: versioned */
-    int inc = *(int*)func_args->arg_info;
-
-    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        if (inc == 1) for (int i = 0; i < LEN_1D-1; i++)      a[i] = a[i + 1]   + b[i];
-        else          for (int i = 0; i < LEN_1D-1; i += inc) a[i] = a[i + inc] + b[i];
-        dummy(a, b, c, d, e, aa, bb, cc, 0.);
-    }
-#else
+    // [TSVC RVV] NO expressible enabling stage (same family as s122/s172): symbolic-dependence
+    //   kernel -- a[i]=a[i+inc]+b[i] is an anti-dep (WAR, distance inc), vectorizable for inc>0 via
+    //   a strided load-before-store loop. That strided vectorization is NOT C-expressible and clang
+    //   does not synthesize it (base scalar 72022). Versioning on inc==1 reaches only a unit-stride
+    //   specialization (8099) -- the unit-stride anti-dep loop IS clang-vectorizable, so versioning
+    //   just sidesteps the SYMBOLIC test and exploits the harness arg (inc=1). Off-path, not a
+    //   stage. Distance = residual (missing analysis, C-inexpressible). The intrinsic already uses
+    //   strided vlse/vsse (matches intent). Only base kept.
     int inc = *(int*)func_args->arg_info;
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
@@ -1833,7 +1832,6 @@ real_t s175_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s175");
