@@ -1515,10 +1515,18 @@ real_t s1161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: distributed */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution (split the mutually-exclusive regions; the alphabet transform clang needs -- it then masks each loop) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] >= (real_t)0.) a[i] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] <  (real_t)0.) b[i] = a[i] + d[i] * d[i];
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if/else (control-flow NORMALIZATION, not an alphabet transform; clang/gcc do it free -- a masking-capable compiler vectorizes here, clang does not) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        for (int i = 0; i < LEN_1D-1; ++i) {
+            if (c[i] < (real_t)0.)  b[i] = a[i] + d[i] * d[i];
+            else                    a[i] = c[i] + d[i] * e[i];
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
