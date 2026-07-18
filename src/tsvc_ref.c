@@ -472,6 +472,11 @@ real_t s116_ref(struct args_t * func_args)
 {
 
 //    linear dependence testing
+// [TSVC RVV] alternative enabling path (sound loop): base is a manual unroll-by-5 of
+//   a[i]=a[i+1]*a[i]. Path A (staged) = reroll -> unit-stride vectorization. Path B =
+//   keep the unroll and topologically reorder the 5 statements (lead with the a[i+5] read,
+//   trail the a[i]= write) so a compiler+ISA with strided load/store (vlse/vsse) vectorizes
+//   the stride-5 loop directly. Which path a compiler needs depends on its reroll vs strided support.
 
     initialise_arrays("s116");
     BENCH_START(func_args);
