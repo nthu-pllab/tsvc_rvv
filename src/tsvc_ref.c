@@ -2794,6 +2794,10 @@ real_t s244_ref(struct args_t * func_args)
 
 //    node splitting
 //    false dependence cycle breaking
+// [TSVC RVV] alternative enabling path (sound loop, not a defect):
+//   staged path is node-split (preload a[i+1]) + reorder (write a[i] last). BUT S3's a[i+1]
+//   write is dead (S1 overwrites it next iteration) except the last element, so
+//   dead-store-elimination + peel-last is an equivalent path to the same vectorizable form.
 
     initialise_arrays("s244");
     BENCH_START(func_args);
