@@ -2544,6 +2544,9 @@ real_t s235_ref(struct args_t * func_args)
 {
 
 //    loop interchanging / imperfectly nested loops
+// [TSVC RVV] label mismatch (was "profitability: loop is distance-0"): base is SCALAR (79M).
+//   distance-2 LEGALITY -- distribute the 1D update out (prereq), then interchange the S2 nest so
+//   inner i vectorizes (79M->17M). Matches the intrinsic (distributed 1D loop + interchanged nest).
 
     initialise_arrays("s235");
     BENCH_START(func_args);
@@ -2578,12 +2581,12 @@ real_t s235_ref(struct args_t * func_args)
             }
         }
 #else  /* staged scalar source */
-  #if TRANSFORM_STAGE >= 2  /* stage 2: interchanged -- profitability: loop is distance-0, stages improve locality */
+  #if TRANSFORM_STAGE >= 2  /* stage 2: + loop interchange of the S2 nest (i inner) -- vectorizes the DOMINANT j-i nest (79M->17M). LEGALITY (base's dominant work is scalar), also improves locality (contiguous inner i). */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
                 aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
-  #elif TRANSFORM_STAGE >= 1  /* stage 1: distributed */
+  #elif TRANSFORM_STAGE >= 1  /* stage 1: loop distribution -- split the 1D update out of the imperfect nest, the prerequisite that makes the remaining S2 nest perfect & interchangeable. instret ~= base: the distributed 1D loop vectorizes but is negligible vs the still-scalar dominant nest. */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int i = 0; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
