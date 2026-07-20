@@ -2278,27 +2278,26 @@ real_t s232_ref(struct args_t * func_args)
     initialise_arrays("s232");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
+    // [TSVC RVV] triangular interchange -> inner j is parallel but STRIDED (stride LEN_2D). Use
+    //   native strided vlse/vsse, NOT indexed gather: the access is a constant stride, so a gather
+    //   only inflates real hardware cost (element-serialized addressing) while spike's instret hides
+    //   it (a gather counts ~1 instr). The earlier vluxei version looked cheaper only from m8 LMUL.
+    const ptrdiff_t stride = (ptrdiff_t)LEN_2D * sizeof(float);
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             int j = i;
             int n = LEN_2D - j;
 
-            size_t vlmax = __riscv_vsetvlmax_e32m8();
-            uint32_t byte_stride = LEN_2D * sizeof(float);
-            vuint32m8_t v_index = __riscv_vid_v_u32m8(vlmax);
-            v_index = __riscv_vmul_vx_u32m8(v_index, byte_stride, vlmax);
-
             float *ptr_aa = &aa[j][i - 1];
             float *ptr_bb = &bb[j][i];
             float *ptr_des = &aa[j][i];
-            vfloat32m8_t aavec, bbvec, temp;
 
             for (size_t vl; n > 0; n -= vl, ptr_aa += vl * LEN_2D, ptr_bb += vl * LEN_2D, ptr_des += vl * LEN_2D) {
                 vl = __riscv_vsetvl_e32m8(n);
-                aavec = __riscv_vluxei32_v_f32m8(ptr_aa, v_index, vl);
-                bbvec = __riscv_vluxei32_v_f32m8(ptr_bb, v_index, vl);
-                temp = __riscv_vfmacc_vv_f32m8(bbvec, aavec, aavec, vl);
-                __riscv_vsuxei32_v_f32m8(ptr_des, v_index, temp, vl);
+                vfloat32m8_t aavec = __riscv_vlse32_v_f32m8(ptr_aa, stride, vl);
+                vfloat32m8_t bbvec = __riscv_vlse32_v_f32m8(ptr_bb, stride, vl);
+                vfloat32m8_t temp  = __riscv_vfmacc_vv_f32m8(bbvec, aavec, aavec, vl);
+                __riscv_vsse32_v_f32m8(ptr_des, stride, temp, vl);
             }
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
