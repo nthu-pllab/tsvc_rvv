@@ -7203,11 +7203,12 @@ real_t s453_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: induction-substituted */
-    real_t s;
-
+#if TRANSFORM_STAGE >= 1  /* stage 1: induction-variable substitution -- replace the s+=2 induction with its closed form 2*(i+1). clang auto-recognizes the FP induction via scalar-evolution (base is distance-0), so this is a NO-OP for clang; kept for a weaker compiler lacking FP SCEV. TYPE-GENERIC: int 2*(i+1) (exact for LEN_1D) cast to real_t -- avoids the double-literal arithmetic that a `2.0*` form would force. */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
-        for (int i = 0; i < LEN_1D; i++) a[i] = (real_t)(2.0*(i+1)) * b[i];
+        for (int i = 0; i < LEN_1D; i++) {
+            real_t s = (real_t)(2 * (i + 1));
+            a[i] = s * b[i];
+        }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
