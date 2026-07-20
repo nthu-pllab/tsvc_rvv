@@ -4056,13 +4056,23 @@ real_t s277_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: distributed */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution -- S2 (b producer) before S1 (b consumer), breaks the carried b[i+1]->b[i] guard dep so clang vectorizes each masked loop */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0.) b[i+1] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0. && b[i] < (real_t)0.) a[i] += c[i] * d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#else
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if (control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR -- the carried b[i+1]->b[i] guard dep blocks a single masked loop) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        for (int i = 0; i < LEN_1D-1; i++) {
+            if (a[i] < (real_t)0.) {
+                if (b[i] < (real_t)0.) a[i] += c[i] * d[i];
+                b[i+1] = c[i] + d[i] * e[i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else  /* stage 0: goto */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
                 if (a[i] >= (real_t)0.) {
