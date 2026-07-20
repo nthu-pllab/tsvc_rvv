@@ -26,8 +26,14 @@ SIMULATOR ?= 1
 ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
-vecflags = -ftree-vectorize -fvect-cost-model=unlimited --param=vect-max-version-for-alias-checks=1000
+vecflags = -ftree-vectorize
 novecflags = -fno-tree-vectorize
+
+# CAPABILITY posture (opt-in via VEC_BYPASS=1): remove profitability veto (parity with clang's
+# -force-target-instruction-cost=1). NOT default: profitability/board builds keep the real cost model.
+ifdef VEC_BYPASS
+vecflags += -fvect-cost-model=unlimited --param=vect-max-version-for-alias-checks=1000
+endif
 omp_flags=-fopenmp
 
 ifdef VEC_REPORT

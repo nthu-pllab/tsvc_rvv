@@ -52,14 +52,18 @@ ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
 
-# capability posture: neutralize the cost model so profitability doesn't veto legal vectorization
-# (parity with gcc's -fvect-cost-model=unlimited). force-target-instruction-cost=1 flattens costs so
-# the vector form ~always looks profitable; the other two lift the tiny-trip and alias-check gates.
-# These are hidden/unstable cl::Hidden opts -- capability measurement only. Legality still applies.
-vecflags    = -fvectorize -fslp-vectorize-aggressive \
-              -mllvm -force-target-instruction-cost=1 \
+vecflags    = -fvectorize -fslp-vectorize-aggressive
+
+# CAPABILITY posture (opt-in via VEC_BYPASS=1): neutralize the cost model so profitability doesn't
+# veto legal vectorization (parity with gcc's -fvect-cost-model=unlimited). force-target-instruction-
+# cost=1 flattens costs so the vector form ~always looks profitable; the other two lift the tiny-trip
+# and alias-check gates. Hidden/unstable cl::Hidden opts -- capability measurement only; legality
+# still applies. NOT default: profitability/board builds must keep the real cost model.
+ifdef VEC_BYPASS
+vecflags   += -mllvm -force-target-instruction-cost=1 \
               -mllvm -vectorizer-min-trip-count=1 \
               -mllvm -vectorize-memory-check-threshold=1000
+endif
 novecflags  = -fno-vectorize
 omp_flags   =
 
