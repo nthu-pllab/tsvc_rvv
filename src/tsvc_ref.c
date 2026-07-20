@@ -4714,28 +4714,31 @@ real_t s2101_ref(struct args_t * func_args)
     initialise_arrays("s2101");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    const uint32_t stride_bytes = (LEN_2D + 1) * sizeof(float);
+    // [TSVC RVV] main-diagonal access aa[i][i] has CONSTANT stride (LEN_2D+1) -- use native strided
+    //   vlse/vsse, NOT gather/scatter. A gather here inflates real hardware cost (element-serialized)
+    //   while spike instret hides it (see feedback: instret-hides-gather). Earlier vluxei was a defect.
+    const ptrdiff_t stride = (ptrdiff_t)(LEN_2D + 1) * sizeof(float);
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         size_t avl = LEN_2D;
-        size_t i = 0;
+        float *ptr_aa = (float*)aa;
+        float *ptr_bb = (float*)bb;
+        float *ptr_cc = (float*)cc;
 
         while (avl > 0){
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            vuint32m8_t idx        = __riscv_vid_v_u32m8(vl);
-            vuint32m8_t idx_shift  = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
-            vuint32m8_t offset     = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
-
-            vfloat32m8_t avec = __riscv_vluxei32_v_f32m8((const float*)aa, offset, vl); 
-            vfloat32m8_t bvec = __riscv_vluxei32_v_f32m8((const float*)bb, offset, vl);
-            vfloat32m8_t cvec = __riscv_vluxei32_v_f32m8((const float*)cc, offset, vl);
+            vfloat32m8_t avec = __riscv_vlse32_v_f32m8(ptr_aa, stride, vl);
+            vfloat32m8_t bvec = __riscv_vlse32_v_f32m8(ptr_bb, stride, vl);
+            vfloat32m8_t cvec = __riscv_vlse32_v_f32m8(ptr_cc, stride, vl);
 
             avec = __riscv_vfmacc_vv_f32m8(avec, bvec, cvec, vl);
-            
-            __riscv_vsuxei32_v_f32m8((float*)aa, offset, avec, vl); 
 
+            __riscv_vsse32_v_f32m8(ptr_aa, stride, avec, vl);
+
+            ptr_aa += vl * (LEN_2D + 1);
+            ptr_bb += vl * (LEN_2D + 1);
+            ptr_cc += vl * (LEN_2D + 1);
             avl -= vl;
-            i += vl;
         }
 
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
@@ -4777,20 +4780,18 @@ real_t s2102_ref(struct args_t * func_args)
                 avl -= vl;
             }
         }
+        // [TSVC RVV] diagonal write aa[i][i]=1 has CONSTANT stride (LEN_2D+1) -- strided vsse, not
+        //   scatter (see feedback: instret-hides-gather).
         size_t avl = LEN_2D;
-        size_t i = 0;
+        float *ptr_aa = (float*)aa;
 
         while (avl > 0) {
             size_t vl = __riscv_vsetvl_e32m8(avl);
 
-            vuint32m8_t idx       = __riscv_vid_v_u32m8(vl);
-            vuint32m8_t idx_shift = __riscv_vadd_vx_u32m8(idx, (uint32_t)i, vl);
-            vuint32m8_t offset = __riscv_vmul_vx_u32m8(idx_shift, stride_bytes, vl);
-
             vfloat32m8_t one = __riscv_vfmv_v_f_f32m8(1.0f, vl);
-            __riscv_vsuxei32_v_f32m8((float *)aa, offset, one, vl);
+            __riscv_vsse32_v_f32m8(ptr_aa, (ptrdiff_t)stride_bytes, one, vl);
 
-            i   += vl;
+            ptr_aa += vl * (LEN_2D + 1);
             avl -= vl;
         }
 
