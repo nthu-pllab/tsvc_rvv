@@ -5867,11 +5867,11 @@ real_t s3113_ref(struct args_t * func_args)
     BENCH_STOP(func_args);
     return max;
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: fast-math max reduction */
+#if TRANSFORM_STAGE >= 1  /* stage 1: reduction normalization -- if(x>max)max=x => max=fmaxf(max,x), making the max-reduction operator explicit. clang recognizes the if-form for free (base is already distance-0), so this is a NO-OP for clang; kept as a compiler-independent stage for a weaker compiler that only pattern-matches an explicit reduction operator. The reduction itself (vfredmax) is a vectorizer idiom, not a C-expressible transform. */
     real_t max;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         max = ABS(a[0]);
-        for (int i = 0; i < LEN_1D; i++) if ((ABS(a[i])) > max) max = ABS(a[i]);
+        for (int i = 0; i < LEN_1D; i++) max = fmaxf(max, ABS(a[i]));
         dummy(a, b, c, d, e, aa, bb, cc, max);
     }
 
