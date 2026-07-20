@@ -5375,6 +5375,10 @@ real_t s318_ref(struct args_t * func_args)
 
 //    reductions
 //    isamax, max absolute value, increments not equal to 1
+// [TSVC RVV] RESIDUAL (argmax idiom): this is isamax -- max-abs WITH its index. The index reduction
+//   is not auto-vectorizable; the intrinsic needs a 2-pass idiom (vfredmax for the max, then vfirst
+//   for the index) that is NOT C-expressible. The stage below is only a goto->if normalization and
+//   does NOT enable clang (stays scalar 104022 == base); s318 stays residual.
 
     initialise_arrays("s318");
     BENCH_START(func_args);
@@ -5427,7 +5431,7 @@ real_t s318_ref(struct args_t * func_args)
     BENCH_STOP(func_args);
     return max + index + 1;
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: if_conversion */
+#if TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if (control-flow normalization; does NOT enable clang -- the argmax index reduction is a residual idiom, so this stays scalar) */
     int inc = *(int*)func_args->arg_info;
 
     int k, index;
@@ -5866,18 +5870,11 @@ real_t s3113_ref(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return max;
-#else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: reduction normalization -- if(x>max)max=x => max=fmaxf(max,x), making the max-reduction operator explicit. clang recognizes the if-form for free (base is already distance-0), so this is a NO-OP for clang; kept as a compiler-independent stage for a weaker compiler that only pattern-matches an explicit reduction operator. The reduction itself (vfredmax) is a vectorizer idiom, not a C-expressible transform. */
-    real_t max;
-    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
-        max = ABS(a[0]);
-        for (int i = 0; i < LEN_1D; i++) max = fmaxf(max, ABS(a[i]));
-        dummy(a, b, c, d, e, aa, bb, cc, max);
-    }
-
-    BENCH_STOP(func_args);
-    return max;
-#else
+#else  /* staged scalar source: distance-0 -- the max-abs reduction is a vectorizer IDIOM (vfredmax)
+          that clang auto-recognizes from the type-generic if-form under fast-math (base emits
+          vfmax.vv + vfredmax.vs). There is no C-expressible enabling transform (idiom recognition is
+          the vectorizer's job), so no stage; the if-form is kept type-generic (works for float AND
+          double via ABS/real_t). */
     real_t max;
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         max = ABS(a[0]);
@@ -5891,7 +5888,6 @@ real_t s3113_ref(struct args_t * func_args)
 
     BENCH_STOP(func_args);
     return max;
-#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s3113");
