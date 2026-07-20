@@ -26,7 +26,7 @@ SIMULATOR ?= 1
 ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
-vecflags = -ftree-vectorize -fvect-cost-model=unlimited
+vecflags = -ftree-vectorize -fvect-cost-model=unlimited --param=vect-max-version-for-alias-checks=1000
 novecflags = -fno-tree-vectorize
 omp_flags=-fopenmp
 
