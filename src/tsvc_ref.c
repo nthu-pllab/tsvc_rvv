@@ -4845,7 +4845,10 @@ real_t s2111_ref(struct args_t * func_args)
                 vfloat32m8_t up   = __riscv_vlse32_v_f32m8(ptr_up,   stride_bytes, vl);
 
                 vfloat32m8_t res  = __riscv_vfadd_vv_f32m8(left, up, vl);
-                res = __riscv_vfdiv_vf_f32m8(res, 1.9f, vl);
+                // reciprocal-multiply to match clang's -ffast-math lowering of /1.9 (exact checksum
+                // parity with base/stage) and shave a divide; the strided m8 strategy is kept as the
+                // ceiling -- it is 3.5x faster than clang's auto-vec of the skewed form.
+                res = __riscv_vfmul_vf_f32m8(res, 1.0f / 1.9f, vl);
 
                 __riscv_vsse32_v_f32m8(ptr_dst, stride_bytes, res, vl);
 
