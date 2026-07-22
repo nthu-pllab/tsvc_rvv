@@ -298,7 +298,7 @@ real_t s1113_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + scalar replacement [unit: scalar-replacement] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: scalar replacement [unit: scalar-replacement] */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         real_t amid = a[LEN_1D/2];
         for (int i = 0; i <= LEN_1D/2; i++)       a[i] = amid + b[i];
@@ -1006,7 +1006,7 @@ real_t s126_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange [unit: interchange] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchange [unit: interchange] */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -1448,7 +1448,7 @@ real_t s161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute [unit: distribute] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: distribute [unit: distribute] */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] <  (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] >= (real_t)0.) a[i]   = c[i] + d[i] * e[i];
@@ -1521,7 +1521,7 @@ real_t s1161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute [unit: distribute] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: distribute [unit: distribute] */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] >= (real_t)0.) a[i] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] <  (real_t)0.) b[i] = a[i] + d[i] * d[i];
@@ -2435,7 +2435,7 @@ real_t s233_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange (aa loop) [unit: interchange] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchange (aa loop) [unit: interchange] */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
@@ -2513,7 +2513,7 @@ real_t s2233_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange [unit: interchange] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchange [unit: interchange] */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
@@ -2593,7 +2593,7 @@ real_t s235_ref(struct args_t * func_args)
             }
         }
 #else  /* staged scalar source */
-  #if TRANSFORM_STAGE >= 2  /* stage 2: + interchange (S2 nest) [unit: interchange] */
+  #if TRANSFORM_STAGE >= 2  /* stage 2: interchange (S2 nest) [unit: interchange] */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -2837,7 +2837,7 @@ real_t s244_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + reorder (WAW) [unit: war-renaming] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: reorder (WAW) [unit: war-renaming] */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             real_t a_next = a[i+1];
@@ -3623,7 +3623,7 @@ real_t s261_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + topological reorder [unit: war-renaming] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: topological reorder [unit: war-renaming] */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             real_t t2 = c[i] * d[i];
@@ -3959,7 +3959,7 @@ real_t s2275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange [unit: interchange] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: interchange [unit: interchange] */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -4093,7 +4093,7 @@ real_t s277_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute [unit: distribute] */
+#if TRANSFORM_STAGE >= 2  /* stage 2: distribute [unit: distribute] */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0.) b[i+1] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0. && b[i] < (real_t)0.) a[i] += c[i] * d[i];
