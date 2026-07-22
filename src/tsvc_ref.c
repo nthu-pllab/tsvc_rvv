@@ -511,7 +511,15 @@ real_t s116_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: reroll */
+#if TRANSFORM_STAGE >= 2  /* stage 2: node-split */
+    for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
+        for (int i = 0; i < LEN_1D - 1; i++) {
+            real_t t116 = a[i + 1];
+            a[i] = t116 * a[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#elif TRANSFORM_STAGE >= 1  /* stage 1: reroll */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
         for (int i = 0; i < LEN_1D - 1; i++) {
             a[i] = a[i + 1] * a[i];
@@ -7501,7 +7509,19 @@ real_t s482_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: exit-conversion */
+#if TRANSFORM_STAGE >= 2  /* stage 2: exit-conversion */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        int i;
+        for (i = 0; i < LEN_1D; i++) {
+            if (c[i] > b[i]) break;
+        }
+        int lim = (i < LEN_1D) ? i + 1 : LEN_1D;
+        for (int j = 0; j < lim; j++) {
+            a[j] += b[j] * c[j];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#elif TRANSFORM_STAGE >= 1  /* stage 1: exit-conversion */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         int k = LEN_1D - 1;
         for (int i = 0; i < LEN_1D; i++) {
