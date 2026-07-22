@@ -360,6 +360,20 @@ real_t s114_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: node-split (array copy-out) -- copy the transpose read aa[j][i] out per row; breaks the aa[i][j] vs aa[j][i] disambiguation wall (the obstacle is analysis, not order) */
+    real_t t114[LEN_2D];
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
+        for (int i = 0; i < LEN_2D; i++) {
+            for (int j = 0; j < i; j++) {
+                t114[j] = aa[j][i];
+            }
+            for (int j = 0; j < i; j++) {
+                aa[i][j] = t114[j] + bb[i][j];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             for (int j = 0; j < i; j++) {
@@ -368,6 +382,7 @@ real_t s114_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s114");
@@ -556,6 +571,16 @@ real_t s118_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: loop reversal (inner j) -- reassociate the reduction; run m=i-j-1 ascending so the a-read is forward unit-stride, the reversal moves to the bb column */
+    for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
+        for (int i = 1; i < LEN_2D; i++) {
+            for (int m = 0; m < i; m++) {
+                a[i] += bb[i-m-1][i] * a[m];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(200, LEN_2D); nl++) {
         for (int i = 1; i < LEN_2D; i++) {
             for (int j = 0; j <= i - 1; j++) {
@@ -564,6 +589,7 @@ real_t s118_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s118");
@@ -3334,6 +3360,16 @@ real_t s255_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: peel wraparound -- carry scalars x,y are b[i-1],b[i-2] with wrapped initials; peel i=0,1 then a parallel 3-point stencil */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        a[0] = (b[0] + b[LEN_1D-1] + b[LEN_1D-2]) * (real_t).333;
+        a[1] = (b[1] + b[0] + b[LEN_1D-1]) * (real_t).333;
+        for (int i = 2; i < LEN_1D; i++) {
+            a[i] = (b[i] + b[i-1] + b[i-2]) * (real_t).333;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     real_t x, y;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         x = b[LEN_1D-1];
@@ -3345,6 +3381,7 @@ real_t s255_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s255");
@@ -4704,12 +4741,22 @@ real_t s293_ref(struct args_t * func_args)
     }
     
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: peel wraparound -- peel i=0 (a[0]=a[0] no-op), hoist a[0] to a scalar; the rest is a splat */
+    for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
+        real_t t293 = a[0];
+        for (int i = 1; i < LEN_1D; i++) {
+            a[i] = t293;
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] = a[0];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s293");
@@ -6136,6 +6183,17 @@ real_t s331_ref(struct args_t * func_args)
 #else  /* staged scalar source */
     int j;
     real_t chksum;
+#if TRANSFORM_STAGE >= 1  /* stage 1: reduction rewrite (last-index -> max) -- match indices are monotone so last match == max match; exposes the masked index-max reduction */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        j = -1;
+        for (int i = 0; i < LEN_1D; i++) {
+            int cand = (a[i] < (real_t)0.) ? i : -1;
+            j = (cand > j) ? cand : j;
+        }
+        chksum = (real_t) j;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
         for (int i = 0; i < LEN_1D; i++) {
@@ -6146,6 +6204,7 @@ real_t s331_ref(struct args_t * func_args)
         chksum = (real_t) j;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
+#endif
 
     BENCH_STOP(func_args);
     return j+1;
@@ -6197,6 +6256,22 @@ real_t s332_ref(struct args_t * func_args)
     int index;
     real_t value;
     real_t chksum;
+#if TRANSFORM_STAGE >= 1  /* stage 1: exit-conversion (find-first split) -- goto-with-data becomes an empty-body find-first scan; index/value extracted after the loop */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        index = -2;
+        value = -1.;
+        int i;
+        for (i = 0; i < LEN_1D; i++) {
+            if (a[i] > t) break;
+        }
+        if (i < LEN_1D) {
+            index = i;
+            value = a[i];
+        }
+        chksum = value + (real_t) index;
+        dummy(a, b, c, d, e, aa, bb, cc, chksum);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         index = -2;
         value = -1.;
@@ -6211,6 +6286,7 @@ L20:
         chksum = value + (real_t) index;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
+#endif
 
     BENCH_STOP(func_args);
     return value;
@@ -6432,6 +6508,14 @@ real_t s351_ref(struct args_t * func_args)
     }
 #else  /* staged scalar source */
     real_t alpha = c[0];
+#if TRANSFORM_STAGE >= 1  /* stage 1: rerolled -- fold the 5-wide stride-5 unroll back to one saxpy/iter (5 | LEN_1D; identical index set and order) */
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            a[i] += alpha * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[i];
@@ -6442,6 +6526,7 @@ real_t s351_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s351");
@@ -6531,6 +6616,15 @@ real_t s352_ref(struct args_t * func_args)
     return dot;
 #else  /* staged scalar source */
     real_t dot;
+#if TRANSFORM_STAGE >= 1  /* stage 1: rerolled -- 5-term sum chain folded to dot += a[i]*b[i] (reassociates; relaxed checker) */
+    for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
+        dot = (real_t)0.;
+        for (int i = 0; i < LEN_1D; i++) {
+            dot += a[i] * b[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, dot);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
         dot = (real_t)0.;
         for (int i = 0; i < LEN_1D; i += 5) {
@@ -6539,6 +6633,7 @@ real_t s352_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, dot);
     }
+#endif
 
     BENCH_STOP(func_args);
     return dot;
@@ -6584,6 +6679,14 @@ real_t s353_ref(struct args_t * func_args)
     int * __restrict__ ip = func_args->arg_info;
 
     real_t alpha = c[0];
+#if TRANSFORM_STAGE >= 1  /* stage 1: rerolled -- gather saxpy a[i] += alpha*b[ip[i]] (5 | LEN_1D; identical index set and order) */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            a[i] += alpha * b[ip[i]];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i += 5) {
             a[i] += alpha * b[ip[i]];
@@ -6594,6 +6697,7 @@ real_t s353_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s353");
@@ -6985,6 +7089,22 @@ real_t s442_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: block if-conversion (switch -> guarded assignments) -- MEASURED load-bearing for gcc (enables at d1), so alphabet #11, not free normalization; unmatched index falls to the b-branch like the original switch fall-through */
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
+        for (int i = 0; i < LEN_1D; i++) {
+            if (indx[i] == 2) {
+                a[i] += c[i] * c[i];
+            } else if (indx[i] == 3) {
+                a[i] += d[i] * d[i];
+            } else if (indx[i] == 4) {
+                a[i] += e[i] * e[i];
+            } else {
+                a[i] += b[i] * b[i];
+            }
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             switch (indx[i]) {
@@ -7009,6 +7129,7 @@ L50:
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s442");
@@ -7314,6 +7435,21 @@ real_t s481_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: exit-conversion (#12) -- hoist the abort scan (find-first d[i]<0 stays scalar: search idiom); bulk update bounded by the fault index, then exit */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        int k = LEN_1D;
+        for (int i = 0; i < LEN_1D; i++) {
+            if (d[i] < (real_t)0.) { k = i; break; }
+        }
+        for (int i = 0; i < k; i++) {
+            a[i] += b[i] * c[i];
+        }
+        if (k < LEN_1D) {
+            exit (0);
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             if (d[i] < (real_t)0.) {
@@ -7323,6 +7459,7 @@ real_t s481_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s481");
@@ -7364,6 +7501,18 @@ real_t s482_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
+#if TRANSFORM_STAGE >= 1  /* stage 1: exit-conversion (#12) -- find-first break index (scalar search), then bulk saxpy up to AND INCLUDING the break iteration */
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        int k = LEN_1D - 1;
+        for (int i = 0; i < LEN_1D; i++) {
+            if (c[i] > b[i]) { k = i; break; }
+        }
+        for (int i = 0; i <= k; i++) {
+            a[i] += b[i] * c[i];
+        }
+        dummy(a, b, c, d, e, aa, bb, cc, 0.);
+    }
+#else
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
@@ -7371,6 +7520,7 @@ real_t s482_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
+#endif
 #endif
     BENCH_STOP(func_args);
     return calc_checksum("s482");
