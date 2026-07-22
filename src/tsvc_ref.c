@@ -298,7 +298,7 @@ real_t s1113_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: scalar replacement -- capture a[N/2] in a per-half invariant scalar */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + scalar replacement -- capture a[N/2] in a per-half invariant scalar */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         real_t amid = a[LEN_1D/2];
         for (int i = 0; i <= LEN_1D/2; i++)       a[i] = amid + b[i];
@@ -306,7 +306,7 @@ real_t s1113_ref(struct args_t * func_args)
         for (int i = LEN_1D/2+1; i < LEN_1D; i++)  a[i] = amid + b[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif TRANSFORM_STAGE >= 1  /* stage 1: index-set split at the single-point dep i=N/2 */
+#elif TRANSFORM_STAGE >= 1  /* stage 1: index-set split -- at the single-point dep i=N/2 */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         for (int i = 0; i <= LEN_1D/2; i++)        a[i] = a[LEN_1D/2] + b[i];
         for (int i = LEN_1D/2+1; i < LEN_1D; i++)  a[i] = a[LEN_1D/2] + b[i];
@@ -980,7 +980,7 @@ real_t s126_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange */
     for (int nl = 0; nl < BENCH_ITERS(10, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -1422,13 +1422,13 @@ real_t s161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution -- split into c-producer then c-consumer, which BREAKS the carried c[i+1]->c[i] dep so clang vectorizes each masked loop */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute -- split into c-producer then c-consumer, which BREAKS the carried c[i+1]->c[i] dep so clang vectorizes each masked loop */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] <  (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (b[i] >= (real_t)0.) a[i]   = c[i] + d[i] * e[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if/else (control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR here -- the carried c[i+1]->c[i] dep blocks a single masked loop unless the compiler does the store-then-reload the intrinsic uses) */
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto->if normalization (non-enabling) -- control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR here (the carried c[i+1]->c[i] dep blocks a single masked loop unless the compiler does the store-then-reload the intrinsic uses) */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (b[i] < (real_t)0.) c[i+1] = a[i] + d[i] * d[i];
@@ -1495,13 +1495,13 @@ real_t s1161_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution (split the mutually-exclusive regions; the alphabet transform clang needs -- it then masks each loop) */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute -- split the mutually-exclusive regions; the alphabet transform clang needs (it then masks each loop) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] >= (real_t)0.) a[i] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; ++i) if (c[i] <  (real_t)0.) b[i] = a[i] + d[i] * d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if/else (control-flow NORMALIZATION, not an alphabet transform; clang/gcc do it free -- a masking-capable compiler vectorizes here, clang does not) */
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto->if normalization (non-enabling) -- control-flow NORMALIZATION, not an alphabet transform; clang/gcc do it free (a masking-capable compiler vectorizes here, clang does not) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             if (c[i] < (real_t)0.)  b[i] = a[i] + d[i] * d[i];
@@ -2409,7 +2409,7 @@ real_t s233_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged (aa loop) -- profitability: loop is distance-0, stages improve locality */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange (aa loop) -- profitability: loop is distance-0, stages improve locality */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
@@ -2487,7 +2487,7 @@ real_t s2233_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 1; i < LEN_2D; i++)
@@ -2567,12 +2567,12 @@ real_t s235_ref(struct args_t * func_args)
             }
         }
 #else  /* staged scalar source */
-  #if TRANSFORM_STAGE >= 2  /* stage 2: + loop interchange of the S2 nest (i inner) -- vectorizes the DOMINANT j-i nest (79M->17M). LEGALITY (base's dominant work is scalar), also improves locality (contiguous inner i). */
+  #if TRANSFORM_STAGE >= 2  /* stage 2: + interchange (S2 nest, i inner) -- vectorizes the DOMINANT j-i nest (79M->17M). LEGALITY (base's dominant work is scalar), also improves locality (contiguous inner i) */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int j = 1; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
                 aa[j][i] = aa[j-1][i] + bb[j][i] * a[i];
-  #elif TRANSFORM_STAGE >= 1  /* stage 1: loop distribution -- split the 1D update out of the imperfect nest, the prerequisite that makes the remaining S2 nest perfect & interchangeable. instret ~= base: the distributed 1D loop vectorizes but is negligible vs the still-scalar dominant nest. */
+  #elif TRANSFORM_STAGE >= 1  /* stage 1: distribute -- split the 1D update out of the imperfect nest, the prerequisite that makes the S2 nest interchangeable */
         for (int i = 0; i < LEN_2D; i++) a[i] += b[i] * c[i];
         for (int i = 0; i < LEN_2D; i++)
             for (int j = 1; j < LEN_2D; j++)
@@ -2811,7 +2811,7 @@ real_t s244_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + reorder -- write a[i] after a[i+1] so the later store wins the carried WAW */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + reorder (WAW) -- write a[i] after a[i+1] so the later store wins the carried WAW */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; ++i) {
             real_t a_next = a[i+1];
@@ -3586,7 +3586,7 @@ real_t s261_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + topological reorder (compute c before a: carried flow on c) */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + topological reorder -- compute c before a: carried flow on c */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             real_t t2 = c[i] * d[i];
@@ -3596,7 +3596,7 @@ real_t s261_ref(struct args_t * func_args)
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif TRANSFORM_STAGE >= 1  /* stage 1: scalar renaming (reused t -> t1, t2; original order) */
+#elif TRANSFORM_STAGE >= 1  /* stage 1: scalar renaming -- reused t -> t1, t2; original order */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 1; i < LEN_1D; ++i) {
             real_t t1 = a[i] + b[i];
@@ -3854,7 +3854,7 @@ real_t s275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: interchanged (guard left for the compiler to if-convert/mask) */
+#if TRANSFORM_STAGE >= 1  /* stage 1: interchange + guard-mask -- guard left for the compiler to if-convert/mask */
     for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 0; i < LEN_2D; i++) {
@@ -3922,7 +3922,7 @@ real_t s2275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: interchanged -- profitability: loop is distance-0, stages improve locality */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + interchange -- profitability: loop is distance-0, stages improve locality */
     for (int nl = 0; nl < 100*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 0; j < LEN_2D; j++)
             for (int i = 0; i < LEN_2D; i++)
@@ -4056,13 +4056,13 @@ real_t s277_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 2  /* stage 2: + loop distribution -- S2 (b producer) before S1 (b consumer), breaks the carried b[i+1]->b[i] guard dep so clang vectorizes each masked loop */
+#if TRANSFORM_STAGE >= 2  /* stage 2: + distribute -- S2 (b producer) before S1 (b consumer), breaks the carried b[i+1]->b[i] guard dep so clang vectorizes each masked loop */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0.) b[i+1] = c[i] + d[i] * e[i];
         for (int i = 0; i < LEN_1D-1; i++) if (a[i] < (real_t)0. && b[i] < (real_t)0.) a[i] += c[i] * d[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
-#elif TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if (control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR -- the carried b[i+1]->b[i] guard dep blocks a single masked loop) */
+#elif TRANSFORM_STAGE >= 1  /* stage 1: goto->if normalization (non-enabling) -- control-flow NORMALIZATION, not an alphabet transform; clang stays SCALAR (guard dep persists) */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         for (int i = 0; i < LEN_1D-1; i++) {
             if (a[i] < (real_t)0.) {
@@ -5431,7 +5431,7 @@ real_t s318_ref(struct args_t * func_args)
     BENCH_STOP(func_args);
     return max + index + 1;
 #else  /* staged scalar source */
-#if TRANSFORM_STAGE >= 1  /* stage 1: goto -> structured if (control-flow normalization; does NOT enable clang -- the argmax index reduction is a residual idiom, so this stays scalar) */
+#if TRANSFORM_STAGE >= 1  /* stage 1: goto->if normalization (non-enabling) -- does NOT enable clang; the argmax index reduction is the binding gap */
     int inc = *(int*)func_args->arg_info;
 
     int k, index;
