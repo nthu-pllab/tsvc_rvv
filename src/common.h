@@ -5,7 +5,7 @@
 /* Fast vectorization-capability checking (simulation): reduced iteration count + array sizes so every
    spike run is cheap. Verdict-preserving vs full size (verified). LEN_1D must stay divisible by 5
    (the ip[] init strides by 5). Build the checker/sim workflow with -DCHECK_FAST. */
-#define iterations 1
+#define iterations 10
 #define LEN_1D 8000
 #define LEN_2D 256
 #else

@@ -19,9 +19,9 @@ The script expects lines with columns separated by '|' as produced by
 `tsvc_rvv` runs, e.g.:
 
     s000           |   0.000 | 47971.7305 | 0x1.76c776p+15
-    s000_tuned     |   0.000 | 47971.7305 | 0x1.76c776p+15
+    s000_ref     |   0.000 | 47971.7305 | 0x1.76c776p+15
 
-The script pairs `name` with `name_tuned` and computes the error ratio
+The script pairs `name` with `name_ref` and computes the error ratio
 as:
 
     ratio = abs(a - b) / max(abs(a), abs(b), 1e-12)
@@ -68,8 +68,8 @@ def parse_log(path: str) -> Dict[str, Dict[str, float]]:
                 checksum_hex_str = parts[3]
 
                 # normalize name and determine whether it's tuned
-                is_tuned = name.endswith("_tuned")
-                base_name = name[:-6] if is_tuned else name
+                is_tuned = name.endswith("_ref")
+                base_name = name[:-4] if is_tuned else name
 
                 # try to parse the checksum; handle 'inf', 'nan' and plain integers
                 try:
