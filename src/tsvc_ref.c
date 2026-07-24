@@ -5483,59 +5483,51 @@ real_t s322_ref(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         real_t prev0 = a[1];
         real_t prev1 = a[0];
+        size_t n = LEN_1D;
+        size_t vl;
 
-        size_t avl = LEN_1D - 2;
-        real_t *ptr_a = &a[2];
-        real_t *ptr_b = &b[2];
-        real_t *ptr_c = &c[2];
+        for (size_t i = 2; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m2(n - i);
+            real_t prev0_in = prev0;
 
-        while(avl > 0){
-            size_t vl = __riscv_vsetvl_e32m2(avl);
-            real_t prev0_before_chunk = prev0;
+            vfloat32m2_t va = __riscv_vle32_v_f32m2(&a[i], vl);
+            vfloat32m2_t vb = __riscv_vle32_v_f32m2(&b[i], vl);
+            vfloat32m2_t vc = __riscv_vle32_v_f32m2(&c[i], vl);
+            vfloat32m2_t va0 = va;
+            vfloat32m2_t va1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+            vfloat32m2_t vm00 = vb;
+            vfloat32m2_t vm01 = vc;
+            vfloat32m2_t vm10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);
+            vfloat32m2_t vm11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
 
-            vfloat32m2_t va = __riscv_vle32_v_f32m2(ptr_a, vl);
-            vfloat32m2_t vb = __riscv_vle32_v_f32m2(ptr_b, vl);
-            vfloat32m2_t vc = __riscv_vle32_v_f32m2(ptr_c, vl);
-            vfloat32m2_t vA0 = va;
-            vfloat32m2_t vA1 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
-            vfloat32m2_t vM00 = vb;
-            vfloat32m2_t vM01 = vc;
-            vfloat32m2_t vM10 = __riscv_vfmv_v_f_f32m2(1.0f, vl);
-            vfloat32m2_t vM11 = __riscv_vfmv_v_f_f32m2(0.0f, vl);
-
-            vfloat32m2_t zero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
-            vfloat32m2_t one  = __riscv_vfmv_v_f_f32m2(1.0f, vl);
+            vfloat32m2_t vzero = __riscv_vfmv_v_f_f32m2(0.0f, vl);
+            vfloat32m2_t vone = __riscv_vfmv_v_f_f32m2(1.0f, vl);
             for (size_t s = 1; s < vl; s *= 2) {
-                vfloat32m2_t sA0  = __riscv_vslideup_vx_f32m2(zero, vA0,  s, vl);
-                vfloat32m2_t sA1  = __riscv_vslideup_vx_f32m2(zero, vA1,  s, vl);
-                
-                vfloat32m2_t sM00 = __riscv_vslideup_vx_f32m2(one,  vM00, s, vl);
-                vfloat32m2_t sM01 = __riscv_vslideup_vx_f32m2(zero, vM01, s, vl);
-                vfloat32m2_t sM10 = __riscv_vslideup_vx_f32m2(zero, vM10, s, vl);
-                vfloat32m2_t sM11 = __riscv_vslideup_vx_f32m2(one,  vM11, s, vl);
+                vfloat32m2_t va0_slid = __riscv_vslideup_vx_f32m2(vzero, va0, s, vl);
+                vfloat32m2_t va1_slid = __riscv_vslideup_vx_f32m2(vzero, va1, s, vl);
 
-                vfloat32m2_t newA0 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA0, vM00, sA0, vl), vM01, sA1, vl);
-                vfloat32m2_t newA1 = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(vA1, vM10, sA0, vl), vM11, sA1, vl);
+                vfloat32m2_t vm00_slid = __riscv_vslideup_vx_f32m2(vone, vm00, s, vl);
+                vfloat32m2_t vm01_slid = __riscv_vslideup_vx_f32m2(vzero, vm01, s, vl);
+                vfloat32m2_t vm10_slid = __riscv_vslideup_vx_f32m2(vzero, vm10, s, vl);
+                vfloat32m2_t vm11_slid = __riscv_vslideup_vx_f32m2(vone, vm11, s, vl);
 
-                vfloat32m2_t newM00 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM00, vl), vM01, sM10, vl);
-                vfloat32m2_t newM01 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM00, sM01, vl), vM01, sM11, vl);
-                vfloat32m2_t newM10 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM00, vl), vM11, sM10, vl);
-                vfloat32m2_t newM11 = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vM10, sM01, vl),vM11, sM11, vl);
+                vfloat32m2_t va0_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(va0, vm00, va0_slid, vl), vm01, va1_slid, vl);
+                vfloat32m2_t va1_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmacc_vv_f32m2(va1, vm10, va0_slid, vl), vm11, va1_slid, vl);
 
-                vA0 = newA0; vA1 = newA1;
-                vM00 = newM00; vM01 = newM01;
-                vM10 = newM10; vM11 = newM11;
+                vfloat32m2_t vm00_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vm00, vm00_slid, vl), vm01, vm10_slid, vl);
+                vfloat32m2_t vm01_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vm00, vm01_slid, vl), vm01, vm11_slid, vl);
+                vfloat32m2_t vm10_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vm10, vm00_slid, vl), vm11, vm10_slid, vl);
+                vfloat32m2_t vm11_new = __riscv_vfmacc_vv_f32m2(__riscv_vfmul_vv_f32m2(vm10, vm01_slid, vl), vm11, vm11_slid, vl);
+
+                va0 = va0_new; va1 = va1_new;
+                vm00 = vm00_new; vm01 = vm01_new;
+                vm10 = vm10_new; vm11 = vm11_new;
             }
-            vfloat32m2_t vresult = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(vA0, prev0, vM00, vl), prev1, vM01, vl);
-            __riscv_vse32_v_f32m2(ptr_a, vresult, vl);
+            vfloat32m2_t vres = __riscv_vfmacc_vf_f32m2(__riscv_vfmacc_vf_f32m2(va0, prev0, vm00, vl), prev1, vm01, vl);
+            __riscv_vse32_v_f32m2(&a[i], vres, vl);
 
-            prev0 = ptr_a[vl - 1];
-            prev1 = (vl >= 2) ? ptr_a[vl - 2] : prev0_before_chunk;
-
-            ptr_a += vl;
-            ptr_b += vl;
-            ptr_c += vl;
-            avl -= vl;
+            prev0 = a[i + vl - 1];
+            prev1 = (vl >= 2) ? a[i + vl - 2] : prev0_in;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -5562,45 +5554,36 @@ real_t s323_ref(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
-        real_t prev = b[0];
-        size_t avl  = LEN_1D - 1;
-        real_t *ptr_a = &a[1];
-        real_t *ptr_b = &b[1];
-        real_t *ptr_c = &c[1];
-        real_t *ptr_d = &d[1];
-        real_t *ptr_e = &e[1];
+        real_t carry = b[0];
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 1; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m4(n - i);
 
-        while(avl > 0){
-            size_t vl = __riscv_vsetvl_e32m4(avl);
-
-            vfloat32m4_t vc = __riscv_vle32_v_f32m4(ptr_c, vl);
-            vfloat32m4_t vd = __riscv_vle32_v_f32m4(ptr_d, vl);
-            vfloat32m4_t ve = __riscv_vle32_v_f32m4(ptr_e, vl);
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(&c[i], vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(&d[i], vl);
+            vfloat32m4_t ve = __riscv_vle32_v_f32m4(&e[i], vl);
 
             vfloat32m4_t vsum = __riscv_vfadd_vv_f32m4(vd, ve, vl);
             vsum = __riscv_vfmul_vv_f32m4(vc, vsum, vl);
 
-            for(size_t s = 1; s < vl; s *= 2){
-                vfloat32m4_t zero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
-                vfloat32m4_t slid = __riscv_vslideup_vx_f32m4(zero, vsum, s, vl);
-                vsum = __riscv_vfadd_vv_f32m4(vsum, slid, vl);
+            for (size_t s = 1; s < vl; s *= 2) {
+                vfloat32m4_t vzero = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+                vfloat32m4_t vsum_slid = __riscv_vslideup_vx_f32m4(vzero, vsum, s, vl);
+                vsum = __riscv_vfadd_vv_f32m4(vsum, vsum_slid, vl);
             }
 
-            vfloat32m4_t vb_result = __riscv_vfadd_vf_f32m4(vsum, prev, vl);
+            vfloat32m4_t vb_new = __riscv_vfadd_vf_f32m4(vsum, carry, vl);
 
-            vfloat32m4_t vb_prev  = __riscv_vfmv_v_f_f32m4(prev, vl);
-            vfloat32m4_t vb_shift = __riscv_vslideup_vx_f32m4(vb_prev, vb_result, 1, vl);
-            vfloat32m4_t va_result = __riscv_vfmacc_vv_f32m4(vb_shift, vc, vd, vl);
+            vfloat32m4_t vcarry = __riscv_vfmv_v_f_f32m4(carry, vl);
+            vfloat32m4_t vb_shift = __riscv_vslideup_vx_f32m4(vcarry, vb_new, 1, vl);
+            vfloat32m4_t va_new = __riscv_vfmacc_vv_f32m4(vb_shift, vc, vd, vl);
 
-            __riscv_vse32_v_f32m4(ptr_b, vb_result, vl);
-            __riscv_vse32_v_f32m4(ptr_a, va_result, vl);
+            __riscv_vse32_v_f32m4(&b[i], vb_new, vl);
+            __riscv_vse32_v_f32m4(&a[i], va_new, vl);
 
-            vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vb_result, vl - 1, vl);
-            prev = __riscv_vfmv_f_s_f32m4_f32(vlast);
-
-            ptr_a += vl; ptr_b += vl; ptr_c += vl;
-            ptr_d += vl; ptr_e += vl;
-            avl   -= vl;
+            vfloat32m4_t vlast = __riscv_vslidedown_vx_f32m4(vb_new, vl - 1, vl);
+            carry = __riscv_vfmv_f_s_f32m4_f32(vlast);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -5631,16 +5614,18 @@ real_t s331_ref(struct args_t * func_args)
     real_t chksum;
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         j = -1;
+        size_t n = LEN_1D;
         size_t vl;
-        for (int i = LEN_1D; i > 0;) {
+        for (size_t i = n; i > 0; i -= vl) {
             vl = __riscv_vsetvl_e32m8(i);
-            i -= vl;
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            size_t base = i - vl;
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[base], vl);
             vbool4_t mask = __riscv_vmflt_vf_f32m8_b4(va, 0.0, vl);
             if (__riscv_vcpop_m_b4(mask, vl) > 0) {
-                for (int k = i + vl - 1; k >= i; k--) {
-                    if (a[k] < (real_t)0.) {
-                        j = k; break;
+                for (size_t k = base + vl; k > base; k--) {
+                    if (a[k - 1] < (real_t)0.) {
+                        j = (int)(k - 1);
+                        break;
                     }
                 }
             }
@@ -5702,20 +5687,20 @@ real_t s332_ref(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         index = -2;
         value = -1.;
-        int n = LEN_1D;
-        float *ptr_a = a;
-        for (size_t vl; n > 0; n -= vl, ptr_a += vl) {
-            vl = __riscv_vsetvl_e32m8(n);
-            vfloat32m8_t avec = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(avec, t, vl);
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(va, (real_t)t, vl);
             long first = __riscv_vfirst_m_b4(mask, vl);
             if (first != -1) {
-                index = (LEN_1D - n) + (int)first;
-                vfloat32m8_t v_target = __riscv_vslidedown_vx_f32m8(avec, first, vl);
-                value = __riscv_vfmv_f_s_f32m8_f32(v_target);
+                index = (int)(i + (size_t)first);
+                vfloat32m8_t va_hit = __riscv_vslidedown_vx_f32m8(va, first, vl);
+                value = __riscv_vfmv_f_s_f32m8_f32(va_hit);
                 break;
             }
-        } 
+        }
         chksum = value + (real_t) index;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
@@ -5778,26 +5763,18 @@ real_t s341_ref(struct args_t * func_args)
     initialise_arrays("s341");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    for(int nl=0;nl<iterations;nl++){
-        int j = 0;
-        int i = 0;
-        while(i<LEN_1D){
-            size_t vl = __riscv_vsetvl_e32m8((size_t)(LEN_1D - i));
-
+    for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
+        size_t j = 0;
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
             vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
-
-            vbool4_t vmask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.0f, vl);
-
-            vfloat32m8_t res = __riscv_vcompress_vm_f32m8(vb, vmask, vl);
-                      
-            unsigned long k = __riscv_vcpop_m_b4(vmask, vl);
-
-            if(k > 0){
-                __riscv_vse32_v_f32m8(&a[j], res, k);
-                j += (int)k;
-            }
-            
-            i += (int)vl;
+            vbool4_t mask = __riscv_vmfgt_vf_f32m8_b4(vb, 0.0f, vl);
+            vfloat32m8_t vpacked = __riscv_vcompress_vm_f32m8(vb, mask, vl);
+            size_t npacked = __riscv_vcpop_m_b4(mask, vl);
+            __riscv_vse32_v_f32m8(&a[j], vpacked, npacked);
+            j += npacked;
         }
         dummy(a, b, c, d, e, aa, bb, cc, (real_t)0.);
     }
@@ -5830,45 +5807,30 @@ real_t s342_ref(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        int j = 0;
-        size_t i = 0;
-
-        while(i<LEN_1D){
-            size_t vl = __riscv_vsetvl_e32m4(LEN_1D - i);
+        uint32_t j = 0;
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m4(n - i);
 
             vfloat32m4_t va = __riscv_vle32_v_f32m4(&a[i], vl);
-
             vbool8_t mask = __riscv_vmfgt_vf_f32m4_b8(va, 0.0f, vl);
-
-            size_t k = __riscv_vcpop_m_b8(mask, vl);
+            size_t npacked = __riscv_vcpop_m_b8(mask, vl);
 
             vuint32m4_t vzero = __riscv_vmv_v_x_u32m4(0, vl);
-            vuint32m4_t vone = __riscv_vmv_v_x_u32m4(1, vl);
-            vuint32m4_t prefix = __riscv_vmerge_vvm_u32m4(vzero, vone, mask, vl);
+            vuint32m4_t vrank = __riscv_viota_m_u32m4(mask, vl);
+            vuint32m4_t vidx = __riscv_vadd_vx_u32m4(vrank, j, vl);
+            vidx = __riscv_vmerge_vvm_u32m4(vzero, vidx, mask, vl);
 
-            for(size_t step = 1; step < vl; step<<=1){
-                vuint32m4_t shifted = __riscv_vslideup_vx_u32m4(vzero, prefix, step, vl);
-                vuint32m4_t vid = __riscv_vid_v_u32m4(vl);
-                vbool8_t active = __riscv_vmsgeu_vx_u32m4_b8(vid, step, vl);
-                prefix = __riscv_vadd_vv_u32m4_m(active, prefix, shifted, vl);
-            }
-            vuint32m4_t rank = __riscv_vsub_vx_u32m4(prefix, 1, vl);
-            vuint32m4_t raw_idx = __riscv_vadd_vx_u32m4(rank, j, vl);
+            vuint32m4_t vidx_bytes = __riscv_vsll_vx_u32m4(vidx, 2, vl);
+            vfloat32m4_t vb = __riscv_vluxei32_v_f32m4(&b[0], vidx_bytes, vl);
 
-            vuint32m4_t idx = __riscv_vmerge_vvm_u32m4(vzero, raw_idx, mask, vl);
+            vfloat32m4_t vres = __riscv_vmerge_vvm_f32m4(va, vb, mask, vl);
+            __riscv_vse32_v_f32m4(&a[i], vres, vl);
 
-            vuint32m4_t offset = __riscv_vsll_vx_u32m4(idx, 2, vl);
-            vfloat32m4_t vb = __riscv_vluxei32_v_f32m4(&b[0], offset, vl);
-
-            vfloat32m4_t vout =__riscv_vmerge_vvm_f32m4(va, vb, mask, vl);
-
-            __riscv_vse32_v_f32m4(&a[i], vout, vl);
-
-            j += (int)k;
-            i += vl;
-
+            j += (uint32_t)npacked;
         }
-        
+
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 
