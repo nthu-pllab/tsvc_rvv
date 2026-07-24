@@ -55,9 +55,9 @@ def parse_log(path: str) -> Dict[str, Dict[str, float]]:
                 continue
             # parts = [name, Time/InsC, Check, Check (hex)]
             parts = [e.strip() for e in line.split("|")]
-            if len(parts) != 4:
-                mode_list = False
-                continue
+            #if len(parts) != 4:
+            #    mode_list = False
+            #    continue
             if parts[0] == "Loop" and parts[2] == "Checksum" and parts[3] == "Checksum(Hex)":
                 mode_list = True
                 #print("{:14} | {:16} | {:16}".format(parts[0], parts[2], parts[3]))
