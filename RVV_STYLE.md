@@ -30,10 +30,9 @@ for (size_t i = 0; i < n; i += vl) {
   — the strip covers `[base, base + vl)`. A reversed loop with NO dependence is just a forward map:
   use plain Form A ascending (s1112).
 
-**Form B (pointer-walk — sanctioned exceptions only).** Allowed only where index arithmetic is
-genuinely harder to read than pointer arithmetic (diagonal/wavefront walks, e.g. s2111). Pointers are
-named by ROLE (`ptr_dst`, `ptr_left`, `ptr_up`), never generically. Bumps happen together at the loop
-bottom, one per line.
+**There is no pointer-walk form.** Every kernel — including diagonal/wavefront walks — expresses its
+addresses by index (s2111: element `k` of anti-diagonal `d` is `aa[j_lo+k][d-(j_lo+k)]`, a constant
+stride). If a future kernel genuinely cannot, raise it for discussion rather than silently deviating.
 
 **Form C (carry loop).** Scans and recurrences carrying a scalar across strips use Form A plus a
 named carry initialized before the loop and updated at the strip bottom (`real_t carry = a[0];` …
@@ -48,7 +47,7 @@ several pointers (`for (size_t vl; n > 0; n -= vl, p += vl, q += vl, ...)`) — 
 | thing | name | notes |
 |---|---|---|
 | vector length | `size_t vl` | always; never reused across nested strip loops |
-| trip count | `n` (`size_t`) | `avl` only in Form B countdowns |
+| trip count | `n` (`size_t`) | |
 | vector of array X's values | `vX` (`va`, `vb`, `vaa`) | the dominant existing style; never `avec`/`bvec` |
 | derived vector | `v<semantic>` | `vsum`, `vmax`, `vabs_a`, `vres` (result to be stored) |
 | broadcast constants | `vzero`, `vone` | |
@@ -57,7 +56,6 @@ several pointers (`for (size_t vl; n > 0; n -= vl, p += vl, q += vl, ...)`) — 
 | index vector | `vidx` | `vid` reserved for the raw `__riscv_vid_v_*` result |
 | scalar carry | `carry` / `prev0`,`prev1` | Form C |
 | reduction scalar | semantic | `sum`, `maxval`, `first` (from `vfirst`) |
-| pointers (Form B) | `ptr_<role>` | |
 | byte stride | `stride` / `stride_<x>` | `const ptrdiff_t`, computed from `sizeof(real_t)` |
 
 No shorthand macros over intrinsics (`#define VSETVL ...`): full `__riscv_*` names keep every loop

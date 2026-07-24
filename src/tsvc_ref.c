@@ -4424,10 +4424,10 @@ real_t s2111_ref(struct args_t * func_args)
 {
 
 //    wavefronts, it will make jump in data access
-// [TSVC RVV] Form B pointer-walk (sanctioned): anti-diagonal wavefront -- index arithmetic on the
-//   diagonal is harder to read than role-named pointer bumps. Reciprocal-multiply matches clang's
-//   -ffast-math lowering of /1.9 (exact checksum parity with base/stage) and shaves a divide; the
-//   strided m8 strategy is kept as the ceiling -- 3.5x faster than clang's auto-vec of the skew.
+// [TSVC RVV] anti-diagonal wavefront: element k of diagonal d sits at aa[j_lo+k][d-(j_lo+k)],
+//   constant stride LEN_2D-1. Reciprocal-multiply matches clang's -ffast-math lowering of /1.9
+//   (exact checksum parity with base/stage) and shaves a divide; the strided m8 strategy is kept
+//   as the ceiling -- 3.5x faster than clang's auto-vec of the skew.
 
     initialise_arrays("s2111");
     BENCH_START(func_args);
@@ -4443,27 +4443,19 @@ real_t s2111_ref(struct args_t * func_args)
             int diag_len = j_hi - j_lo + 1;
             if (diag_len <= 0) continue;
 
-            real_t *ptr_dst  = &aa[j_lo][d - j_lo];
-            real_t *ptr_left = &aa[j_lo][d - j_lo - 1];
-            real_t *ptr_up   = &aa[j_lo - 1][d - j_lo];
-
-            size_t avl = (size_t)diag_len;
+            size_t n = (size_t)diag_len;
             size_t vl;
-            while (avl > 0) {
-                vl = __riscv_vsetvl_e32m8(avl);
+            for (size_t k = 0; k < n; k += vl) {
+                vl = __riscv_vsetvl_e32m8(n - k);
+                int j = j_lo + (int)k;
 
-                vfloat32m8_t vleft = __riscv_vlse32_v_f32m8(ptr_left, stride, vl);
-                vfloat32m8_t vup = __riscv_vlse32_v_f32m8(ptr_up, stride, vl);
+                vfloat32m8_t vleft = __riscv_vlse32_v_f32m8(&aa[j][d - j - 1], stride, vl);
+                vfloat32m8_t vup = __riscv_vlse32_v_f32m8(&aa[j - 1][d - j], stride, vl);
 
                 vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vleft, vup, vl);
                 vres = __riscv_vfmul_vf_f32m8(vres, 1.0f / 1.9f, vl);
 
-                __riscv_vsse32_v_f32m8(ptr_dst, stride, vres, vl);
-
-                ptr_dst  += vl * (LEN_2D - 1);
-                ptr_left += vl * (LEN_2D - 1);
-                ptr_up   += vl * (LEN_2D - 1);
-                avl      -= vl;
+                __riscv_vsse32_v_f32m8(&aa[j][d - j], stride, vres, vl);
             }
         }
 
