@@ -30,6 +30,25 @@ for (size_t i = 0; i < n; i += vl) {
   — the strip covers `[base, base + vl)`. A reversed loop with NO dependence is just a forward map:
   use plain Form A ascending (s1112).
 
+**Form D (reduction).** Wide accumulator initialized at `vlmax`, partial per-strip adds, ONE final
+`vfredusum`/`vfredmax` after the loop:
+
+```c
+size_t vlmax = __riscv_vsetvlmax_e32m8();
+vfloat32m8_t vsum = __riscv_vfmv_v_f_f32m8(0.0f, vlmax);
+for (size_t i = 0; i < n; i += vl) {
+    vl = __riscv_vsetvl_e32m8(n - i);
+    vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+    vsum = __riscv_vfadd_vv_f32m8_tu(vsum, vsum, va, vl);
+}
+vfloat32m1_t vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, __riscv_vfmv_v_f_f32m1(0.0f, 1), vlmax);
+```
+
+Accumulator updates on partial strips MUST use the `_tu` (tail-undisturbed) intrinsic: the plain
+tail-agnostic form may legally clobber accumulator lanes >= vl on the tail strip (latent even when
+current sizes divide vlmax exactly). The per-strip `vfredusum`-into-m1 variant (s118) is also
+acceptable when the reduction is per-outer-iteration.
+
 **There is no pointer-walk form.** Every kernel — including diagonal/wavefront walks — expresses its
 addresses by index (s2111: element `k` of anti-diagonal `d` is `aa[j_lo+k][d-(j_lo+k)]`, a constant
 stride). If a future kernel genuinely cannot, raise it for discussion rather than silently deviating.
