@@ -46,7 +46,9 @@ vfloat32m1_t vred = __riscv_vfredusum_vs_f32m8_f32m1(vsum, __riscv_vfmv_v_f_f32m
 
 Accumulator updates on partial strips MUST use the `_tu` (tail-undisturbed) intrinsic: the plain
 tail-agnostic form may legally clobber accumulator lanes >= vl on the tail strip (latent even when
-current sizes divide vlmax exactly). The per-strip `vfredusum`-into-m1 variant (s118) is also
+current sizes divide vlmax exactly). Masked accumulator updates (conditional reductions, s3111)
+MUST use `_tumu` with the accumulator as merge destination — the `_m` form's masked-off result
+lanes are agnostic per spec and only survive by accident of register allocation. The per-strip `vfredusum`-into-m1 variant (s118) is also
 acceptable when the reduction is per-outer-iteration.
 
 **There is no pointer-walk form.** Every kernel — including diagonal/wavefront walks — expresses its
