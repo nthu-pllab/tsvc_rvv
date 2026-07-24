@@ -667,7 +667,7 @@ real_t s122_ref(struct args_t * func_args)
 
 //    induction variable recognition
 //    variable lower and upper bound, and stride
-// [TSVC RVV] oracle matches the tested challenge: the GENERAL variable-stride vectorization
+// [TSVC RVV] reference matches the tested challenge: the GENERAL variable-stride vectorization
 //   (strided vlse/vsse of a with runtime stride n3, reverse load of b). We deliberately do
 //   NOT special-case n3==1 -- a unit-stride specialization would sidestep the variable-stride
 //   / induction-recognition capability this kernel exists to exercise.
@@ -1120,7 +1120,7 @@ real_t s141_ref(struct args_t * func_args)
 
 //    nonlinear dependence testing
 //    walk a row in a symmetric packed array
-// [TSVC RVV] oracle uses the interchange -> UNIT-STRIDE row walk: for a fixed packed row j the
+// [TSVC RVV] reference uses the interchange -> UNIT-STRIDE row walk: for a fixed packed row j the
 //   elements flat_2d_array[base .. base+j] and bb[j][0..j] are BOTH contiguous, so no gather is
 //   needed. This beats a gather/scatter over the nonlinear column index (measured 42k vs 57k) and
 //   is the same vectorization the stage-1 source reaches.
@@ -4310,9 +4310,9 @@ real_t s293_ref(struct args_t * func_args)
 #else  /* staged scalar source */
 #if TRANSFORM_STAGE >= 1  /* stage 1: peel */
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
-        real_t t293 = a[0];
+        a[0] = a[0];
         for (int i = 1; i < LEN_1D; i++) {
-            a[i] = t293;
+            a[i] = a[0];
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -4878,8 +4878,9 @@ real_t s317_ref(struct args_t * func_args)
 
 //    reductions
 //    product reduction
-// [TSVC RVV] constant-factor product, no memory access. m4: two live vectors fit in 8/32 regs
-//   (m8 would spill); no product-reduction instruction exists, so tree-reduce the lanes
+// [TSVC RVV] constant-factor product, no memory access. m8: only two live vector values
+//   (vprod, vfactor) = 16 of 32 regs, no spill (the earlier m4 "would spill" claim was wrong
+//   and cost 2x instret). No product-reduction instruction exists, so tree-reduce the lanes
 //   in-register via vslidedown halving; scalar tail for the remainder < vlmax.
 
     initialise_arrays("s317");
@@ -4887,18 +4888,18 @@ real_t s317_ref(struct args_t * func_args)
 #ifndef STAGED  /* intrinsic reference */
     real_t q;
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
-        size_t vlmax = __riscv_vsetvlmax_e32m4();
-        vfloat32m4_t vprod   = __riscv_vfmv_v_f_f32m4(1.0f,  vlmax);
-        vfloat32m4_t vfactor = __riscv_vfmv_v_f_f32m4(0.99f, vlmax);
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vfloat32m8_t vprod = __riscv_vfmv_v_f_f32m8(1.0f, vlmax);
+        vfloat32m8_t vfactor = __riscv_vfmv_v_f_f32m8(0.99f, vlmax);
 
         size_t n = LEN_1D / 2;
         while (n >= vlmax) {
-            vprod = __riscv_vfmul_vv_f32m4(vprod, vfactor, vlmax);
+            vprod = __riscv_vfmul_vv_f32m8(vprod, vfactor, vlmax);
             n -= vlmax;
         }
         for (size_t half = vlmax >> 1; half > 0; half >>= 1)
-            vprod = __riscv_vfmul_vv_f32m4(vprod, __riscv_vslidedown_vx_f32m4(vprod, half, vlmax), half);
-        q = __riscv_vfmv_f_s_f32m4_f32(vprod);
+            vprod = __riscv_vfmul_vv_f32m8(vprod, __riscv_vslidedown_vx_f32m8(vprod, half, vlmax), half);
+        q = __riscv_vfmv_f_s_f32m8_f32(vprod);
 
         for (size_t i = 0; i < n; i++) q *= 0.99f;   /* tail < vlmax */
 
