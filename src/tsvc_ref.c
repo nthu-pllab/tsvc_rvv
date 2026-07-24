@@ -6125,24 +6125,17 @@ real_t s421_ref(struct args_t * func_args)
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
         yy = xx;
-        
-        size_t avl = LEN_1D - 1;
-        real_t* ptr_xx = xx;
-        real_t* ptr_yy = yy + 1;
-        real_t* ptr_a = a;
-        while (avl > 0)
-        {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vyy = __riscv_vle32_v_f32m8(ptr_yy, vl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+
+        size_t n = LEN_1D - 1;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t vyy = __riscv_vle32_v_f32m8(&yy[i + 1], vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
             vfloat32m8_t vxx = __riscv_vfadd_vv_f32m8(vyy, va, vl);
-            __riscv_vse32_v_f32m8(ptr_xx, vxx, vl);
-            ptr_xx += vl;
-            ptr_yy += vl;
-            ptr_a += vl;
-            avl -= vl;
+            __riscv_vse32_v_f32m8(&xx[i], vxx, vl);
         }
-        
+
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 #else  /* staged scalar source */
@@ -6172,21 +6165,14 @@ real_t s1421_ref(struct args_t * func_args)
     xx = &b[LEN_1D/2];
 
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
-        size_t avl = LEN_1D/2;
-        real_t* ptr_xx = xx;
-        real_t* ptr_b = b;
-        real_t* ptr_a = a;
-        while (avl > 0)
-        {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vxx = __riscv_vle32_v_f32m8(ptr_xx, vl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
+        size_t n = LEN_1D / 2;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t vxx = __riscv_vle32_v_f32m8(&xx[i], vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
             vfloat32m8_t vb = __riscv_vfadd_vv_f32m8(vxx, va, vl);
-            __riscv_vse32_v_f32m8(ptr_b, vb, vl);
-            ptr_xx += vl;
-            ptr_b += vl;
-            ptr_a += vl;
-            avl -= vl;
+            __riscv_vse32_v_f32m8(&b[i], vb, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
@@ -6218,21 +6204,14 @@ real_t s422_ref(struct args_t * func_args)
     xx = flat_2d_array + 4;
 
     for (int nl = 0; nl < BENCH_ITERS(8, 1); nl++) {
-        size_t avl = LEN_1D;
-        real_t* ptr_xx = xx;
-        real_t* ptr_flat_2d_array = flat_2d_array + 8;
-        real_t* ptr_a = a;
-        while (avl > 0)
-        {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vflat_2d_array = __riscv_vle32_v_f32m8(ptr_flat_2d_array, vl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vfloat32m8_t vxx = __riscv_vfadd_vv_f32m8(vflat_2d_array, va, vl);
-            __riscv_vse32_v_f32m8(ptr_xx, vxx, vl);
-            ptr_xx += vl;
-            ptr_flat_2d_array += vl;
-            ptr_a += vl;
-            avl -= vl;
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t vflat = __riscv_vle32_v_f32m8(&flat_2d_array[i + 8], vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vfloat32m8_t vxx = __riscv_vfadd_vv_f32m8(vflat, va, vl);
+            __riscv_vse32_v_f32m8(&xx[i], vxx, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -6261,26 +6240,20 @@ real_t s423_ref(struct args_t * func_args)
     initialise_arrays("s423");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    int vl = 64;
-    xx = flat_2d_array + vl;
+    int off = 64;
+    xx = flat_2d_array + off;
 
     for (int nl = 0; nl < BENCH_ITERS(4, 1); nl++) {
-        size_t avl = LEN_1D - 1;
-        real_t* ptr_xx = xx;
-        real_t* ptr_a = a;
-        real_t* ptr_flat_2d_array = flat_2d_array + 1;
-        while (avl > 0) {
-            size_t vlm = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vxx = __riscv_vle32_v_f32m8(ptr_xx, vlm);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vlm);
-            vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vxx, va, vlm);
-            __riscv_vse32_v_f32m8(ptr_flat_2d_array, vres, vlm);
-            ptr_xx += vlm;
-            ptr_a += vlm;
-            ptr_flat_2d_array += vlm;
-            avl -= vlm;
+        size_t n = LEN_1D - 1;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t vxx = __riscv_vle32_v_f32m8(&xx[i], vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vfloat32m8_t vres = __riscv_vfadd_vv_f32m8(vxx, va, vl);
+            __riscv_vse32_v_f32m8(&flat_2d_array[i + 1], vres, vl);
         }
-        
+
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
     }
 #else  /* staged scalar source */
@@ -6305,31 +6278,30 @@ real_t s424_ref(struct args_t * func_args)
 
 //    storage classes and equivalencing
 //    common and equivalenced variables - overlap
+// [TSVC RVV] overlap distance 64 (xx = flat+63, writes xx[i+1] over flat[i] reads): cap the strip
+//   at 64 elements (also <= vlmax) so each strip's reads complete before its writes overlap them;
+//   vsetvl hoisted, scalar-free tail strip.
 
     initialise_arrays("s424");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    int vl = 63;
-    xx = flat_2d_array + vl;
+    int off = 63;
+    xx = flat_2d_array + off;
 
     for (int nl = 0; nl < BENCH_ITERS(1, 4); nl++) {
-        size_t avl = LEN_1D - 1;
-        real_t *ptr_xx = xx + 1;
-        real_t *ptr_f2da = flat_2d_array;
-        real_t *ptr_a = a;
-        /* overlap distance 64: cap strip at 64 (also <= vlmax); vsetvl hoisted, no per-iter branch */
+        size_t n = LEN_1D - 1;
         size_t strip = __riscv_vsetvl_e32m8(64);
-        for (; avl >= strip; avl -= strip) {
-            vfloat32m8_t vf2da = __riscv_vle32_v_f32m8(ptr_f2da, strip);
-            vfloat32m8_t va    = __riscv_vle32_v_f32m8(ptr_a, strip);
-            __riscv_vse32_v_f32m8(ptr_xx, __riscv_vfadd_vv_f32m8(vf2da, va, strip), strip);
-            ptr_xx += strip; ptr_f2da += strip; ptr_a += strip;
+        size_t i = 0;
+        for (; i + strip <= n; i += strip) {
+            vfloat32m8_t vflat = __riscv_vle32_v_f32m8(&flat_2d_array[i], strip);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], strip);
+            __riscv_vse32_v_f32m8(&xx[i + 1], __riscv_vfadd_vv_f32m8(vflat, va, strip), strip);
         }
-        if (avl) {                                 /* tail < strip (< 64) */
-            size_t mvl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t vf2da = __riscv_vle32_v_f32m8(ptr_f2da, mvl);
-            vfloat32m8_t va    = __riscv_vle32_v_f32m8(ptr_a, mvl);
-            __riscv_vse32_v_f32m8(ptr_xx, __riscv_vfadd_vv_f32m8(vf2da, va, mvl), mvl);
+        if (i < n) {
+            size_t vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t vflat = __riscv_vle32_v_f32m8(&flat_2d_array[i], vl);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            __riscv_vse32_v_f32m8(&xx[i + 1], __riscv_vfadd_vv_f32m8(vflat, va, vl), vl);
         }
 
         dummy(a, b, c, d, e, aa, bb, cc, 1.);
@@ -6361,20 +6333,14 @@ real_t s431_ref(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(10, 1); nl++) {
-        size_t avl    = LEN_1D;
-        real_t *ptr_a = &a[0];
-        real_t *ptr_b = &b[0];
-
-        while (avl > 0) {
-            size_t vl = __riscv_vsetvl_e32m8(avl);
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(ptr_a, vl);
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(ptr_b, vl);
+        size_t n = LEN_1D;
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m8(n - i);
+            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
+            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
             va = __riscv_vfadd_vv_f32m8(va, vb, vl);
-            __riscv_vse32_v_f32m8(ptr_a, va, vl);
-
-            ptr_a += vl;
-            ptr_b += vl;
-            avl   -= vl;
+            __riscv_vse32_v_f32m8(&a[i], va, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -6407,27 +6373,22 @@ real_t s441_ref(struct args_t * func_args)
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t n = LEN_1D;
-        float *ptr_a = a;
-        float *ptr_b = b;
-        float *ptr_c = c;
-        float *ptr_d = d;
-        vfloat32m4_t avec, bvec, cvec, dvec, temp;
-        vbool8_t mask1, mask2, mask3;
-        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
-            vl = __riscv_vsetvl_e32m4(n);
-            avec = __riscv_vle32_v_f32m4(ptr_a, vl);
-            bvec = __riscv_vle32_v_f32m4(ptr_b, vl);
-            cvec = __riscv_vle32_v_f32m4(ptr_c, vl);
-            dvec = __riscv_vle32_v_f32m4(ptr_d, vl);
-            mask1 = __riscv_vmflt_vf_f32m4_b8(dvec, 0., vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, bvec, cvec, vl);
-            __riscv_vse32_v_f32m4_m(mask1, ptr_a, temp, vl);
-            mask2 = __riscv_vmfeq_vf_f32m4_b8(dvec, 0., vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, bvec, bvec, vl);
-            __riscv_vse32_v_f32m4_m(mask2, ptr_a, temp, vl);
-            mask3 = __riscv_vmfgt_vf_f32m4_b8(dvec, 0., vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, cvec, cvec, vl);
-            __riscv_vse32_v_f32m4_m(mask3, ptr_a, temp, vl);
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m4(n - i);
+            vfloat32m4_t va = __riscv_vle32_v_f32m4(&a[i], vl);
+            vfloat32m4_t vb = __riscv_vle32_v_f32m4(&b[i], vl);
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(&c[i], vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(&d[i], vl);
+            vbool8_t m_neg = __riscv_vmflt_vf_f32m4_b8(vd, 0., vl);
+            vfloat32m4_t va_neg = __riscv_vfmacc_vv_f32m4(va, vb, vc, vl);
+            __riscv_vse32_v_f32m4_m(m_neg, &a[i], va_neg, vl);
+            vbool8_t m_zero = __riscv_vmfeq_vf_f32m4_b8(vd, 0., vl);
+            vfloat32m4_t va_zero = __riscv_vfmacc_vv_f32m4(va, vb, vb, vl);
+            __riscv_vse32_v_f32m4_m(m_zero, &a[i], va_zero, vl);
+            vbool8_t m_pos = __riscv_vmfgt_vf_f32m4_b8(vd, 0., vl);
+            vfloat32m4_t va_pos = __riscv_vfmacc_vv_f32m4(va, vc, vc, vl);
+            __riscv_vse32_v_f32m4_m(m_pos, &a[i], va_pos, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -6462,35 +6423,27 @@ real_t s442_ref(struct args_t * func_args)
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         size_t n = LEN_1D;
-        float *ptr_a = a;
-        float *ptr_b = b;
-        float *ptr_c = c;
-        float *ptr_d = d;
-        float *ptr_e = e;
-        int *ptr_indx = indx;
-        vfloat32m4_t avec, bvec, cvec, dvec, evec, temp;
-        vint32m4_t ivec;
-        vbool8_t mask;
-        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl, ptr_e += vl) {
-            vl = __riscv_vsetvl_e32m4(n);
-            avec = __riscv_vle32_v_f32m4(ptr_a, vl);
-            bvec = __riscv_vle32_v_f32m4(ptr_b, vl);
-            cvec = __riscv_vle32_v_f32m4(ptr_c, vl);
-            dvec = __riscv_vle32_v_f32m4(ptr_d, vl);
-            evec = __riscv_vle32_v_f32m4(ptr_e, vl);
-            ivec = __riscv_vle32_v_i32m4(ptr_indx, vl);
-            mask = __riscv_vmseq_vx_i32m4_b8(ivec, 1, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, bvec, bvec, vl);
-            __riscv_vse32_v_f32m4_m(mask, ptr_a, temp, vl);
-            mask = __riscv_vmseq_vx_i32m4_b8(ivec, 2, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, cvec, cvec, vl);
-            __riscv_vse32_v_f32m4_m(mask, ptr_a, temp, vl);
-            mask = __riscv_vmseq_vx_i32m4_b8(ivec, 3, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, dvec, dvec, vl);
-            __riscv_vse32_v_f32m4_m(mask, ptr_a, temp, vl);
-            mask = __riscv_vmseq_vx_i32m4_b8(ivec, 4, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, evec, evec, vl);
-            __riscv_vse32_v_f32m4_m(mask, ptr_a, temp, vl);
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m4(n - i);
+            vfloat32m4_t va = __riscv_vle32_v_f32m4(&a[i], vl);
+            vfloat32m4_t vb = __riscv_vle32_v_f32m4(&b[i], vl);
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(&c[i], vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(&d[i], vl);
+            vfloat32m4_t ve = __riscv_vle32_v_f32m4(&e[i], vl);
+            vint32m4_t vindx = __riscv_vle32_v_i32m4(&indx[i], vl);
+            vbool8_t mask = __riscv_vmseq_vx_i32m4_b8(vindx, 1, vl);
+            vfloat32m4_t vres = __riscv_vfmacc_vv_f32m4(va, vb, vb, vl);
+            __riscv_vse32_v_f32m4_m(mask, &a[i], vres, vl);
+            mask = __riscv_vmseq_vx_i32m4_b8(vindx, 2, vl);
+            vres = __riscv_vfmacc_vv_f32m4(va, vc, vc, vl);
+            __riscv_vse32_v_f32m4_m(mask, &a[i], vres, vl);
+            mask = __riscv_vmseq_vx_i32m4_b8(vindx, 3, vl);
+            vres = __riscv_vfmacc_vv_f32m4(va, vd, vd, vl);
+            __riscv_vse32_v_f32m4_m(mask, &a[i], vres, vl);
+            mask = __riscv_vmseq_vx_i32m4_b8(vindx, 4, vl);
+            vres = __riscv_vfmacc_vv_f32m4(va, ve, ve, vl);
+            __riscv_vse32_v_f32m4_m(mask, &a[i], vres, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
@@ -6554,24 +6507,19 @@ real_t s443_ref(struct args_t * func_args)
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(2, 1); nl++) {
         size_t n = LEN_1D;
-        float *ptr_a = a;
-        float *ptr_b = b;
-        float *ptr_c = c;
-        float *ptr_d = d;
-        vfloat32m4_t avec, bvec, cvec, dvec, temp;
-        vbool8_t mask1, mask2;
-        for (size_t vl; n > 0; n -= vl, ptr_a += vl, ptr_b += vl, ptr_c += vl, ptr_d += vl) {
-            vl = __riscv_vsetvl_e32m4(n);
-            avec = __riscv_vle32_v_f32m4(ptr_a, vl);
-            bvec = __riscv_vle32_v_f32m4(ptr_b, vl);
-            cvec = __riscv_vle32_v_f32m4(ptr_c, vl);
-            dvec = __riscv_vle32_v_f32m4(ptr_d, vl);
-            mask1 = __riscv_vmfle_vf_f32m4_b8(dvec, 0, vl);
-            mask2 = __riscv_vmnot_m_b8(mask1, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, bvec, cvec, vl);
-            __riscv_vse32_v_f32m4_m(mask1, ptr_a, temp, vl);
-            temp = __riscv_vfmacc_vv_f32m4(avec, bvec, bvec, vl);
-            __riscv_vse32_v_f32m4_m(mask2, ptr_a, temp, vl);
+        size_t vl;
+        for (size_t i = 0; i < n; i += vl) {
+            vl = __riscv_vsetvl_e32m4(n - i);
+            vfloat32m4_t va = __riscv_vle32_v_f32m4(&a[i], vl);
+            vfloat32m4_t vb = __riscv_vle32_v_f32m4(&b[i], vl);
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(&c[i], vl);
+            vfloat32m4_t vd = __riscv_vle32_v_f32m4(&d[i], vl);
+            vbool8_t m_nonpos = __riscv_vmfle_vf_f32m4_b8(vd, 0, vl);
+            vbool8_t m_pos = __riscv_vmnot_m_b8(m_nonpos, vl);
+            vfloat32m4_t va_le = __riscv_vfmacc_vv_f32m4(va, vb, vc, vl);
+            __riscv_vse32_v_f32m4_m(m_nonpos, &a[i], va_le, vl);
+            vfloat32m4_t va_gt = __riscv_vfmacc_vv_f32m4(va, vb, vb, vl);
+            __riscv_vse32_v_f32m4_m(m_pos, &a[i], va_gt, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
