@@ -4,8 +4,13 @@
 #ifdef CHECK_FAST
 /* Fast vectorization-capability checking (simulation): reduced iteration count + array sizes so every
    spike run is cheap. Verdict-preserving vs full size (verified). LEN_1D must stay divisible by 5
-   (the ip[] init strides by 5). Build the checker/sim workflow with -DCHECK_FAST. */
-#define iterations 1
+   (the ip[] init strides by 5). Build the checker/sim workflow with -DCHECK_FAST.
+   CHECK_FAST_ITERS (default 1) raises the nl repeat count, e.g. -DCHECK_FAST_ITERS=20 amortizes
+   the one-time pk demand-paging fault (~5125 instrs) that can land inside an instret bracket. */
+#ifndef CHECK_FAST_ITERS
+#define CHECK_FAST_ITERS 1
+#endif
+#define iterations CHECK_FAST_ITERS
 #define LEN_1D 8000
 #define LEN_2D 256
 #else
