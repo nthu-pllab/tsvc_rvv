@@ -4878,10 +4878,12 @@ real_t s317_ref(struct args_t * func_args)
 
 //    reductions
 //    product reduction
-// [TSVC RVV] constant-factor product, no memory access. m8: only two live vector values
-//   (vprod, vfactor) = 16 of 32 regs, no spill (the earlier m4 "would spill" claim was wrong
-//   and cost 2x instret). No product-reduction instruction exists, so tree-reduce the lanes
-//   in-register via vslidedown halving; scalar tail for the remainder < vlmax.
+// [TSVC RVV] constant-factor product, no memory access. VLA transcription of clang's
+//   auto-vec strategy: interleave-by-2 with the two constant multiplies folded into one
+//   vfmul.vf by 0.99^2, so each strip covers 2*vlmax virtual factors (clang does this at
+//   fixed VL 8/m2; here m8). No product-reduction instruction exists, so tree-reduce the
+//   lanes in-register via vslidedown halving; remainder handled VLA with one full-factor
+//   strip plus a _tu partial strip, no scalar tail.
 
     initialise_arrays("s317");
     BENCH_START(func_args);
@@ -4890,18 +4892,21 @@ real_t s317_ref(struct args_t * func_args)
     for (int nl = 0; nl < BENCH_ITERS(5, 1); nl++) {
         size_t vlmax = __riscv_vsetvlmax_e32m8();
         vfloat32m8_t vprod = __riscv_vfmv_v_f_f32m8(1.0f, vlmax);
-        vfloat32m8_t vfactor = __riscv_vfmv_v_f_f32m8(0.99f, vlmax);
 
         size_t n = LEN_1D / 2;
-        while (n >= vlmax) {
-            vprod = __riscv_vfmul_vv_f32m8(vprod, vfactor, vlmax);
+        while (n >= 2 * vlmax) {
+            vprod = __riscv_vfmul_vf_f32m8(vprod, 0.99f * 0.99f, vlmax);
+            n -= 2 * vlmax;
+        }
+        if (n >= vlmax) {
+            vprod = __riscv_vfmul_vf_f32m8(vprod, 0.99f, vlmax);
             n -= vlmax;
         }
+        vprod = __riscv_vfmul_vf_f32m8_tu(vprod, vprod, 0.99f, n);
+
         for (size_t half = vlmax >> 1; half > 0; half >>= 1)
             vprod = __riscv_vfmul_vv_f32m8(vprod, __riscv_vslidedown_vx_f32m8(vprod, half, vlmax), half);
         q = __riscv_vfmv_f_s_f32m8_f32(vprod);
-
-        for (size_t i = 0; i < n; i++) q *= 0.99f;   /* tail < vlmax */
 
         dummy(a, b, c, d, e, aa, bb, cc, q);
     }
