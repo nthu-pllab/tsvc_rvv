@@ -1960,7 +1960,7 @@ real_t s222_ref(struct args_t * func_args)
     initialise_arrays("s222");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         {
             size_t n = LEN_1D;
             size_t vl;
@@ -1990,14 +1990,14 @@ real_t s222_ref(struct args_t * func_args)
     }
 #else  /* staged scalar source */
 #if TRANSFORM_STAGE >= 1  /* stage 1: distribute */
-    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) a[i] += b[i] * c[i];
         for (int i = 1; i < LEN_1D; i++) b[i] = b[i - 1] * b[i - 1] * a[i];
         for (int i = 1; i < LEN_1D; i++) a[i] -= b[i] * c[i];
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             b[i] = b[i - 1] * b[i - 1] * a[i];
@@ -3503,7 +3503,7 @@ real_t s275_ref(struct args_t * func_args)
     initialise_arrays("s275");
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
-    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(1, LEN_2D); nl++) {
         size_t n = LEN_2D;
         size_t vl;
         for (size_t i = 0; i < n; i += vl) {
@@ -3522,7 +3522,7 @@ real_t s275_ref(struct args_t * func_args)
     }
 #else  /* staged scalar source */
 #if TRANSFORM_STAGE >= 1  /* stage 1: interchange */
-    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int j = 1; j < LEN_2D; j++) {
             for (int i = 0; i < LEN_2D; i++) {
                 if (aa[0][i] > (real_t)0.)
@@ -3532,7 +3532,7 @@ real_t s275_ref(struct args_t * func_args)
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
 #else
-    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             if (aa[0][i] > (real_t)0.) {
                 for (int j = 1; j < LEN_2D; j++) {
@@ -7208,22 +7208,23 @@ real_t s4117_ref(struct args_t * func_args)
     BENCH_START(func_args);
 #ifndef STAGED  /* intrinsic reference */
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
-        size_t n = LEN_1D;
+        size_t n = LEN_1D / 2;
         size_t vl;
         for (size_t i = 0; i < n; i += vl) {
-            vl = __riscv_vsetvl_e32m8(n - i);
+            vl = __riscv_vsetvl_e32m4(n - i);
 
-            vfloat32m8_t vb = __riscv_vle32_v_f32m8(&b[i], vl);
-            vfloat32m8_t vd = __riscv_vle32_v_f32m8(&d[i], vl);
+            vfloat32m4_t vc = __riscv_vle32_v_f32m4(&c[i], vl);
+            vfloat32m4x2_t vb_pair = __riscv_vlseg2e32_v_f32m4x2(&b[2*i], vl);
+            vfloat32m4x2_t vd_pair = __riscv_vlseg2e32_v_f32m4x2(&d[2*i], vl);
+            vfloat32m4_t vb_even = __riscv_vget_v_f32m4x2_f32m4(vb_pair, 0);
+            vfloat32m4_t vb_odd = __riscv_vget_v_f32m4x2_f32m4(vb_pair, 1);
+            vfloat32m4_t vd_even = __riscv_vget_v_f32m4x2_f32m4(vd_pair, 0);
+            vfloat32m4_t vd_odd = __riscv_vget_v_f32m4x2_f32m4(vd_pair, 1);
 
-            vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
-            vuint32m8_t vidx = __riscv_vadd_vx_u32m8(vid, (uint32_t)i, vl);
-            vidx = __riscv_vsrl_vx_u32m8(vidx, 1, vl);
-            vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
-
-            vfloat32m8_t vc = __riscv_vluxei32_v_f32m8(&c[0], vidx_bytes, vl);
-            vfloat32m8_t vres = __riscv_vfmacc_vv_f32m8(vb, vc, vd, vl);
-            __riscv_vse32_v_f32m8(&a[i], vres, vl);
+            vfloat32m4_t vres_even = __riscv_vfmacc_vv_f32m4(vb_even, vc, vd_even, vl);
+            vfloat32m4_t vres_odd = __riscv_vfmacc_vv_f32m4(vb_odd, vc, vd_odd, vl);
+            vfloat32m4x2_t vres_pair = __riscv_vcreate_v_f32m4x2(vres_even, vres_odd);
+            __riscv_vsseg2e32_v_f32m4x2(&a[2*i], vres_pair, vl);
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }

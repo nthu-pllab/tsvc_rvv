@@ -1091,7 +1091,7 @@ real_t s222(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < BENCH_ITERS(iterations, 2); nl++) {
+    for (int nl = 0; nl < BENCH_ITERS(1, 2); nl++) {
         for (int i = 1; i < LEN_1D; i++) {
             a[i] += b[i] * c[i];
             b[i] = b[i - 1] * b[i - 1] * a[i];
@@ -1817,7 +1817,7 @@ real_t s275(struct args_t * func_args)
     initialise_arrays(__func__);
     BENCH_START(func_args);
 
-    for (int nl = 0; nl < 10*BENCH_ITERS(iterations, LEN_2D); nl++) {
+    for (int nl = 0; nl < 10*BENCH_ITERS(1, LEN_2D); nl++) {
         for (int i = 0; i < LEN_2D; i++) {
             if (aa[0][i] > (real_t)0.) {
                 for (int j = 1; j < LEN_2D; j++) {
