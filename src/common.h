@@ -14,8 +14,13 @@
 #define LEN_1D 8000
 #define LEN_2D 256
 #else
-/* Original TSVC_2 sizes (upstream iterations = 100000; we run simulation at 1 via CHECK_FAST). */
-#define iterations 100000
+/* Original TSVC_2 sizes (upstream iterations = 100000; we run simulation at 1 via CHECK_FAST).
+   TSVC_ITERATIONS overrides the repeat count while keeping full array sizes — for wall-clock
+   board runs, e.g. -DTSVC_ITERATIONS=1000 (LEN_1D stays 32000 so cache behavior is realistic). */
+#ifndef TSVC_ITERATIONS
+#define TSVC_ITERATIONS 100000
+#endif
+#define iterations TSVC_ITERATIONS
 #define LEN_1D 32000
 #define LEN_2D 256
 #endif

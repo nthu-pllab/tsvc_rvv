@@ -4010,7 +4010,7 @@ void time_function(test_function_t vector_func, void * arg_info)
 
     double taken = toc-tic;
 
-    printf("%22.3f | %16.9g | %16a\n", taken, result, result);
+    printf("%22.6f | %16.9g | %16a\n", taken, result, result);
 #endif
 }
 
