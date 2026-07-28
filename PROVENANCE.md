@@ -3,8 +3,10 @@
 Per-loop lineage for the 151 loops in this release. The suite descends from:
 
 1. **1988** — Callahan, Dongarra, Levine, *Vectorizing Compilers: A Test Suite and Results*
-   (Supercomputing '88): 100 Fortran loops. Names encode `s` + area + subcategory + test
-   (e.g. `s2101` = area 2 vectorization, subcategory 10 diagonals, test 1).
+   (Supercomputing '88): 100 Fortran loops. Names encode `s` + {section}{loop#}:
+   `s111` = section 1.1, loop 1. Four-digit originals arise from **either** overflow:
+   loop# >= 10 (`s2710` = section 2.7, loop 10) or subcategory >= 10 (`s4112` =
+   section 4.11, loop 2; `s2101` = section 2.10, loop 1).
 2. **1991** — Levine, Callahan, Dongarra (*Parallel Computing* 17): expanded Fortran suite,
    122 test loops + 13 control loops (`v`-prefixed). This is the provenance baseline below.
 3. **2011** — Maleki et al. (PACT): C translation (f2c + manual adjustment), **+23 loops
@@ -19,12 +21,14 @@ digit `k` prepended after `s` marks the k-th variant of the parent loop.
 
     s1112 = variant 1 of s112     s1244 = variant 1 of s244
     s2244 = variant 2 of s244     s1251/s2251/s3251 = variants 1/2/3 of s251
+    s13110 = variant 1 of s3110   s31111 = s311 family (appended variant)
 
-This collides with the original positional encoding (a 4-digit name can also mean
-"subcategory >= 10": `s2101` is original area 2.10.1, not a variant). The two schemes are
-distinguishable only via this table.
+This collides with the original positional encoding on BOTH overflow forms (`s2710` =
+original 2.7.10; `s2101` = original 2.10.1 — neither is a variant). A 4-digit name has
+three possible parses; a 5-digit name two. The schemes are distinguishable only via this
+table.
 
-## 2011 additions (22 found in the code; the paper claims 23 — see Discrepancies)
+## 2011 additions (23)
 
 | loop | parent (scheme) | note |
 |---|---|---|
@@ -49,7 +53,8 @@ distinguishable only via this table.
 | s2251 | s251 | variant 2 |
 | s2275 | s275 | variant 2 (s1275 absent) |
 | s3251 | s251 | variant 3 |
-| s31111 | ambiguous | scheme reads "variant 3 of s1111"; semantics (32-element sum) is s3111-family |
+| s13110 | s3110 | variant 1; cannot parse as positional (area 1 has no subcategory 31) |
+| s31111 | s311 | appended-variant form; unrolled 32-element sum, s311 reduction family |
 
 All remaining 128 `s`-loops and the `v`-prefixed control loops carry provenance
 `original-fortran-v3.0(1991)`.
@@ -62,10 +67,8 @@ listing (ANL MCS-TM-109); **pending**. The holes they left in the numbering are 
 
 ## Discrepancies (open)
 
-- Paper says 23 additions; code-level provenance finds 22. Either one addition is
-  misattributed here, or the paper's count includes a removed-and-replaced loop.
-- s1213's parent s213 is absent from all C versions we examined.
-- s31111's parent is ambiguous between the two schemes (see table).
+- s1213's parent s213 is absent from all C versions we examined — parent removed in the
+  port, or never ported.
 
 This table is the authoritative naming reference for the release; source-code comments
 and paper tables defer to it.
