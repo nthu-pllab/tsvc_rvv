@@ -27,4 +27,5 @@ __pycache__/
 paper/
 
 # Scratch: manual scalar-transform variant (being folded into tsvc_tuned.c's ladder)
-src/tsvc_transformed.c
+src/tsvc_transformed.cboard_kit/
+board_kit_*.tar.gz
