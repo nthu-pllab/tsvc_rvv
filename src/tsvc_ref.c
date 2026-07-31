@@ -5597,17 +5597,19 @@ real_t s331_ref(struct args_t * func_args)
         j = -1;
         size_t n = LEN_1D;
         size_t vl;
+        size_t vlmax = __riscv_vsetvlmax_e32m8();
+        vint32m8_t vj = __riscv_vmv_v_x_i32m8(-1, vlmax);
+        vint32m8_t vidx = __riscv_vreinterpret_v_u32m8_i32m8(__riscv_vid_v_u32m8(vlmax));
         for (size_t i = 0; i < n; i += vl) {
             vl = __riscv_vsetvl_e32m8(n - i);
             vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
             vbool4_t mask = __riscv_vmflt_vf_f32m8_b4(va, 0.0f, vl);
-            if (__riscv_vcpop_m_b4(mask, vl) > 0) {
-                vuint32m8_t vid = __riscv_vid_v_u32m8(vl);
-                vuint32m1_t vzero = __riscv_vmv_v_x_u32m1(0, 1);
-                vuint32m1_t vred = __riscv_vredmaxu_vs_u32m8_u32m1_m(mask, vid, vzero, vl);
-                j = (int)(i + __riscv_vmv_x_s_u32m1_u32(vred));
-            }
+            vj = __riscv_vmerge_vvm_i32m8_tu(vj, vj, vidx, mask, vl);
+            vidx = __riscv_vadd_vx_i32m8(vidx, (int32_t)vl, vlmax);
         }
+        vint32m1_t vinit = __riscv_vmv_v_x_i32m1(-1, 1);
+        vint32m1_t vred = __riscv_vredmax_vs_i32m8_i32m1(vj, vinit, vlmax);
+        j = __riscv_vmv_x_s_i32m1_i32(vred);
         chksum = (real_t) j;
         dummy(a, b, c, d, e, aa, bb, cc, chksum);
     }
