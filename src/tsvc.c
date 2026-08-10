@@ -3998,6 +3998,14 @@ void time_function(test_function_t vector_func, void * arg_info)
 {
     struct args_t func_args = {.arg_info=arg_info};
 
+#ifdef PREFAULT
+    /* Fault in the function's code pages (and its callees') before the
+       measured interval: under spike+pk, a demand-paging trap inside the
+       rdinstret bracket adds a deterministic +5125-instruction artifact
+       whenever the code straddles a 4KB page. The warm-up call re-runs
+       initialise_arrays, so the measured call below is unaffected. */
+    vector_func(&func_args);
+#endif
     double result = vector_func(&func_args);
 
 #ifdef SIMULATOR

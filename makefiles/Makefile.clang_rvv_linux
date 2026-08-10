@@ -1,3 +1,9 @@
+# DEPRECATED for experiments (2026-08-04): the board kit now uses the unified
+# bare-metal COMPILER=clang_rvv / GNU_rvv builds with SIMULATOR=0 -- newlib's
+# riscv syscall glue is Linux-compatible, so the same target serves spike and
+# boards, and gcc gets board binaries too. Verified on K1: correct checksums,
+# sane wall-clock. Kept as the contractually-supported Linux-gnu fallback.
+#
 # RISC-V Vector target for a real Linux board (glibc), using a user-installed
 # RVV LLVM/Clang whose default target is riscv64-unknown-linux-gnu.
 #
@@ -25,7 +31,7 @@ CC  = $(RVV_CLANG_LINUX) -march=rv64gcv -static
 CXX = $(RVV_CLANG_LINUX)++ -march=rv64gcv -static
 FC  =
 
-flags       = -std=c99 -O3 -fstrict-aliasing
+flags       = -std=c99 -O3
 
 # Real board (SIMULATOR=0) -> gettimeofday wall-clock timing.
 # Simulator   (SIMULATOR=1) -> instret CSR instruction count.
@@ -34,8 +40,8 @@ ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
 
-vecflags    = -fvectorize -fslp-vectorize-aggressive
-novecflags  = -fno-vectorize
+vecflags    =
+novecflags  = -fno-vectorize -fno-slp-vectorize
 omp_flags   =
 
 ifdef VEC_REPORT

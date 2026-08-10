@@ -30,3 +30,9 @@ paper/
 src/tsvc_transformed.c
 board_kit/
 board_kit_*.tar.gz
+
+# Measurement workspaces and data archives — not part of the release
+.confidence_work/
+*.tar.gz
+RVV_STYLE.md
+PROVENANCE.md

@@ -20,21 +20,23 @@ CC  = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-gcc
 CXX = $(RVV_TOOLCHAIN)/bin/riscv64-unknown-elf-g++
 
 FC=gfortran
-flags = -O3 -fstrict-aliasing -fivopts -march=rv64gcv
+flags = -O3 -march=rv64gcv
 
 SIMULATOR ?= 1
 ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
-vecflags = -ftree-vectorize
-novecflags = -fno-tree-vectorize
+vecflags =
+novecflags = -fno-tree-loop-vectorize -fno-tree-slp-vectorize
 
 # CAPABILITY posture (opt-in via VEC_BYPASS=1): remove profitability veto (parity with clang's
 # -force-target-instruction-cost=1). NOT default: profitability/board builds keep the real cost model.
 ifdef VEC_BYPASS
 vecflags += -fvect-cost-model=unlimited --param=vect-max-version-for-alias-checks=1000
 endif
-omp_flags=-fopenmp
+# OpenMP intentionally disabled: bare-metal newlib target, and this fork never
+# builds the OMP variants -- so NO_OMP=1 is no longer needed on the command line.
+omp_flags=
 
 ifdef VEC_REPORT
 vecflags+=-ftree-vectorizer-verbose=1 -fopt-info-vec=gcc.vect -fopt-info-vec-missed=gcc.miss -fno-inline

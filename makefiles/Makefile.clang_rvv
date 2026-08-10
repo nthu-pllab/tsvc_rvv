@@ -32,27 +32,26 @@ CC  = $(RVV_CLANG) \
           --target=riscv64-unknown-elf \
           -march=rv64gcv \
           --sysroot=$(SYSROOT) \
-          --gcc-toolchain=$(RVV_TOOLCHAIN) \
-          -fuse-ld=$(LD)
+          --gcc-toolchain=$(RVV_TOOLCHAIN)
 
 CXX = $(RVV_CLANG)++ \
           --target=riscv64-unknown-elf \
           -march=rv64gcv \
           --sysroot=$(SYSROOT) \
-          --gcc-toolchain=$(RVV_TOOLCHAIN) \
-          -fuse-ld=$(LD)
+          --gcc-toolchain=$(RVV_TOOLCHAIN)
+
+ldflags = -fuse-ld=$(LD)
 
 FC =
 
-flags       = -std=c99 -O3 -fstrict-aliasing \
-              -mllvm --riscv-v-vector-bits-min=128
+flags       = -std=c99 -O3
 
 SIMULATOR ?= 1
 ifeq ($(SIMULATOR),1)
 flags += -DSIMULATOR
 endif
 
-vecflags    = -fvectorize -fslp-vectorize-aggressive
+vecflags    =
 
 # CAPABILITY posture (opt-in via VEC_BYPASS=1): neutralize the cost model so profitability doesn't
 # veto legal vectorization (parity with gcc's -fvect-cost-model=unlimited). force-target-instruction-
@@ -64,7 +63,7 @@ vecflags   += -mllvm -force-target-instruction-cost=1 \
               -mllvm -vectorizer-min-trip-count=1 \
               -mllvm -vectorize-memory-check-threshold=1000
 endif
-novecflags  = -fno-vectorize
+novecflags  = -fno-vectorize -fno-slp-vectorize
 omp_flags   =
 
 ifdef VEC_REPORT

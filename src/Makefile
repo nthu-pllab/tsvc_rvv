@@ -14,7 +14,7 @@ all : $(BIN_DIR)/tsvc_vec $(BIN_DIR)/tsvc_novec
 
 $(BIN_DIR)/tsvc_% : tsvc_%.o $(COMMON_FILES) $(REF_OBJS)
 	@mkdir -p $(BIN_DIR)
-	$(CC) $^ $(libs) -o $@$(SUFFIX)
+	$(CC) $(ldflags) $^ $(libs) -o $@$(SUFFIX)
 
 %_novec.o:%.c .FORCE
 	$(CC) $(flags) $(novecflags) -c -o $@ $<

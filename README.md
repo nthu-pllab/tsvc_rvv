@@ -1,40 +1,60 @@
-# TSVC 2
+# TSVC-RVV
 
-Updated version of TSVC to capture the same information but hopefully in a better format to make it easier to add things. We've fixed a few bugs along the way too.
+TSVC-RVV is a diagnostic extension of the Test Suite for Vectorizing Compilers (TSVC) for evaluating RISC-V Vector (RVV) auto-vectorization. It accompanies our submission to the International Workshop on RISC-V for HPC (RISCV-HPC) at SC26:
 
-The original paper which laid out the details of the suite and provided results (D. Callahan, J. Dongarra, and D. Levine. Vectorizing compilers: a test suite and results. Proceedings. Supercomputing ’88) originally had the loops in Fortran.
+> *TSVC-RVV: A Diagnostic Extension of TSVC for Evaluating RISC-V Auto-Vectorization*
 
-The C version of the benchmark used as a base for TSVC-2 was found [here](http://polaris.cs.uiuc.edu/~maleki1/TSVC.tar.gz). The old C version had some problems to do with compilers being able to inline all of the initialisation and checksum loops, which wildly skews the results and the timing. There are also some bugs with writing off the end of arrays and some of the initialisation routines seem to not initialise the right arrays. 
+This repository is modified from [UoB-HPC/TSVC_2](https://github.com/UoB-HPC/TSVC_2) and extends all 151 loops with:
 
-This version should (hopefully) be free(er) of bugs and should stop the compiler from being able to completely eliminate code.
+- **RVV intrinsic reference implementations** (`sNNN_ref` in `src/tsvc_ref.c`) — one concrete, executable RVV vectorization strategy per loop.
+- **Staged transformation references** — cumulative, semantics-preserving scalar C stages for loops that Clang, GCC, or both fail to vectorize, selected with `-DSTAGED -DTRANSFORM_STAGE=k`.
 
-## Compiling
+## Differences from TSVC_2 (two loops)
 
-There are a few supplied makefiles for each compiler so just typing `make` along with specifying the compiler should work. The flags in these makefiles are generally used flags such as `-O3`, with some compilers having a few extra flags which help a lot with vectorisation.
+- **s222**: restored the original 1988 Fortran recurrence `b[i] = b[i-1]*b[i-1]*a[i]`. The 2011 C port (inherited by TSVC_2) carries the recurrence in `e[i] = e[i-1]*e[i-1]`, disconnecting it from the updates to `a` and changing the tested dependence pattern.
+- **s13110**: kept as a distinct 2D max-only reduction (no index tracking). TSVC_2 added `xindex`/`yindex` updates, which makes its s13110 identical to s3110.
 
-For example, with the Cray compiler:
+See the paper's Motivation section for the full rationale.
 
-    make COMPILER=cray
+## Building
 
-This will create a folder called `bin/cray/` with 3 vectorised and non vectorised versions of the program.
+Requirements: an RVV-capable Clang (tested 21.1.1) and/or RISC-V GNU toolchain (`riscv64-unknown-elf`, tested GCC 15.1.0); [Spike](https://github.com/riscv-software-src/riscv-isa-sim) + `pk` for simulation. Set:
 
-+ `tsvc_[no]vec_relaxed` - 'relaxed' math flags. This specifies that the compiler can make any kind of floating point optimisations it thinks will speed it up
-+ `tsvc_[no]vec_precise` - 'precise' math flags. This specifies that some optimisations such as reordering operations that may affect the result are not allowed.
-+ `tsvc_[no]vec_default` - 'default' math flags. This is the compiler default.
+- `RVV_CLANG` — path to the clang binary
+- `RVV_TOOLCHAIN` — RISC-V GNU toolchain root (sysroot + linker; also provides GCC builds)
 
-Some compilers (GNU, clang) do not have a 'precise' flag, and the PGI compiler will ignore the IEEE math flag with vectorisation enabled.
+The makefiles stop with an explanatory error if these are missing.
 
-*NB - none of the supplied makefiles have any architecture-specific flags and you will need to edit the makefiles to supply them*. For example, you might want to change the GNU makefile to:
+```sh
+# Clang, simulator build (instret measurement, reduced CHECK_FAST sizes)
+make -C src COMPILER=clang_rvv FAST_MATH=1 \
+     RVV_CLANG=/path/to/clang RVV_TOOLCHAIN=/path/to/riscv \
+     EXTRA_FLAGS="-DCHECK_FAST -DPREFAULT" SUFFIX=_default
 
-    ARCH=-march=core-avx2
+# GCC equivalent
+make -C src COMPILER=GNU_rvv FAST_MATH=1 \
+     RVV_TOOLCHAIN=/path/to/riscv \
+     EXTRA_FLAGS="-DCHECK_FAST -DPREFAULT" SUFFIX=_default
 
-    CC=gcc -std=c99 $(ARCH)
-    CXX=g++ $(ARCH)
-    FC=gfortran $(ARCH)
-    ...
+# Run on Spike (VLEN via zvl128b/zvl256b/zvl512b)
+spike --isa=rv64gcv_zicntr_zvl128b pk bin/clang_rvv/tsvc_vec_default s000 s000_ref
+```
 
-Link time optimisation flags are also not enabled as a necessity for this benchmark.
+Build knobs (combine as needed):
 
-Fortran compilers and some Fortran specific flags, as well as flags to enable or disable OpenMP for each compiler are provided with the hope that these makefiles would be useful for other purposes.
+| Knob | Effect |
+|---|---|
+| `FAST_MATH=1` | `-ffast-math` (the paper's evaluated configuration) |
+| `VEC_BYPASS=1` | bypassed cost model (capability control) |
+| `SIMULATOR=0` | wall-clock timing (`gettimeofday`) for real boards; default measures `instret` |
+| `EXTRA_FLAGS="-DSTAGED -DTRANSFORM_STAGE=k"` | select staged scalar sources, stage `k` (loops without stage `k` stay at their deepest stage) |
+| `EXTRA_FLAGS="-DTSVC_ITERATIONS=1000"` | full array sizes with 1000 repetitions (board runs) |
+| `EXTRA_FLAGS="-DCHECK_FAST -DPREFAULT"` | reduced sizes for cheap simulation; pre-fault code pages so demand paging never lands in the measured `instret` bracket |
 
-If you find any issues or have any requests, please let us know!
+Each build produces `tsvc_vec<SUFFIX>` (auto-vectorization enabled) and `tsvc_novec<SUFFIX>` (scalar baseline: `-fno-vectorize -fno-slp-vectorize` / `-fno-tree-loop-vectorize -fno-tree-slp-vectorize`). Every loop `sNNN` is followed by its intrinsic reference `sNNN_ref`; checksums must match (reductions within relative error 1e-6 under fast-math, see `float_verification.py`).
+
+For real RVV Linux boards, build a static binary with `SIMULATOR=0` and `-DTSVC_ITERATIONS=1000`; the bare-metal newlib binaries also run directly on Linux (syscall-compatible), or use `COMPILER=clang_rvv_linux` for a glibc target.
+
+## License
+
+See `license.txt` (inherited from TSVC_2).
