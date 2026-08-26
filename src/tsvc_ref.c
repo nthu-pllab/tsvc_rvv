@@ -107,6 +107,23 @@ static inline void prefetch_gather_vlen256_m8(const real_t *base, vuint32m8_t vi
     t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
     PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
 }
+
+/* Same idea at LMUL=1 (vlen256 + e32m1: 8 indices in one register), fully
+ * unrolled: 4x 64-bit extracts, two 32-bit indices each. */
+static inline void prefetch_gather_vlen256_m1(const real_t *base, vuint32m1_t vidx)
+{
+    vuint64m1_t r = __riscv_vreinterpret_v_u32m1_u64m1(vidx);
+    uint64_t t;
+
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+}
 #endif
 
 #ifndef STAGED
@@ -7016,15 +7033,15 @@ real_t s4112_ref(struct args_t * func_args)
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t n = LEN_1D;
-        /* vlen256 + e32m8 -> vl = 64; LEN_1D divides evenly, no tail */
-        size_t vl = __riscv_vsetvl_e32m8(n);
+        /* vlen256 + e32m1 -> vl = 8; LEN_1D divides evenly, no tail */
+        size_t vl = __riscv_vsetvl_e32m1(n);
 
         /* indices for block 0; later blocks reuse the fault-only-first
            vector loaded by the prefetch stage below */
-        vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[0], vl);
+        vuint32m1_t vidx = __riscv_vle32_v_u32m1((const uint32_t*)&ip[0], vl);
 
         for (size_t i = 0; i < n; i += vl) {
-            vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
+            vuint32m1_t vidx_bytes = __riscv_vsll_vx_u32m1(vidx, 2, vl);
 
             /* load ip one block ahead with a fault-only-first load: ip is
                heap memory (memalign, common.c), so a plain load could fault
@@ -7032,17 +7049,17 @@ real_t s4112_ref(struct args_t * func_args)
                final block that's the byte right after the allocation, i.e.
                heap metadata) and truncates vl instead of trapping beyond
                it. Then prefetch.r every next-block gather target straight
-               from the register group; final-block hints may be garbage
-               but hints never fault. */
+               from the register; final-block hints may be garbage but
+               hints never fault. */
             size_t nvl;
-            vuint32m8_t vnidx = __riscv_vle32ff_v_u32m8((const uint32_t*)&ip[i + vl], &nvl, vl);
-            prefetch_gather_vlen256_m8(b, vnidx);
+            vuint32m1_t vnidx = __riscv_vle32ff_v_u32m1((const uint32_t*)&ip[i + vl], &nvl, vl);
+            prefetch_gather_vlen256_m1(b, vnidx);
 
-            vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
-            vfloat32m8_t vb = __riscv_vluxei32_v_f32m8(b, vidx_bytes, vl);
+            vfloat32m1_t va = __riscv_vle32_v_f32m1(&a[i], vl);
+            vfloat32m1_t vb = __riscv_vluxei32_v_f32m1(b, vidx_bytes, vl);
 
-            va = __riscv_vfmacc_vf_f32m8(va, s, vb, vl);
-            __riscv_vse32_v_f32m8(&a[i], va, vl);
+            va = __riscv_vfmacc_vf_f32m1(va, s, vb, vl);
+            __riscv_vse32_v_f32m1(&a[i], va, vl);
 
             vidx = vnidx;
         }
