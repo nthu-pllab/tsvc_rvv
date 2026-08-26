@@ -203,12 +203,13 @@ void init(int** ip, real_t* s1, real_t* s2){
     xx = (real_t*) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
     *ip = (int *) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
 
-    for (int i = 0; i < LEN_1D; i = i+5){
-        (*ip)[i]   = (i+4);
-        (*ip)[i+1] = (i+2);
-        (*ip)[i+2] = (i);
-        (*ip)[i+3] = (i+3);
-        (*ip)[i+4] = (i+1);
+    /* Cache-line-scattering permutation: 7919 is prime (coprime with
+       LEN_1D), so this visits every index exactly once while consecutive
+       gather targets land ~31 KB apart -- a different cache line (and
+       usually a different page) on every access, unlike the original
+       near-sequential i+4,i+2,i,i+3,i+1 pattern. */
+    for (int i = 0; i < LEN_1D; i++){
+        (*ip)[i] = (int)(((long)i * 7919) % LEN_1D);
     }
     
     unsigned int seed;
