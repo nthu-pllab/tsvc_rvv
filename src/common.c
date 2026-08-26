@@ -203,13 +203,22 @@ void init(int** ip, real_t* s1, real_t* s2){
     xx = (real_t*) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
     *ip = (int *) memalign(ARRAY_ALIGNMENT, LEN_1D*sizeof(real_t));
 
-    /* Cache-line-scattering permutation: 7919 is prime (coprime with
-       LEN_1D), so this visits every index exactly once while consecutive
-       gather targets land ~31 KB apart -- a different cache line (and
-       usually a different page) on every access, unlike the original
-       near-sequential i+4,i+2,i,i+3,i+1 pattern. */
+    /* Cache-hostile init: Fisher-Yates shuffle with a fixed-seed xorshift
+       PRNG -- a reproducible random permutation of [0, LEN_1D). Unlike the
+       original near-sequential i+4,i+2,i,i+3,i+1 pattern (spatially local)
+       or a coprime-stride permutation (constant stride a hardware
+       prefetcher can lock onto), consecutive gather targets land on
+       unpredictable cache lines; same-line repeats are ~16/LEN_1D rare. */
     for (int i = 0; i < LEN_1D; i++){
-        (*ip)[i] = (int)(((long)i * 7919) % LEN_1D);
+        (*ip)[i] = i;
+    }
+    {
+        unsigned long long rng = 0x9e3779b97f4a7c15ULL;  /* fixed seed */
+        for (int i = LEN_1D - 1; i > 0; i--){
+            rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17;
+            int j = (int)(rng % (unsigned long long)(i + 1));
+            int t = (*ip)[i]; (*ip)[i] = (*ip)[j]; (*ip)[j] = t;
+        }
     }
     
     unsigned int seed;
