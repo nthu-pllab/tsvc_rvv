@@ -9,6 +9,12 @@
 #include <riscv_vector.h>
 #endif
 
+/* Zicbop prefetch.r via .insn (ORI hint space: funct3=6, rd=x0, imm[4:0]=1)
+ * so it assembles under plain -march=rv64gcv; executes as a NOP on cores
+ * without Zicbop. */
+#define PREFETCH_R(addr) \
+    __asm__ volatile (".insn i 0x13, 6, x0, %0, 1" :: "r" (addr))
+
 #ifndef STAGED
 _Static_assert(sizeof(real_t) == sizeof(float),
                "intrinsic reference is RVV e32/f32-only (see RVV_STYLE.md 3)");
@@ -6916,12 +6922,24 @@ real_t s4112_ref(struct args_t * func_args)
 
     for (int nl = 0; nl < BENCH_ITERS(1, 1); nl++) {
         size_t n = LEN_1D;
-        size_t vl;
-        for (size_t i = 0; i < n; i += vl) {
-            vl = __riscv_vsetvl_e32m8(n - i);
+        /* vlen256 + e32m8 -> vl = 64; LEN_1D divides evenly, no tail */
+        size_t vl = __riscv_vsetvl_e32m8(n);
 
+        for (size_t i = 0; i < n; i += vl) {
             vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
             vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
+
+            /* read ip one block ahead and prefetch.r each element of the
+               next indirect vector so the next gather hits cache; guard the
+               last block -- ip is heap memory (memalign, common.c), so the
+               scalar index loads must not run past it (prefetch.r itself
+               never faults, but the lw of ip[] can) */
+            size_t ni = i + vl;
+            if (ni < n) {
+                for (size_t k = 0; k < vl; k++) {
+                    PREFETCH_R(&b[ip[ni + k]]);
+                }
+            }
 
             vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
             vfloat32m8_t vb = __riscv_vluxei32_v_f32m8(b, vidx_bytes, vl);
