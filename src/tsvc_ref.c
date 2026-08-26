@@ -15,6 +15,100 @@
 #define PREFETCH_R(addr) \
     __asm__ volatile (".insn i 0x13, 6, x0, %0, 1" :: "r" (addr))
 
+#ifdef __riscv_vector
+/* Vector prefetch sequence, vlen256 + e32m8 only (64 indices in 8 regs),
+ * fully unrolled: extract every index straight from the register group --
+ * no memory spill. The group is viewed as 8x u64m1; each register is walked
+ * with vslidedown.vi/vmv.x.s (4x 64-bit extracts = 8 indices per register,
+ * two 32-bit indices per extract) and prefetch.r is issued on base[idx]. */
+static inline void prefetch_gather_vlen256_m8(const real_t *base, vuint32m8_t vidx)
+{
+    vuint64m8_t v64 = __riscv_vreinterpret_v_u32m8_u64m8(vidx);
+    vuint64m1_t r;
+    uint64_t t;
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 0);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 1);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 2);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 3);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 4);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 5);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 6);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+
+    r = __riscv_vget_v_u64m8_u64m1(v64, 7);
+    t = __riscv_vmv_x_s_u64m1_u64(r);
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 1, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 2, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+    t = __riscv_vmv_x_s_u64m1_u64(__riscv_vslidedown_vx_u64m1(r, 3, 4));
+    PREFETCH_R(base + (uint32_t)t);  PREFETCH_R(base + (t >> 32));
+}
+#endif
+
 #ifndef STAGED
 _Static_assert(sizeof(real_t) == sizeof(float),
                "intrinsic reference is RVV e32/f32-only (see RVV_STYLE.md 3)");
@@ -6925,27 +7019,32 @@ real_t s4112_ref(struct args_t * func_args)
         /* vlen256 + e32m8 -> vl = 64; LEN_1D divides evenly, no tail */
         size_t vl = __riscv_vsetvl_e32m8(n);
 
+        /* indices for block 0; later blocks reuse the fault-only-first
+           vector loaded by the prefetch stage below */
+        vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[0], vl);
+
         for (size_t i = 0; i < n; i += vl) {
-            vuint32m8_t vidx = __riscv_vle32_v_u32m8((const uint32_t*)&ip[i], vl);
             vuint32m8_t vidx_bytes = __riscv_vsll_vx_u32m8(vidx, 2, vl);
 
-            /* read ip one block ahead and prefetch.r each element of the
-               next indirect vector so the next gather hits cache; guard the
-               last block -- ip is heap memory (memalign, common.c), so the
-               scalar index loads must not run past it (prefetch.r itself
-               never faults, but the lw of ip[] can) */
-            size_t ni = i + vl;
-            if (ni < n) {
-                for (size_t k = 0; k < vl; k++) {
-                    PREFETCH_R(&b[ip[ni + k]]);
-                }
-            }
+            /* load ip one block ahead with a fault-only-first load: ip is
+               heap memory (memalign, common.c), so a plain load could fault
+               past the end; vle32ff only needs element 0 mapped (on the
+               final block that's the byte right after the allocation, i.e.
+               heap metadata) and truncates vl instead of trapping beyond
+               it. Then prefetch.r every next-block gather target straight
+               from the register group; final-block hints may be garbage
+               but hints never fault. */
+            size_t nvl;
+            vuint32m8_t vnidx = __riscv_vle32ff_v_u32m8((const uint32_t*)&ip[i + vl], &nvl, vl);
+            prefetch_gather_vlen256_m8(b, vnidx);
 
             vfloat32m8_t va = __riscv_vle32_v_f32m8(&a[i], vl);
             vfloat32m8_t vb = __riscv_vluxei32_v_f32m8(b, vidx_bytes, vl);
 
             va = __riscv_vfmacc_vf_f32m8(va, s, vb, vl);
             __riscv_vse32_v_f32m8(&a[i], va, vl);
+
+            vidx = vnidx;
         }
         dummy(a, b, c, d, e, aa, bb, cc, 0.);
     }
