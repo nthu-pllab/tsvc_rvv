@@ -15,7 +15,34 @@ at its root and (for a Linux board) override `CC` with the linux-gnu gcc and
 `-static`. The kernel assumes **VLEN=256** (e32m1 → vl=8, e32m8 → vl=64); it
 still runs at other VLENs but the hand-unrolled prefetch is tuned for 256.
 
-## Build
+## Build (one script)
+
+On a **native RISC-V** host whose compiler is just `gcc`:
+
+```sh
+./build_s4112.sh
+```
+
+This produces three binaries in the current directory — `s4112_scalar`,
+`s4112_m1`, `s4112_m1pf` — and prints how to run each. Knobs (environment
+variables):
+
+```sh
+CC=riscv64-linux-gnu-gcc ./build_s4112.sh   # cross host / other compiler name
+INIT=nearseq ./build_s4112.sh               # index pattern: nearseq|strided|random
+ITERS=20000  ./build_s4112.sh               # inner repeat count (default 10000)
+```
+
+Run them (loop name is the arg; `s4112_ref` is the intrinsic kernel, `s4112`
+the scalar C loop):
+
+```sh
+./s4112_scalar s4112       # scalar baseline
+./s4112_m1     s4112_ref   # RVV LMUL=1 gather, no prefetch
+./s4112_m1pf   s4112_ref   # RVV LMUL=1 gather + prefetch.r
+```
+
+## Build (via the TSVC Makefile, e.g. cross-compiling)
 
 The reference `s4112_ref` is the vector build (`tsvc_vec`); the scalar
 control is `tsvc_novec`. Both come out of `bin/GNU_rvv/`.
