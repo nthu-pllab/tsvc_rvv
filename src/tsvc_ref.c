@@ -7053,7 +7053,9 @@ real_t s4112_ref(struct args_t * func_args)
                hints never fault. */
             size_t nvl;
             vuint32m1_t vnidx = __riscv_vle32ff_v_u32m1((const uint32_t*)&ip[i + vl], &nvl, vl);
+#ifndef NO_PREFETCH  /* -DNO_PREFETCH builds the plain m1 gather (no hints) */
             prefetch_gather_vlen256_m1(b, vnidx);
+#endif
 
             vfloat32m1_t va = __riscv_vle32_v_f32m1(&a[i], vl);
             vfloat32m1_t vb = __riscv_vluxei32_v_f32m1(b, vidx_bytes, vl);

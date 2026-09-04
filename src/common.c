@@ -209,6 +209,25 @@ void init(int** ip, real_t* s1, real_t* s2){
        or a coprime-stride permutation (constant stride a hardware
        prefetcher can lock onto), consecutive gather targets land on
        unpredictable cache lines; same-line repeats are ~16/LEN_1D rare. */
+    /* Index-pattern init, selectable at compile time (default = random):
+       -DINIT_NEARSEQ  scheme A: upstream near-sequential (cache-friendly)
+       -DINIT_STRIDED  scheme B: coprime-stride permutation (HW-prefetcher
+                        follows the constant stride)
+       (neither)       scheme C: Fisher-Yates random permutation, fixed seed
+                        (HW-prefetcher-proof; the default studied on X60). */
+#if defined(INIT_NEARSEQ)
+    for (int i = 0; i < LEN_1D; i = i + 5){
+        (*ip)[i]   = (i+4);
+        (*ip)[i+1] = (i+2);
+        (*ip)[i+2] = (i);
+        (*ip)[i+3] = (i+3);
+        (*ip)[i+4] = (i+1);
+    }
+#elif defined(INIT_STRIDED)
+    for (int i = 0; i < LEN_1D; i++){
+        (*ip)[i] = (int)(((long)i * 7919) % LEN_1D);  /* 7919 coprime w/ LEN_1D */
+    }
+#else
     for (int i = 0; i < LEN_1D; i++){
         (*ip)[i] = i;
     }
@@ -220,6 +239,7 @@ void init(int** ip, real_t* s1, real_t* s2){
             int t = (*ip)[i]; (*ip)[i] = (*ip)[j]; (*ip)[j] = t;
         }
     }
+#endif
     
     unsigned int seed;
     //bool random_init;
